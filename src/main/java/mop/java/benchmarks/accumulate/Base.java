@@ -111,7 +111,7 @@ public abstract class Base {
     //exact = BigFloatAccumulator.make();
     exact = BigFloatAccumulator.make();
     assert exact.isExact();
-    acc = Common.makeAccumulator(accumulator);
+    acc = Util.makeAccumulator(accumulator);
   }
 
   @Setup(Level.Invocation)

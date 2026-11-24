@@ -1,10 +1,11 @@
 package mop.java.numbers;
 
-/** A clumsy substitute for a generic function (Common Lisp)
+/** A clumsy substitute for a generic function (Util Lisp)
  * (aka 'multimethod' in Clojure) that permits defining new methods
  * for existing classes.
  */
 
+@SuppressWarnings("unused")
 public final class DoubleValue {
 
   // TODO: add cases as needed

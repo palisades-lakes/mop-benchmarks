@@ -4,6 +4,8 @@ import java.util.List;
 
 /** Shared data/code for accumulator tests.
  * Not instantiable. Class slots/methods only.
+ * <br>
+ * TODO: merge with Common
  *
  * @author mcdonald dot john dot alan at gmail dot com
  * @version 2026-08-21

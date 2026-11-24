@@ -1,4 +1,4 @@
-package mop.java.benchmarks.accumulate;
+package mop.java.test.accumulators;
 
 import mop.java.Classes;
 import mop.java.Debug;
@@ -12,8 +12,6 @@ import mop.java.prng.PRNG;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
@@ -23,59 +21,12 @@ import java.util.stream.Stream;
 /** Test utilities
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-10-04
+ * @version 2026-11-24
  */
 @SuppressWarnings({"unchecked", "unused"})
 public final class Common {
 
   public static final int TRYS = 63;
-
-  //--------------------------------------------------------------
-
-  public static final List<String> inexactAccumulators () {
-    return
-      Arrays.asList(
-        "mop.java.accumulators.DoubleAccumulator",
-        "mop.java.accumulators.DDAccumulator",
-        "mop.java.accumulators.KahanAccumulator"); }
-
-  public static final List<String> accumulators () {
-    return
-      Arrays.asList(
-        "mop.java.accumulators.DistilledAccumulator",
-        "mop.java.accumulators.ZhuHayesAccumulator",
-        "mop.java.accumulators.BigFloatAccumulator",
-        "mop.java.accumulators.RationalFloatAccumulator"); }
-
-  //--------------------------------------------------------------
-
-  public static final Accumulator
-  makeAccumulator (final String className) {
-    try {
-
-      final Class c = Class.forName(className);
-      final Method m = c.getMethod("make");
-      return (Accumulator) m.invoke(null); }
-
-    catch (final
-      ClassNotFoundException
-      | NoSuchMethodException
-      | SecurityException
-      | IllegalAccessException
-      | IllegalArgumentException
-      | InvocationTargetException e) {
-      // e.printStackTrace();
-      throw new RuntimeException(className,e); } }
-
-  //--------------------------------------------------------------
-
-  public static final List<Accumulator>
-  makeAccumulators (final List<String> classNames) {
-    return
-      classNames
-      .stream()
-      .map(Common::makeAccumulator)
-      .toList(); }
 
   //--------------------------------------------------------------
   // natural number/ integer tests
@@ -1451,7 +1402,7 @@ public final class Common {
   zeroSumTests (final List<Generator> generators,
                 final List<Accumulator> accumulators) {
     for (final Generator g : generators) {
-      Common.zeroSumTest(g,accumulators); } }
+      zeroSumTest(g,accumulators); } }
 
   //--------------------------------------------------------------
 
@@ -1533,8 +1484,8 @@ public final class Common {
             final List<Accumulator> accumulators,
             final Accumulator base) {
     for (final Generator g : generators) {
-      Common.addTest(g,accumulators,base);
-      Common.addAllTest(g,accumulators,base); } }
+      addTest(g,accumulators,base);
+      addAllTest(g,accumulators,base); } }
 
   //--------------------------------------------------------------
 

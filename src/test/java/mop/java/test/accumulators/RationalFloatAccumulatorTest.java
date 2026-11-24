@@ -1,7 +1,7 @@
 package mop.java.test.accumulators;
 
 import mop.java.accumulators.BigFloatAccumulator;
-import mop.java.benchmarks.accumulate.Common;
+import mop.java.benchmarks.accumulate.Util;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,15 +32,15 @@ public final class RationalFloatAccumulatorTest {
     //Debug.println(Classes.className(this));
     Common.l2Tests(
       Common.generators(DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make());
     Common.sumTests(
       Common.generators(DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make());
     Common.dotTests(
       Common.generators(DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }

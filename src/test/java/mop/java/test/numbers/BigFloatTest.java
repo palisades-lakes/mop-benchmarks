@@ -1,9 +1,9 @@
 package mop.java.test.numbers;
 
-import mop.java.benchmarks.accumulate.Common;
 import mop.java.numbers.*;
 import mop.java.prng.Generator;
 import mop.java.prng.PRNG;
+import mop.java.test.accumulators.Common;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

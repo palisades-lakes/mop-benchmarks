@@ -70,7 +70,7 @@ extends java.util.function.Function
    * space in some sense. The image of the domain will NOT in
    * general cover the codomain.
    * <p>
-   * Common use is to check if 2 functions can be composed.
+   * Util use is to check if 2 functions can be composed.
    */
   public Domain codomain ();
 
@@ -82,9 +82,8 @@ extends java.util.function.Function
    * <p>
    * TODO: is this too vague to be useful?
    */
-
-  public default Domain support () {
-    return null; }
+  @SuppressWarnings("unused")
+  public default Domain support () { return null; }
   //    throw Exceptions.unsupportedOperation(this,"support"); }
 
   /** The image of the domain.
@@ -95,8 +94,8 @@ extends java.util.function.Function
    * coordinates, is in the range, or just a
    * floating point approximation to an element of the range, etc.
    */
-  public default Domain range () {
-    return null; }
+  @SuppressWarnings("unused")
+  public default Domain range () { return null; }
   //    throw Exceptions.unsupportedOperation(this,"range"); }
 
   //--------------------------------------------------------------
@@ -121,6 +120,7 @@ extends java.util.function.Function
    * <code>derivative().doubleValue(x) = slopeAt(x)</code>.
    */
 
+  @SuppressWarnings("unused")
   public default Function derivative () {
     throw Exceptions.unsupportedOperation(
       getClass(),"derivative"); }
@@ -132,6 +132,7 @@ extends java.util.function.Function
    * <code>tangent().value(x) = tangentAt(x)</code>.
    */
 
+  @SuppressWarnings("unused")
   public default Function tangent () {
     throw Exceptions.unsupportedOperation(
       getClass(),"tangent"); }
@@ -183,6 +184,7 @@ extends java.util.function.Function
    * at <code>x</code>.
    */
 
+  @SuppressWarnings("unused")
   public default Function tangentAt (final double x) {
     assert 1 == domain().dimension();
     return AffineFunction.make(derivativeAt(x),value(x));}

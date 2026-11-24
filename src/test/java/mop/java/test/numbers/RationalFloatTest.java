@@ -1,9 +1,9 @@
 package mop.java.test.numbers;
 
-import mop.java.benchmarks.accumulate.Common;
 import mop.java.numbers.BoundedNatural;
 import mop.java.numbers.Numbers;
 import mop.java.numbers.RationalFloat;
+import mop.java.test.accumulators.Common;
 import org.junit.jupiter.api.Test;
 
 import java.util.function.BinaryOperator;

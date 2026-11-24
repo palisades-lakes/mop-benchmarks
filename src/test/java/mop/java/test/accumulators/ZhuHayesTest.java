@@ -1,7 +1,7 @@
 package mop.java.test.accumulators;
 
 import mop.java.accumulators.BigFloatAccumulator;
-import mop.java.benchmarks.accumulate.Common;
+import mop.java.benchmarks.accumulate.Util;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,7 +33,7 @@ public final class ZhuHayesTest {
     //Debug.println("zeroSum");
     Common.zeroSumTests(
       Common.zeroSumGenerators(TEST_DIM),
-      Common.makeAccumulators(accumulators)); }
+      Util.makeAccumulators(accumulators)); }
 
   @SuppressWarnings("static-method")
   @Test
@@ -43,7 +43,7 @@ public final class ZhuHayesTest {
     //Debug.println("sum");
     Common.sumTests(
       Common.generators(TEST_DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make()); }
 
   @SuppressWarnings("static-method")
@@ -54,7 +54,7 @@ public final class ZhuHayesTest {
     //Debug.println("l2");
     Common.l2Tests(
       Common.generators(TEST_DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make()); }
 
   @SuppressWarnings("static-method")
@@ -65,7 +65,7 @@ public final class ZhuHayesTest {
     //Debug.println("dot");
     Common.dotTests(
       Common.generators(TEST_DIM),
-      Common.makeAccumulators(accumulators),
+      Util.makeAccumulators(accumulators),
       BigFloatAccumulator.make()); }
 
   // TODO: decide on expected behavior with non-finite input
@@ -75,8 +75,8 @@ public final class ZhuHayesTest {
   //    //Debug.DEBUG=false;
   //    //Debug.println();
   //    //Debug.println("infinite");
-  //    Common.nonFiniteTests(
-  //      Common.makeAccumulators(accumulators)); }
+  //    Util.nonFiniteTests(
+  //      Util.makeAccumulators(accumulators)); }
 
   @SuppressWarnings("static-method")
   @Test
@@ -85,7 +85,7 @@ public final class ZhuHayesTest {
     //Debug.println();
     //Debug.println("infinite");
     Common.infinityTests(
-      Common.makeAccumulators(accumulators)); }
+      Util.makeAccumulators(accumulators)); }
 
   @SuppressWarnings("static-method")
   @Test
@@ -94,7 +94,7 @@ public final class ZhuHayesTest {
     //Debug.println();
     //Debug.println("overflow");
     Common.overflowTests(
-      Common.makeAccumulators(accumulators)); }
+      Util.makeAccumulators(accumulators)); }
 
   //--------------------------------------------------------------
 }

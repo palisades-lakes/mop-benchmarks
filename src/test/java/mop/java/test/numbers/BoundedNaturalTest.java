@@ -1,11 +1,10 @@
 package mop.java.test.numbers;
 
-import java.math.BigInteger;
-
+import mop.java.numbers.BoundedNatural;
+import mop.java.test.accumulators.Common;
 import org.junit.jupiter.api.Test;
 
-import mop.java.numbers.BoundedNatural;
-import mop.java.benchmarks.accumulate.Common;
+import java.math.BigInteger;
 
 //----------------------------------------------------------------
 /** Test desired properties of natural number implementations.
@@ -15,7 +14,7 @@ import mop.java.benchmarks.accumulate.Common;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2022-10-30
+ * @version 2026-11-24
  */
 
 public final class BoundedNaturalTest {
@@ -30,7 +29,7 @@ public final class BoundedNaturalTest {
     Common.boundedNaturalTest(
       BoundedNatural::valueOf,
       BoundedNatural::valueOf,
-      (z) -> z.toBigInteger(),
+      BoundedNatural::toBigInteger,
       u0,u1);
 
     final BigInteger z0 = new BigInteger(
@@ -42,13 +41,13 @@ public final class BoundedNaturalTest {
     Common.boundedNaturalTest(
       BoundedNatural::valueOf,
       BoundedNatural::valueOf,
-      (z) -> z.toBigInteger(),
+      BoundedNatural::toBigInteger,
       z0,z1);
 
     Common.boundedNaturalTest(
       BoundedNatural::valueOf,
       BoundedNatural::valueOf,
-      (z) -> z.toBigInteger());
+      BoundedNatural::toBigInteger);
 
     //Debug.DEBUG=false;
   }

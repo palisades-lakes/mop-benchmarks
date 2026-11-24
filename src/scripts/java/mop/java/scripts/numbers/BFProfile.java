@@ -1,6 +1,6 @@
 package mop.java.scripts.numbers;
 
-import mop.java.benchmarks.accumulate.Common;
+import mop.java.benchmarks.accumulate.Util;
 import mop.java.numbers.BigFloat;
 import mop.java.prng.Generator;
 
@@ -16,7 +16,7 @@ public final class BFProfile {
   public static final void main (final String[] args) {
     final int dim = (64*1024*1024) + 1;
     final int trys = 128;
-    for (final Generator g : Common.generators(dim)) {
+    for (final Generator g : Util.generators(dim)) {
       System.out.println();
       System.out.println(g.name());
       final double[] x0 = (double[]) g.next();

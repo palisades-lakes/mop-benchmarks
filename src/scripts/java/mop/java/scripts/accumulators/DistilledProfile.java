@@ -3,8 +3,8 @@ package mop.java.scripts.accumulators;
 import mop.java.accumulators.Accumulator;
 import mop.java.accumulators.BigFloatAccumulator;
 import mop.java.accumulators.DistilledAccumulator;
+import mop.java.benchmarks.accumulate.Util;
 import mop.java.prng.Generator;
-import mop.java.benchmarks.accumulate.Common;
 
 /** Profile accumulators.
  *
@@ -20,7 +20,7 @@ public final class DistilledProfile {
   public static final void main (final String[] args) {
     final int dim = (64*1024*1024) + 1;
     final int trys = 128;
-    for (final Generator g : Common.generators(dim)) {
+    for (final Generator g : Util.generators(dim)) {
       System.out.println();
       System.out.println(g.name());
       final double[] x = (double[]) g.next();

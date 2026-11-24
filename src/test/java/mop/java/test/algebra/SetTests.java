@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 //----------------------------------------------------------------
-/** Common code for testing sets.
+/** Util code for testing sets.
  * <p>
  * <pre>
  * mvn -q -Dtest=xfp/java/test/algebra/SetTests test > Sets.txt

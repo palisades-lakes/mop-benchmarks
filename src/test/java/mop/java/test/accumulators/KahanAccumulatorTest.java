@@ -11,6 +11,7 @@ package mop.java.test.accumulators;
  * @version 2019-07-29
  */
 
+@SuppressWarnings("unused")
 public final class KahanAccumulatorTest {
 
   // no difference between KahanAccumulator and KahanAccumulator0
@@ -26,17 +27,17 @@ public final class KahanAccumulatorTest {
   //    //Debug.DEBUG=true;
   //    //Debug.println();
   //    //Debug.println(Classes.className(this));
-  //    Common.l2Tests(
-  //      Common.generators(DIM),
-  //      Common.makeAccumulators(accumulators),
+  //    Util.l2Tests(
+  //      Util.generators(DIM),
+  //      Util.makeAccumulators(accumulators),
   //      KahanAccumulator0.make());
-  //    Common.sumTests(
-  //      Common.generators(DIM),
-  //      Common.makeAccumulators(accumulators),
+  //    Util.sumTests(
+  //      Util.generators(DIM),
+  //      Util.makeAccumulators(accumulators),
   //      KahanAccumulator0.make());
-  //    Common.dotTests(
-  //      Common.generators(DIM),
-  //      Common.makeAccumulators(accumulators),
+  //    Util.dotTests(
+  //      Util.generators(DIM),
+  //      Util.makeAccumulators(accumulators),
   //      KahanAccumulator0.make());
   //    //Debug.DEBUG=false;
   //  }

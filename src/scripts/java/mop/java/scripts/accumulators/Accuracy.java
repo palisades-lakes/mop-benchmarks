@@ -3,8 +3,8 @@ package mop.java.scripts.accumulators;
 import mop.java.accumulators.Accumulator;
 import mop.java.accumulators.BigFloatAccumulator;
 import mop.java.accumulators.KahanAccumulator;
+import mop.java.benchmarks.accumulate.Util;
 import mop.java.prng.Generator;
-import mop.java.benchmarks.accumulate.Common;
 
 /** evaluate inexact accumulators for accuracy against
  * exact accumulator.
@@ -22,7 +22,7 @@ public final class Accuracy {
     final int trys = 128;
     final Accumulator exact = BigFloatAccumulator.make();
     final Accumulator a = KahanAccumulator.make();
-    for (final Generator g : Common.generators(dim)) {
+    for (final Generator g : Util.generators(dim)) {
       // TODO: write results to CSV
       for (int i=0;i<trys;i++) {
         final double[] x0 = (double[]) g.next();

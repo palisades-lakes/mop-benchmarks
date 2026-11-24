@@ -1,7 +1,7 @@
 package mop.java.test.accumulators;
 
 import mop.java.accumulators.BigFloatAccumulator;
-import mop.java.benchmarks.accumulate.Common;
+import mop.java.benchmarks.accumulate.Util;
 import org.junit.jupiter.api.Test;
 
 //----------------------------------------------------------------
@@ -25,7 +25,7 @@ public final class SumTest {
     //Debug.DEBUG=true;
     Common.zeroSumTests(
       Common.zeroSumGenerators(DIM),
-      Common.makeAccumulators(Common.accumulators()));
+      Util.makeAccumulators(Util.accumulators()));
     //Debug.DEBUG=false;
   }
 
@@ -36,7 +36,7 @@ public final class SumTest {
     //Debug.println();
     //Debug.println("overflow");
     Common.overflowTests(
-      Common.makeAccumulators(Common.accumulators()));
+      Util.makeAccumulators(Util.accumulators()));
     //Debug.DEBUG=false;
   }
 
@@ -48,7 +48,7 @@ public final class SumTest {
     //Debug.println("sum");
     Common.sumTests(
       Common.generators(DIM),
-      Common.makeAccumulators(Common.accumulators()),
+      Util.makeAccumulators(Util.accumulators()),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }
@@ -61,7 +61,7 @@ public final class SumTest {
     //Debug.println("l2");
     Common.l2DistanceTests(
       Common.generators(DIM),
-      Common.makeAccumulators(Common.accumulators()),
+      Util.makeAccumulators(Util.accumulators()),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }
@@ -74,7 +74,7 @@ public final class SumTest {
     //Debug.println("l2");
     Common.l1DistanceTests(
       Common.generators(DIM),
-      Common.makeAccumulators(Common.accumulators()),
+      Util.makeAccumulators(Util.accumulators()),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }
@@ -87,7 +87,7 @@ public final class SumTest {
     //Debug.println("dot");
     Common.dotTests(
       Common.generators(DIM),
-      Common.makeAccumulators(Common.accumulators()),
+      Util.makeAccumulators(Util.accumulators()),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }
@@ -101,7 +101,7 @@ public final class SumTest {
     //Debug.println("l2");
     Common.l2Tests(
       Common.generators(DIM),
-      Common.makeAccumulators(Common.accumulators()),
+      Util.makeAccumulators(Util.accumulators()),
       BigFloatAccumulator.make());
     //Debug.DEBUG=false;
   }
@@ -113,7 +113,7 @@ public final class SumTest {
     //Debug.println();
     //Debug.println("infinite");
     Common.infinityTests(
-      Common.makeAccumulators(Common.accumulators()));
+      Util.makeAccumulators(Util.accumulators()));
     //Debug.DEBUG=false;
   }
 
@@ -124,8 +124,8 @@ public final class SumTest {
   //  //Debug.DEBUG=false;
   //  //Debug.println();
   //  //Debug.println("nonFInite");
-  //  Common.nonFiniteTests(
-  //    Common.makeAccumulators(Common.accumulators())); }
+  //  Util.nonFiniteTests(
+  //    Util.makeAccumulators(Util.accumulators())); }
 
   //--------------------------------------------------------------
 }

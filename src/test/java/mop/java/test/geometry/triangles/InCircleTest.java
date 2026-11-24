@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 //----------------------------------------------------------------
-/** Common code for geometry predicate tests.
+/** Util code for geometry predicate tests.
  * <pre>
  * mvn -Dtest=mop.java.test.geometry.triangles.InCircleTest test
  * </pre>

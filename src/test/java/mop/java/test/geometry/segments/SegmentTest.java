@@ -6,7 +6,7 @@ import mop.java.geometry.segment.SegmentR2;
 import java.util.List;
 
 //----------------------------------------------------------------
-/** Common code for 2D geometry predicate tests.
+/** Util code for 2D geometry predicate tests.
  *
  * @author palisades dot lakes at gmail dot com
  * @version 202-10-06

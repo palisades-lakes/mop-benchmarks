@@ -2,8 +2,8 @@ package mop.java.scripts.accumulators;
 
 import mop.java.accumulators.Accumulator;
 import mop.java.accumulators.ZhuHayesAccumulator;
+import mop.java.benchmarks.accumulate.Util;
 import mop.java.prng.Generator;
-import mop.java.benchmarks.accumulate.Common;
 
 /** Profile accumulators.
  *
@@ -23,7 +23,7 @@ public final class ZhuHayesProfile {
     final int trys = 128;
     final Accumulator a = ZhuHayesAccumulator.make();
     assert a.isExact();
-    for (final Generator g : Common.zeroSumGenerators(dim)) {
+    for (final Generator g : Util.zeroSumGenerators(dim)) {
       System.out.println();
       System.out.println(g.name());
       final double[] x = (double[]) g.next();
