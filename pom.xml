@@ -6,7 +6,7 @@
   <parent>
     <groupId>palisades-lakes</groupId>
     <artifactId>palisades-lakes-parent</artifactId>
-    <version>0.0.11</version>
+    <version>0.0.25</version>
   </parent>
   <artifactId>mop-benchmarks</artifactId>
   <packaging>jar</packaging>
@@ -171,7 +171,7 @@
     <dependency>
       <groupId>palisades-lakes</groupId>
       <artifactId>mop</artifactId>
-      <version>0.0.1</version>
+      <version>0.0.25</version>
       <exclusions>
         <exclusion>
           <groupId>org.jsoup</groupId>
@@ -186,7 +186,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>${maven-compiler-version}</version>
+        <version>${maven-compiler-plugin-version}</version>
         <configuration>
           <source>${java-version}</source>
           <target>${java-version}</target>
@@ -335,6 +335,9 @@
         <plugin>
           <artifactId>maven-resources-plugin</artifactId>
           <version>${maven-resources-plugin-version}</version>
+          <configuration>
+            <propertiesEncoding>UTF-8</propertiesEncoding>
+          </configuration>
         </plugin>
         <plugin>
           <artifactId>maven-site-plugin</artifactId>
