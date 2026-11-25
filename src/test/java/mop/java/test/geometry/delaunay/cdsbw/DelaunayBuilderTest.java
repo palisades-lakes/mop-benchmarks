@@ -6,6 +6,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.Generators;
+import mop.java.geometry.delaunay.BWDelaunayBuilder;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.delaunay.cdsbw.CDSBWDelaunayBuilder;
@@ -33,7 +34,7 @@ public final class DelaunayBuilderTest {
 
   //--------------------------------------------------------------
 
-  private final void singleTriangle (final DelaunayBuilder builder) {
+  private final void singleTriangle (final BWDelaunayBuilder builder) {
 
     // Construct a triangle containing the unit square:
     final ZeroSimplex z0 = ZeroSimplex.make();
@@ -94,7 +95,7 @@ public final class DelaunayBuilderTest {
     builder.insertVertex(z,z0,z1,z2);
     Assertions.assertEquals(3,builder.nFaces()); }
 
-  private final void splitRectangle (final DelaunayBuilder builder) {
+  private final void splitRectangle (final BWDelaunayBuilder builder) {
 
     // Construct a unit square as 2 triangles:
     final ZeroSimplex z0 = ZeroSimplex.make();
@@ -223,13 +224,12 @@ public final class DelaunayBuilderTest {
   @Test
   public final void unframedTests () {
 
-    final List<Supplier<DelaunayBuilder>> builderBuilders =
+    final List<Supplier<BWDelaunayBuilder>> builderBuilders =
       List.of(
-        //LischinskiIncrementalBuilder::make,
         CDSBWDelaunayBuilder::make,
         RobustCDSBWDelaunayBuilder::make);
 
-    for (Supplier<DelaunayBuilder>
+    for (Supplier<BWDelaunayBuilder>
       builderBuilder : builderBuilders) {
       splitRectangle(builderBuilder.get());
       singleTriangle(builderBuilder.get()); } }

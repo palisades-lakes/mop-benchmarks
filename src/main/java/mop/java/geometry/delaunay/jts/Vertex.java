@@ -1,6 +1,7 @@
 package mop.java.geometry.delaunay.jts;
 
 
+import mop.java.geometry.euclidean.VectorD2;
 import org.locationtech.jts.algorithm.HCoordinate;
 import org.locationtech.jts.algorithm.NotRepresentableException;
 import org.locationtech.jts.geom.Coordinate;
@@ -23,7 +24,7 @@ import org.locationtech.jts.triangulate.quadedge.TrianglePredicate;
  * @author David Skea
  * @author Martin Davis
  */
-public class Vertex
+public final class Vertex
 {
     public static final int LEFT        = 0;
     public static final int RIGHT       = 1;
@@ -33,8 +34,7 @@ public class Vertex
     public static final int ORIGIN      = 5;
     public static final int DESTINATION = 6;
 
-    private Coordinate      p;
-    // private int edgeNumber = -1;
+    private final Coordinate  p;
 
     public Vertex (double _x, double _y) {
         p = new Coordinate(_x, _y);
@@ -46,6 +46,9 @@ public class Vertex
 
     public Vertex (Coordinate _p) {
         p = new Coordinate(_p);
+    }
+    public Vertex (VectorD2 _p) {
+        p = new Coordinate(_p.x(),_p.y());
     }
 
     public double getX() {
@@ -73,19 +76,11 @@ public class Vertex
     }
 
     public boolean equals(Vertex _x) {
-        if (p.x == _x.getX() && p.y == _x.getY()) {
-            return true;
-        } else {
-            return false;
-        }
+        return p.x == _x.getX() && p.y == _x.getY();
     }
 
     public boolean equals(Vertex _x, double tolerance) {
-        if (p.distance(_x.getCoordinate()) < tolerance) {
-            return true;
-        } else {
-            return false;
-        }
+        return p.distance(_x.getCoordinate()) < tolerance;
     }
 
     public int classify(Vertex p0, Vertex p1) {
@@ -158,37 +153,36 @@ public class Vertex
         return (new Vertex(p.y, -p.x));
     }
 
-  /** ************************************************************* */
-  /***********************************************************************************************
-   * Geometric primitives /
-   **********************************************************************************************/
+    //------------------------------------------------------------------
+    // Geometric primitives
+    //------------------------------------------------------------------
 
-  /**
-   * Tests if the vertex is inside the circle defined by
-   * the triangle with vertices a, b, c (oriented counter-clockwise).
-   *
-   * @param a a vertex of the triangle
-   * @param b a vertex of the triangle
-   * @param c a vertex of the triangle
-   * @return true if this vertex is in the circumcircle of (a,b,c)
-   */
-  public boolean isInCircle(Vertex a, Vertex b, Vertex c)
-  {
-    return TrianglePredicate.isInCircleRobust(a.p, b.p, c.p, this.p);
-    // non-robust - best to not use
-    //return TrianglePredicate.isInCircle(a.p, b.p, c.p, this.p);
-  }
+    /**
+     * Tests if the vertex is inside the circle defined by
+     * the triangle with vertices a, b, c (oriented counter-clockwise).
+     *
+     * @param a a vertex of the triangle
+     * @param b a vertex of the triangle
+     * @param c a vertex of the triangle
+     * @return true if this vertex is in the circumcircle of (a,b,c)
+     */
+    public boolean isInCircle(Vertex a, Vertex b, Vertex c)
+    {
+        return TrianglePredicate.isInCircleRobust(a.p, b.p, c.p, this.p);
+        // non-robust - best to not use
+        //return TrianglePredicate.isInCircle(a.p, b.p, c.p, this.p);
+    }
 
-  /**
-   * Tests whether the triangle formed by this vertex and two
-   * other vertices is in CCW orientation.
-   *
-   * @param b a vertex
-   * @param c a vertex
-   * @return true if the triangle is oriented CCW
-   */
-  public final boolean isCCW(Vertex b, Vertex c)
-  {
+    /**
+     * Tests whether the triangle formed by this vertex and two
+     * other vertices is in CCW orientation.
+     *
+     * @param b a vertex
+     * @param c a vertex
+     * @return true if the triangle is oriented CCW
+     */
+    public final boolean isCCW(Vertex b, Vertex c)
+    {
       /*
       // test code used to check for robustness of triArea
       boolean isCCW = (b.p.x - p.x) * (c.p.y - p.y)
@@ -199,14 +193,14 @@ public class Vertex
       System.out.println("CCW failure");
      //*/
 
-    	// is equal to the signed area of the triangle
+        // is equal to the signed area of the triangle
 
-      return (b.p.x - p.x) * (c.p.y - p.y)
-           - (b.p.y - p.y) * (c.p.x - p.x) > 0;
+        return (b.p.x - p.x) * (c.p.y - p.y)
+          - (b.p.y - p.y) * (c.p.x - p.x) > 0;
 
-      // original rolled code
-      //boolean isCCW = triArea(this, b, c) > 0;
-      //return isCCW;
+        // original rolled code
+        //boolean isCCW = triArea(this, b, c) > 0;
+        //return isCCW;
 
     }
 
@@ -229,7 +223,7 @@ public class Vertex
 
     private double distance(Vertex v1, Vertex v2) {
         return Math.sqrt(Math.pow(v2.getX() - v1.getX(), 2.0)
-                + Math.pow(v2.getY() - v1.getY(), 2.0));
+                           + Math.pow(v2.getY() - v1.getY(), 2.0));
     }
 
     /**
@@ -272,9 +266,6 @@ public class Vertex
 
     /**
      * Computes the centre of the circumcircle of this vertex and two others.
-     *
-     * @param b
-     * @param c
      * @return the Coordinate which is the circumcircle of the 3 points.
      */
     public Vertex circleCenter(Vertex b, Vertex c) {
@@ -311,8 +302,9 @@ public class Vertex
         double dy = this.getY() - y0;
         double t = (d * dx - b * dy) / det;
         double u = (-c * dx + a * dy) / det;
-        double z = v0.getZ() + t * (v1.getZ() - v0.getZ()) + u * (v2.getZ() - v0.getZ());
-        return z;
+      return v0.getZ()
+        + t * (v1.getZ() - v0.getZ())
+        + u * (v2.getZ() - v0.getZ());
     }
 
     /**
@@ -340,30 +332,18 @@ public class Vertex
         double dy = p.y - y0;
         double t = (d * dx - b * dy) / det;
         double u = (-c * dx + a * dy) / det;
-        double z = v0.getZ() + t * (v1.getZ() - v0.getZ()) + u * (v2.getZ() - v0.getZ());
-        return z;
+        return v0.getZ()
+          + t * (v1.getZ() - v0.getZ())
+          + u * (v2.getZ() - v0.getZ());
     }
 
     /**
      * Computes the interpolated Z-value for a point p lying on the segment p0-p1
-     *
-     * @param p
-     * @param p0
-     * @param p1
-     * @return the interpolated Z value
      */
     public static double interpolateZ(Coordinate p, Coordinate p0, Coordinate p1) {
         double segLen = p0.distance(p1);
         double ptLen = p.distance(p0);
         double dz = p1.getZ() - p0.getZ();
-        double pz = p0.getZ() + dz * (ptLen / segLen);
-        return pz;
+        return p0.getZ() + dz * (ptLen / segLen);
     }
-
-
-
-
-
-
-
 }

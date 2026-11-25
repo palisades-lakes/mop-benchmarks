@@ -40,11 +40,11 @@ public final class QuadEdgeSubdivision {
 	// used for edge extraction to ensure edge uniqueness
 	private int visitedKey = 0;
 //	private Set quadEdges = new HashSet();
-	private List quadEdges = new ArrayList();
-	private QuadEdge startingEdge;
-	private double tolerance;
-	private double edgeCoincidenceTolerance;
-	private Vertex[] frameVertex = new Vertex[3];
+	private final List<QuadEdge> quadEdges = new ArrayList<>();
+	private final QuadEdge startingEdge;
+	private final double tolerance;
+	private final double edgeCoincidenceTolerance;
+	private final Vertex[] frameVertex = new Vertex[3];
 	private Envelope frameEnv;
 	private QuadEdgeLocator locator = null;
 
@@ -360,10 +360,8 @@ public final class QuadEdgeSubdivision {
 	 * @return true if the edge is connected to the frame triangle
 	 */
 	public boolean isFrameEdge(QuadEdge e) {
-		if (isFrameVertex(e.orig()) || isFrameVertex(e.dest()))
-			return true;
-		return false;
-	}
+    return isFrameVertex(e.orig()) || isFrameVertex(e.dest());
+  }
 
 	/**
 	 * Tests whether a QuadEdge is an edge on the border of the frame facets and
@@ -389,11 +387,8 @@ public final class QuadEdgeSubdivision {
 			return true;
 		// check other vertex of triangle to right of edge
 		Vertex vRightTriOther = e.sym().lNext().dest();
-		if (isFrameVertex(vRightTriOther))
-			return true;
-
-		return false;
-	}
+    return isFrameVertex(vRightTriOther);
+  }
 
 	/**
 	 * Tests whether a vertex is a vertex of the outer triangle.
@@ -407,12 +402,10 @@ public final class QuadEdgeSubdivision {
 			return true;
 		if (v.equals(frameVertex[1]))
 			return true;
-		if (v.equals(frameVertex[2]))
-			return true;
-		return false;
-	}
+    return v.equals(frameVertex[2]);
+  }
 
-	private LineSegment seg = new LineSegment();
+	private final LineSegment seg = new LineSegment();
 
 	/**
 	 * Tests whether a {@link Coordinate} lies on a {@link QuadEdge}, up to a
@@ -440,11 +433,9 @@ public final class QuadEdgeSubdivision {
 	 * @return true if the vertex is a endpoint of the edge
 	 */
 	public boolean isVertexOfEdge(QuadEdge e, Vertex v) {
-		if ((v.equals(e.orig(), tolerance)) || (v.equals(e.dest(), tolerance))) {
-			return true;
-		}
-		return false;
-	}
+    return (v.equals(e.orig(), tolerance)) || (v.equals(e.dest(),
+                                                        tolerance));
+  }
 
   /**
    * Gets the unique {@link Vertex}es in the subdivision,
@@ -538,11 +529,11 @@ public final class QuadEdgeSubdivision {
 	 * @param includeFrame true if the frame edges are to be included
 	 * @return a List of QuadEdges
 	 */
-	public List getPrimaryEdges(boolean includeFrame) {
+	public List<QuadEdge> getPrimaryEdges(boolean includeFrame) {
 		visitedKey++;
 
-		List edges = new ArrayList();
-		Stack edgeStack = new Stack();
+		List<QuadEdge> edges = new ArrayList<>();
+		Stack<QuadEdge> edgeStack = new Stack<>();
 		edgeStack.push(startingEdge);
 
 		Set visitedEdges = new HashSet();
@@ -573,7 +564,7 @@ public final class QuadEdgeSubdivision {
    */
   public List<QuadEdge> getFrameEdges() {
     List<QuadEdge> edges = getPrimaryEdges(true);
-    List<QuadEdge> frameEdges = new ArrayList<QuadEdge>();
+    List<QuadEdge> frameEdges = new ArrayList<>();
     for (QuadEdge e : edges) {
       if (isFrameEdge(e)) {
         QuadEdge fe = isFrameVertex(e.orig()) ? e : e.sym();
@@ -643,7 +634,7 @@ public final class QuadEdgeSubdivision {
    * Only one visitor is allowed to be active at a
 	 * time, so this is safe.
 	 */
-	private QuadEdge[] triEdges = new QuadEdge[3];
+	private final QuadEdge[] triEdges = new QuadEdge[3];
 
 	/**
 	 * Stores the edges for a visited triangle. Also pushes sym (neighbour) edges
@@ -656,8 +647,10 @@ public final class QuadEdgeSubdivision {
 	 * or null if the triangle should not be visited (for instance, if it is
 	 *         outer)
 	 */
-	private QuadEdge[] fetchTriangleToVisit(QuadEdge edge, Stack edgeStack,
-			boolean includeFrame, Set visitedEdges) {
+	private QuadEdge[] fetchTriangleToVisit(QuadEdge edge,
+																					Stack<QuadEdge> edgeStack,
+																					boolean includeFrame,
+																					Set<QuadEdge> visitedEdges) {
 		QuadEdge curr = edge;
 		int edgeCount = 0;
 		boolean isFrame = false;
@@ -700,7 +693,7 @@ public final class QuadEdgeSubdivision {
 	}
 
 	private static class TriangleEdgesListVisitor implements TriangleVisitor {
-		private List triList = new ArrayList();
+		private final List triList = new ArrayList();
 
 		public void visit(QuadEdge[] triEdges) {
 			triList.add(new QuadEdge[]{triEdges[0], triEdges[1], triEdges[2]});
@@ -726,7 +719,7 @@ public final class QuadEdgeSubdivision {
 	}
 
 	private static class TriangleVertexListVisitor implements TriangleVisitor {
-		private List triList = new ArrayList();
+		private final List triList = new ArrayList();
 
 		public void visit(QuadEdge[] triEdges) {
 			triList.add(new Vertex[] { triEdges[0].orig(), triEdges[1].orig(),
@@ -752,9 +745,9 @@ public final class QuadEdgeSubdivision {
 	}
 
 	private static class TriangleCoordinatesVisitor implements TriangleVisitor {
-		private CoordinateList coordList = new CoordinateList();
+		private final CoordinateList coordList = new CoordinateList();
 
-		private List triCoords = new ArrayList();
+		private final List triCoords = new ArrayList();
 
 		public TriangleCoordinatesVisitor() {
 		}
@@ -765,7 +758,7 @@ public final class QuadEdgeSubdivision {
 				Vertex v = triEdges[i].orig();
 				coordList.add(v.getCoordinate());
 			}
-			if (coordList.size() > 0) {
+			if (!coordList.isEmpty()) {
 				coordList.closeRing();
 				Coordinate[] pts = coordList.toCoordinateArray();
 				if (pts.length != 4) {

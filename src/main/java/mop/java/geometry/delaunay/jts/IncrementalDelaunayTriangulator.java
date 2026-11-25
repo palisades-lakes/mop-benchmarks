@@ -5,7 +5,6 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
 
 import java.util.Collection;
-import java.util.Iterator;
 
 /** Customize
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/IncrementalDelaunayTriangulator.java">
@@ -13,7 +12,7 @@ import java.util.Iterator;
  * for mop test framework, etc.
  */
 public final class IncrementalDelaunayTriangulator {
-	private QuadEdgeSubdivision subdiv;
+	private final QuadEdgeSubdivision subdiv;
 	private boolean isUsingTolerance = false;
   private boolean isForceConvex = true;
 
@@ -57,10 +56,10 @@ public final class IncrementalDelaunayTriangulator {
    * @throws LocateFailureException if the location algorithm fails to converge in a reasonable number of iterations
 	 */
 	public void insertSites(Collection vertices) {
-		for (Iterator i = vertices.iterator(); i.hasNext();) {
-			Vertex v = (Vertex) i.next();
-			insertSite(v);
-		}
+    for (final Object vertex : vertices) {
+      Vertex v = (Vertex) vertex;
+      insertSite(v);
+    }
 	}
 
 	/**
@@ -172,8 +171,7 @@ public final class IncrementalDelaunayTriangulator {
     Coordinate p = e.orig().getCoordinate();
     Coordinate pp = e.oPrev().dest().getCoordinate();
     Coordinate pn = e.oNext().dest().getCoordinate();
-    boolean isConcave = Orientation.COUNTERCLOCKWISE == Orientation.index(pp, pn, p);
-    return isConcave;
+    return Orientation.COUNTERCLOCKWISE == Orientation.index(pp, pn, p);
   }
 
   /**

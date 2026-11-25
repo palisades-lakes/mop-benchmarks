@@ -8,7 +8,7 @@ import java.util.Collection;
  * for mop test framework, etc.
  */
 public class LastFoundQuadEdgeLocator implements QuadEdgeLocator {
-    private QuadEdgeSubdivision subdiv;
+    private final QuadEdgeSubdivision subdiv;
     private QuadEdge            lastEdge = null;
 
     public LastFoundQuadEdgeLocator (QuadEdgeSubdivision subdiv) {

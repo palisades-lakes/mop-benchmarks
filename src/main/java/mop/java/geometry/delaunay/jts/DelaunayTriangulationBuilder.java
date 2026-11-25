@@ -1,7 +1,6 @@
 package mop.java.geometry.delaunay.jts;
 
 import org.locationtech.jts.geom.*;
-import org.locationtech.jts.triangulate.quadedge.Vertex;
 
 import java.util.*;
 
@@ -51,11 +50,11 @@ public final class DelaunayTriangulationBuilder {
 	 */
 	public static final List toVertices(Collection coords)
 	{
-		List verts = new ArrayList();
-		for (Iterator i = coords.iterator(); i.hasNext(); ) {
-			Coordinate coord = (Coordinate) i.next();
-			verts.add(new Vertex(coord));
-		}
+		List<Vertex> verts = new ArrayList<>();
+    for (final Object o : coords) {
+      Coordinate coord = (Coordinate) o;
+      verts.add(new Vertex(coord));
+    }
 		return verts;
 	}
 

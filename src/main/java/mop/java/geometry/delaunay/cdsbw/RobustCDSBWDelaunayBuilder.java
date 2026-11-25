@@ -5,6 +5,7 @@ import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.BWDelaunayBuilder;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
@@ -52,11 +53,11 @@ import java.util.function.BiFunction;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-10-11
+ * @version 2026-11-24
  */
 
 public final class RobustCDSBWDelaunayBuilder implements
-                                              DelaunayBuilder {
+                                              BWDelaunayBuilder {
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -135,12 +136,12 @@ public final class RobustCDSBWDelaunayBuilder implements
 
   private RobustCDSBWDelaunayBuilder () { }
 
-  public static final DelaunayBuilder make () {
+  public static final BWDelaunayBuilder make () {
     return new RobustCDSBWDelaunayBuilder(); }
 
   /** Use <code>mesh</code> as the initial frame for the builder. */
-  public static final DelaunayBuilder make (final TriangleMesh mesh) {
-    final DelaunayBuilder b = new RobustCDSBWDelaunayBuilder();
+  public static final BWDelaunayBuilder make (final TriangleMesh mesh) {
+    final BWDelaunayBuilder b = new RobustCDSBWDelaunayBuilder();
     final SimplicialComplex2D c = (SimplicialComplex2D) mesh.cmplx();
     final IFn e = mesh.embedding();
     for (final ZeroSimplex z : c.vertices()) {
