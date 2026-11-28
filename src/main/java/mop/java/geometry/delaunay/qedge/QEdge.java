@@ -41,7 +41,7 @@ import java.util.Objects;
  * @version 2026-11-16
  */
 
-public final class QEdge implements Edge {
+public final class QEdge implements Edge<QEdge> {
 
   private ZeroSimplex _origin;
   @Override
@@ -183,15 +183,12 @@ public final class QEdge implements Edge {
    * Additionally, the data pointers of the new edge are set.
    */
 
+  @Override
   public final QEdge connect (final QEdge that) {
     final QEdge e = make(this.dest(), that.origin());
     e.splice(faceNext());
     e.reverse().splice(that);
     return e; }
-
-  @Override
-  public final Edge connect (final Edge that) {
-    return connect((QEdge) that); }
 
     /** Lischinski: <br>
      * Essentially turns edge e counterclockwise inside its enclosing

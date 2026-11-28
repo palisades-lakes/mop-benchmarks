@@ -1,5 +1,6 @@
 package mop.java.geometry.delaunay.jts;
 
+import mop.java.geom.mesh.TriangleMesh;
 import org.locationtech.jts.geom.*;
 import org.locationtech.jts.io.WKTWriter;
 import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
@@ -13,23 +14,6 @@ import java.util.*;
  */
 public final class QuadEdgeSubdivision {
 
-  /**
-	 * Gets the edges for the triangle to the left of the given {@link QuadEdge}.
-	 *
-	 * @param startQE
-	 * @param triEdge
-	 *
-	 * @throws IllegalArgumentException
-	 *           if the edges do not form a triangle
-	 */
-	public static void getTriangleEdges(QuadEdge startQE, QuadEdge[] triEdge) {
-		triEdge[0] = startQE;
-		triEdge[1] = triEdge[0].lNext();
-		triEdge[2] = triEdge[1].lNext();
-		if (triEdge[2].lNext() != triEdge[0])
-			throw new IllegalArgumentException("Edges do not form a triangle");
-	}
-
 	private final static double EDGE_COINCIDENCE_TOL_FACTOR = 1000;
 
   private static final double FRAME_SIZE_FACTOR = 10.0;
@@ -39,6 +23,7 @@ public final class QuadEdgeSubdivision {
 
 	// used for edge extraction to ensure edge uniqueness
 	private int visitedKey = 0;
+	// TODO: why List and not Set (or SortedSet)?
 //	private Set quadEdges = new HashSet();
 	private final List<QuadEdge> quadEdges = new ArrayList<>();
 	private final QuadEdge startingEdge;
@@ -48,67 +33,83 @@ public final class QuadEdgeSubdivision {
 	private Envelope frameEnv;
 	private QuadEdgeLocator locator = null;
 
-	/**
-	 * Creates a new instance of a quad-edge subdivision based on a frame triangle
-	 * that encloses a supplied bounding box. A new super-bounding box that
-	 * contains the triangle is computed and stored.
-	 *
-	 * @param env
-	 *          the bounding box to surround
-	 * @param tolerance
-	 *          the tolerance value for determining if two sites are equal
-	 */
-	public QuadEdgeSubdivision (Envelope env, double tolerance) {
-		// currentSubdiv = this;
+	//--------------------------------------------------------------------
+	// construction
+	//--------------------------------------------------------------------
+//	/**
+//	 * Creates a triangular frame which contains the vertices to be triangulated.
+//	 * <p>
+//	 * The frame must be large enough so that its vertices are not in the circumcircle
+//	 * of any constructed triangle.
+//	 * This ensures that the vertices of the frame do not prevent the convex hull
+//	 * of the input vertices from forming edges of the triangulation.
+//	 * This is done by using a heuristic size
+//	 * of the frame.  However, it may be that this is not fully robust,
+//	 * for input points which contain very narry triangles.
+//	 *
+//	 * @param env the envelope of the input points
+//	 */
+//	private void createFrame(Envelope env)
+//	{
+//		double deltaX = env.getWidth();
+//		double deltaY = env.getHeight();
+//		double frameSize = Math.max(deltaX, deltaY) * FRAME_SIZE_FACTOR;
+//
+//		frameVertex[0] = new Vertex((env.getMaxX() + env.getMinX()) / 2.0,
+//		                              env.getMaxY()	+ frameSize);
+//		frameVertex[1] = new Vertex(env.getMinX() - frameSize, env.getMinY() - frameSize);
+//		frameVertex[2] = new Vertex(env.getMaxX() + frameSize, env.getMinY() - frameSize);
+//
+//		frameEnv = new Envelope(frameVertex[0].getCoordinate(), frameVertex[1]
+//				.getCoordinate());
+//		frameEnv.expandToInclude(frameVertex[2].getCoordinate());
+//	}
+
+//	private QuadEdge initSubdiv()
+//	{
+//		// build initial subdivision from frame
+//		QuadEdge ea = makeEdge(frameVertex[0], frameVertex[1]);
+//		QuadEdge eb = makeEdge(frameVertex[1], frameVertex[2]);
+//		QuadEdge.splice(ea.sym(), eb);
+//		QuadEdge ec = makeEdge(frameVertex[2], frameVertex[0]);
+//		QuadEdge.splice(eb.sym(), ec);
+//		QuadEdge.splice(ec.sym(), ea);
+//		return ea;
+//	}
+
+//	/** Creates a new instance of a quad-edge subdivision based on a frame triangle
+//	 * that encloses a supplied bounding box. A new super-bounding box that
+//	 * contains the triangle is computed and stored.
+//	 */
+//	public QuadEdgeSubdivision (Envelope env, double tolerance) {
+//		// currentSubdiv = this;
+//		this.tolerance = tolerance;
+//		edgeCoincidenceTolerance = tolerance / EDGE_COINCIDENCE_TOL_FACTOR;
+//
+//		createFrame(env);
+//
+//		startingEdge = initSubdiv();
+//		locator = new LastFoundQuadEdgeLocator(this);
+//	}
+
+	private QuadEdgeSubdivision (final QuadEdge start,
+															 final double tolerance) {
 		this.tolerance = tolerance;
 		edgeCoincidenceTolerance = tolerance / EDGE_COINCIDENCE_TOL_FACTOR;
+		startingEdge = start;
+		locator = new LastFoundQuadEdgeLocator(this); }
 
-		createFrame(env);
+	public static final QuadEdgeSubdivision make (final TriangleMesh frame,
+																								final double tolerance) {
 
-		startingEdge = initSubdiv();
-		locator = new LastFoundQuadEdgeLocator(this);
-	}
+	return null; }
 
-	/**
-	 * Creates a triangular frame which contains the vertices to be triangulated.
-	 * <p>
-	 * The frame must be large enough so that its vertices are not in the circumcircle
-	 * of any constructed triangle.
-	 * This ensures that the vertices of the frame do not prevent the convex hull
-	 * of the input vertices from forming edges of the triangulation.
-	 * This is done by using a heuristic size
-	 * of the frame.  However, it may be that this is not fully robust,
-	 * for input points which contain very narry triangles.
-	 *
-	 * @param env the envelope of the input points
-	 */
-	private void createFrame(Envelope env)
-	{
-		double deltaX = env.getWidth();
-		double deltaY = env.getHeight();
-		double frameSize = Math.max(deltaX, deltaY) * FRAME_SIZE_FACTOR;
+	public static final QuadEdgeSubdivision make (final TriangleMesh frame) {
+		return make(frame,0.0); }
 
-		frameVertex[0] = new Vertex((env.getMaxX() + env.getMinX()) / 2.0,
-		                              env.getMaxY()	+ frameSize);
-		frameVertex[1] = new Vertex(env.getMinX() - frameSize, env.getMinY() - frameSize);
-		frameVertex[2] = new Vertex(env.getMaxX() + frameSize, env.getMinY() - frameSize);
-
-		frameEnv = new Envelope(frameVertex[0].getCoordinate(), frameVertex[1]
-				.getCoordinate());
-		frameEnv.expandToInclude(frameVertex[2].getCoordinate());
-	}
-
-	private QuadEdge initSubdiv()
-	{
-		// build initial subdivision from frame
-		QuadEdge ea = makeEdge(frameVertex[0], frameVertex[1]);
-		QuadEdge eb = makeEdge(frameVertex[1], frameVertex[2]);
-		QuadEdge.splice(ea.sym(), eb);
-		QuadEdge ec = makeEdge(frameVertex[2], frameVertex[0]);
-		QuadEdge.splice(eb.sym(), ec);
-		QuadEdge.splice(ec.sym(), ea);
-		return ea;
-	}
+	//--------------------------------------------------------------------
+	// accessors
+	//--------------------------------------------------------------------
 
 	/**
 	 * Gets the vertex-equality tolerance value
@@ -149,6 +150,10 @@ public final class QuadEdgeSubdivision {
 	public void setLocator(QuadEdgeLocator locator) {
 		this.locator = locator;
 	}
+
+	//--------------------------------------------------------------------
+	// mesh modification
+	//--------------------------------------------------------------------
 
 	/**
 	 * Creates a new quadedge, recording it in the edges list.
@@ -352,13 +357,9 @@ public final class QuadEdgeSubdivision {
 		return startEdge;
 	}
 
-	/**
-	 * Tests whether a QuadEdge is an edge incident on a frame triangle vertex.
-	 *
-	 * @param e
-	 *          the edge to test
-	 * @return true if the edge is connected to the frame triangle
-	 */
+	//--------------------------------------------------------------------
+	// predicates
+	//--------------------------------------------------------------------
 	public boolean isFrameEdge(QuadEdge e) {
     return isFrameVertex(e.orig()) || isFrameVertex(e.dest());
   }
@@ -437,7 +438,11 @@ public final class QuadEdgeSubdivision {
                                                         tolerance));
   }
 
-  /**
+	//--------------------------------------------------------------------
+	// collectors
+	//--------------------------------------------------------------------
+
+	/**
    * Gets the unique {@link Vertex}es in the subdivision,
    * including the frame vertices if desired.
    *
@@ -574,6 +579,9 @@ public final class QuadEdgeSubdivision {
     return frameEdges;
   }
 
+	//--------------------------------------------------------------------
+	// Visitors
+	//--------------------------------------------------------------------
   /**
    * A TriangleVisitor which computes and sets the
    * circumcentre as the origin of the dual
@@ -603,9 +611,22 @@ public final class QuadEdgeSubdivision {
 		}
 	}
 
-	/*****************************************************************************
-	 * Visitors
-	 ****************************************************************************/
+	/**
+	 * Gets the edges for the triangle to the left of the given {@link QuadEdge}.
+	 *
+	 * @param startQE
+	 * @param triEdge
+	 *
+	 * @throws IllegalArgumentException
+	 *           if the edges do not form a triangle
+	 */
+	public static void getTriangleEdges(QuadEdge startQE, QuadEdge[] triEdge) {
+		triEdge[0] = startQE;
+		triEdge[1] = triEdge[0].lNext();
+		triEdge[2] = triEdge[1].lNext();
+		if (triEdge[2].lNext() != triEdge[0])
+			throw new IllegalArgumentException("Edges do not form a triangle");
+	}
 
 	public void visitTriangles(TriangleVisitor triVisitor,
 			boolean includeFrame) {
@@ -935,6 +956,11 @@ public final class QuadEdgeSubdivision {
     return cellPoly;
   }
 
+	// TODO: I don't think this is true, without additional assumptions.
+	//	 For example, that the (geometric realization of the) faces only
+	//   intersect at shared vertices and edges.
+	//   Otherwise, consider a strip of triangles that follows a circle
+	//	 and wraps around more than once.
   /**
    * Tests whether a subdivision is a valid Delaunay Triangulation.
    * This is the case iff every edge is locally Delaunay, meaning that
@@ -943,7 +969,7 @@ public final class QuadEdgeSubdivision {
    *
    * @return true if the subdivision is Delaunay
    */
-  public boolean isDelaunay() {
+  public boolean isDelaunay () {
     List<QuadEdge> edges = getPrimaryEdges(true);
     for (QuadEdge e : edges) {
       Vertex a0 = e.oPrev().dest();

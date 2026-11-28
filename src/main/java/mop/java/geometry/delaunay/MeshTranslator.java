@@ -7,15 +7,17 @@ import java.util.Set;
  * into some other structure, eg, quad or half edge representation.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-11-28
  */
-public interface MeshTranslator {
+public interface MeshTranslator <E> {
 
   //--------------------------------------------------------------------
 
   public MeshIndex index ();
 
-//--------------------------------------------------------------------
+  //--------------------------------------------------------------------
+  // TODO: get rid of generics!
+
   /** Return the primal edges representing a completed
    * version of the input <code>SimplicialComplex2D</code>.
    * <br>
@@ -23,7 +25,7 @@ public interface MeshTranslator {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public Set<Edge> build () ;
+  public Set<E> build () ;
 
   //--------------------------------------------------------------------
 } // end class

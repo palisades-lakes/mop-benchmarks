@@ -13,7 +13,7 @@ import mop.java.geometry.delaunay.Edge;
  * @author palisades dot lakes at gmail dot com
  * @version 2026-11-16
  */
-public final class LEdge implements Edge {
+public final class LEdge implements Edge<LEdge> {
 
   private final Quartet _quartet;
   public final Quartet quartet () { return _quartet; }
@@ -120,8 +120,8 @@ public final class LEdge implements Edge {
   public void delete () { SubdivisionBuilder.DeleteEdge(this); }
 
   @Override
-  public LEdge connect (final Edge that) {
-    return SubdivisionBuilder.Connect(this, (LEdge) that); }
+  public LEdge connect (final LEdge that) {
+    return SubdivisionBuilder.Connect(this, that); }
 
   @Override
   public LEdge swap () { return SubdivisionBuilder.Swap(this);  }

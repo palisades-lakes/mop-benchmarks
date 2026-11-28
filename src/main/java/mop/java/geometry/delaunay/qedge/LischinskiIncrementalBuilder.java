@@ -6,7 +6,6 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
-import mop.java.geometry.delaunay.Edge;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.util.IFnWrapper;
@@ -73,18 +72,6 @@ public final class LischinskiIncrementalBuilder
   public final SortedSet<TwoSimplex> faces () {
     startingEdge().validateMesh();
     return startingEdge().twoSimplexes(); }
-
-  //--------------------------------------------------------------------
-
-  public final void addTriangle (final ZeroSimplex z0,
-                                 final ZeroSimplex z1,
-                                 final ZeroSimplex z2) {
-    throw new UnsupportedOperationException(); }
-
-  public final void deleteTriangle (final ZeroSimplex z0,
-                                    final ZeroSimplex z1,
-                                    final ZeroSimplex z2) {
-    throw new UnsupportedOperationException(); }
 
   //--------------------------------------------------------------------
   /** Used to test for point on line. */
@@ -313,8 +300,8 @@ public final class LischinskiIncrementalBuilder
       embedding.put(z,(VectorD2) embed.invoke(z)); }
     final LischinskiIncrementalBuilder builder = unsafe(embedding);
     // TODO: handle multiple starting edges
-    final Set<Edge> primal = QEdgeTranslator.make(cmplx).build();
-    builder.setStartingEdge((QEdge) primal.iterator().next());
+    final Set<QEdge> primal = QEdgeTranslator.make(cmplx).build();
+    builder.setStartingEdge(primal.iterator().next());
     return builder; }
 
   //--------------------------------------------------------------------

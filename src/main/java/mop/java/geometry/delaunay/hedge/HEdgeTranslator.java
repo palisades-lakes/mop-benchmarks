@@ -32,9 +32,9 @@ import java.util.Set;
  * TODO: Allow building both quad-edge and half-edge meshes.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-11-28
  */
-public final class HEdgeTranslator implements MeshTranslator {
+public final class HEdgeTranslator implements MeshTranslator<HEdge> {
 
   //--------------------------------------------------------------------
 
@@ -70,10 +70,10 @@ public final class HEdgeTranslator implements MeshTranslator {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public final Set<Edge> build () {
+  public final Set<HEdge> build () {
     index().indexFaces();
     index().linkBoundaryFaces();
-    final Set<Edge> hEdges = new HashSet<>();
+    final Set<HEdge> hEdges = new HashSet<>();
     // set origin and reverse (and dest=reverse.origin)
     // for interior HEdges
     for (final DirectedOneSimplex e : index().dedges()) {

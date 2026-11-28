@@ -6,7 +6,6 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
-import mop.java.geometry.delaunay.Edge;
 import mop.java.geometry.euclidean.VectorD2;
 
 import java.util.*;
@@ -327,8 +326,8 @@ public final class SubdivisionBuilder implements DelaunayBuilder {
       embedding.put(z,(VectorD2) embed.invoke(z)); }
     final SubdivisionBuilder builder = unsafe(embedding);
     // TODO: handle multiple starting edges
-    final Set<Edge> primal = LEdgeTranslator.make(cmplx).build();
-    builder.setStartingEdge((LEdge) primal.iterator().next());
+    final Set<LEdge> primal = LEdgeTranslator.make(cmplx).build();
+    builder.setStartingEdge(primal.iterator().next());
     return builder; }
 
   //--------------------------------------------------------------------

@@ -2,7 +2,6 @@ package mop.java.geometry.delaunay.qedge;
 
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
-import mop.java.geometry.delaunay.Edge;
 import mop.java.geometry.delaunay.MeshIndex;
 import mop.java.geometry.delaunay.MeshTranslator;
 
@@ -31,9 +30,9 @@ import java.util.Set;
  * <br>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-11-28
  */
-public final class QEdgeTranslator implements MeshTranslator {
+public final class QEdgeTranslator implements MeshTranslator<QEdge> {
 
   //--------------------------------------------------------------------
 
@@ -43,14 +42,14 @@ public final class QEdgeTranslator implements MeshTranslator {
   //--------------------------------------------------------------------
   // map DirectedOneSimplex's to corresponding primal QEdges
 
-  private final Map<DirectedOneSimplex,QEdge> _qedge = new HashMap<>();
-  private final Map<DirectedOneSimplex,QEdge> qedge () {
-    return _qedge; }
+  private final Map<DirectedOneSimplex,QEdge> _quadedge = new HashMap<>();
+  private final Map<DirectedOneSimplex,QEdge> quadedge () {
+    return _quadedge; }
   private final QEdge getQEdge (final DirectedOneSimplex e) {
-    return qedge().get(e); }
+    return quadedge().get(e); }
   private final void putQEdge (final DirectedOneSimplex e,
                                final QEdge q) {
-    if (! qedge().containsKey(e)) { qedge().put(e,q); } }
+    if (! quadedge().containsKey(e)) { quadedge().put(e,q); } }
 
   //--------------------------------------------------------------------
   /** create the <code>QEdge</code> quartet corresponding to the
@@ -69,10 +68,10 @@ public final class QEdgeTranslator implements MeshTranslator {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public final Set<Edge> build () {
+  public final Set<QEdge> build () {
     index().indexFaces();
     index().linkVertexNeighbors();
-    final Set<Edge> qEdges = new HashSet<>();
+    final Set<QEdge> qEdges = new HashSet<>();
     // initial QEdge's only carry the origin and reverse links
     for (final DirectedOneSimplex e : index().dedges()) {
       // create quartets for interior edges only
@@ -82,7 +81,7 @@ public final class QEdgeTranslator implements MeshTranslator {
       //  an initial frame enclosing all future site insertions!
       if (index().isInterior(e)) {
         final DirectedOneSimplex r  = index().getReverse(e);
-        if (! (qedge().containsKey(e) || qedge().containsKey(r))) {
+        if (! (quadedge().containsKey(e) || quadedge().containsKey(r))) {
           final QEdge q = makeQuartet(e);
           putQEdge(e, q);
           putQEdge(r, q.reverse());

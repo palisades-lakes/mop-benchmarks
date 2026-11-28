@@ -43,7 +43,7 @@ import java.util.Objects;
  * @author palisades dot lakes at gmail dot com
  * @version 2026-11-17
  */
-public final class HEdge implements Edge {
+public final class HEdge implements Edge<HEdge> {
 
   private HEdge _reverse;
   /** The edge from the destination to the origin. */
@@ -135,8 +135,7 @@ public final class HEdge implements Edge {
    */
 
   @Override
-  public final HEdge connect (final Edge that) {
-    assert that instanceof HEdge;
+  public final HEdge connect (final HEdge that) {
     final ZeroSimplex z0 = dest();
     final ZeroSimplex z1 = that.origin();
     assert ! Objects.equals(z0,z1);
@@ -144,8 +143,8 @@ public final class HEdge implements Edge {
     final HEdge e = make(dest(), that.origin());
     final HEdge r = e.reverse();
     final HEdge n = faceNext();
-    final HEdge p = (HEdge) that.facePrev();
-    e.setFaceNext((HEdge) that);
+    final HEdge p = that.facePrev();
+    e.setFaceNext(that);
     r.setFaceNext(n);
     setFaceNext(e);
     p.setFaceNext(r);

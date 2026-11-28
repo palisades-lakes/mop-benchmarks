@@ -2,7 +2,6 @@ package mop.java.geometry.delaunay.gg4;
 
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
-import mop.java.geometry.delaunay.Edge;
 import mop.java.geometry.delaunay.MeshIndex;
 import mop.java.geometry.delaunay.MeshTranslator;
 
@@ -32,9 +31,9 @@ import java.util.Set;
  * TODO: Allow building both quad-edge and half-edge meshes.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-11-28
  */
-public final class LEdgeTranslator implements MeshTranslator {
+public final class LEdgeTranslator implements MeshTranslator<LEdge> {
 
   //--------------------------------------------------------------------
 
@@ -74,10 +73,10 @@ public final class LEdgeTranslator implements MeshTranslator {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public final Set<Edge> build () {
+  public final Set<LEdge> build () {
     index().indexFaces();
     index().linkVertexNeighbors();
-    final Set<Edge> qEdges = new HashSet<>();
+    final Set<LEdge> qEdges = new HashSet<>();
     // initial LEdge's only carry the origin and reverse links
     for (final DirectedOneSimplex e : index().dedges()) {
       // create quartets for interior edges only
