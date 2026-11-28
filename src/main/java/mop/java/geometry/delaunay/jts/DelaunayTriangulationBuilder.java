@@ -124,14 +124,14 @@ public final class DelaunayTriangulationBuilder {
 
 	private void create()
 	{
-//		if (subdiv != null) return;
-//
-//		Envelope siteEnv = envelope(siteCoords);
-//		List vertices = toVertices(siteCoords);
-//		subdiv = new QuadEdgeSubdivision(siteEnv, tolerance);
-//		IncrementalDelaunayTriangulator
-//      triangulator = new IncrementalDelaunayTriangulator(subdiv);
-//		triangulator.insertSites(vertices);
+		if (subdiv != null) return;
+
+		Envelope siteEnv = envelope(siteCoords);
+		List vertices = toVertices(siteCoords);
+		subdiv = new QuadEdgeSubdivision(siteEnv, tolerance);
+		IncrementalDelaunayTriangulator
+      triangulator = new IncrementalDelaunayTriangulator(subdiv);
+		triangulator.insertSites(vertices);
 	}
 
 	/**

@@ -56,6 +56,15 @@ public final record VectorD2 (double x, double y)
   @Override
   public final Double l2norm2 () { return dL2norm2(); }
 
+  @SuppressWarnings("unused")
+  public final double dl2dist2 (final VectorD2 v) {
+    final double dx = x - v.x;
+    final double dy = y - v.y;
+    return dx*dx + dy*dy; }
+
+//  public final double dl2dist (final VectorD2 v) {
+//    return Math.sqrt(dl2dist2(v)); }
+
   // TODO: more accurate fma version?
   @Override
   public final Double wedge (final VectorR2<Double> v) {

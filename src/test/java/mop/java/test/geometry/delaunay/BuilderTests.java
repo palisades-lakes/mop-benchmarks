@@ -19,9 +19,10 @@ import java.util.function.Function;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-11-16
+ * @version 202-11-28
  */
 
+@SuppressWarnings("unchecked")
 public final class BuilderTests {
 
   //--------------------------------------------------------------------

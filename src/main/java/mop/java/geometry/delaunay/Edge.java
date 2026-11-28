@@ -12,7 +12,7 @@ import java.util.*;
  * @author palisades dot lakes at gmail dot co
  * @version 2026-11-16
  */
-public interface Edge<E> extends Comparable<Edge<E>> {
+public interface Edge<E> extends Comparable<Edge<E> > {
 
   // TODO: half edge structure typically have slots:
   //  origin
@@ -29,18 +29,18 @@ public interface Edge<E> extends Comparable<Edge<E>> {
   /** The edge from the destination to the origin. */
   public Edge<E> reverse ();
   /** The next edge ccw in the left face. */
-  public Edge<E>faceNext ();
-  public Edge<E>facePrev ();
+  public Edge<E> faceNext ();
+  public Edge<E> facePrev ();
 
   //--------------------------------------------------------------------
   // vertex neighborhood
   //--------------------------------------------------------------------
 
   /** The next edge ccw around the origin. */
-  public Edge<E>next ();
+  public Edge<E> next ();
 
   /** The next edge cw around the origin. */
-  public Edge<E>prev ();
+  public Edge<E> prev ();
 
   //--------------------------------------------------------------------
   // Basic Topological Operators
@@ -85,11 +85,11 @@ public interface Edge<E> extends Comparable<Edge<E>> {
   public default SortedSet<ZeroSimplex>
   zeroSimplexes (final Set<ZeroSimplex> exclude) {
     final SortedSet<ZeroSimplex> t = new TreeSet<>();
-    final Set<Edge<E>> visited = new HashSet<>();
-    final Stack<Edge<E>> toVisit = new Stack<>();
+    final Set<Edge<E> > visited = new HashSet<>();
+    final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);
     while (! toVisit.empty()) {
-      final Edge<E>e0 = toVisit.pop();
+      final Edge<E> e0 = toVisit.pop();
       if (! visited.contains(e0)) {
         visited.add(e0);
         toVisit.push(e0.reverse());
@@ -105,20 +105,20 @@ public interface Edge<E> extends Comparable<Edge<E>> {
   public default SortedSet<TwoSimplex> twoSimplexes () {
     validateMesh();
     final SortedSet<TwoSimplex> faces = new TreeSet<>();
-    final Set<Edge<E>> visited = new HashSet<>();
-    final Stack<Edge<E>> toVisit = new Stack<>();
+    final Set<Edge<E> > visited = new HashSet<>();
+    final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);
     while (! toVisit.empty()) {
-      final Edge<E>e0 = toVisit.pop();
+      final Edge<E> e0 = toVisit.pop();
       if (! visited.contains(e0)) {
         visited.add(e0);
-        final Edge<E>e1 = e0.faceNext(); visited.add(e1);
-        final Edge<E>e2 = e1.faceNext(); visited.add(e2);
+        final Edge<E> e1 = e0.faceNext(); visited.add(e1);
+        final Edge<E> e2 = e1.faceNext(); visited.add(e2);
         assert ! (e0.equals(e1) || e0.equals(e2) || (e1.equals(e2)));
         toVisit.push(e0.reverse());
         toVisit.push(e1.reverse());
         toVisit.push(e2.reverse());
-        Edge<E>e3 = e2.faceNext();
+        Edge<E> e3 = e2.faceNext();
         if (e0.equals(e3)) { // triangular
           final ZeroSimplex z0 = e0.origin();
           final ZeroSimplex z1 = e1.origin();
@@ -159,11 +159,11 @@ public interface Edge<E> extends Comparable<Edge<E>> {
     assert Objects.equals(this,reverse().reverse()); }
 
   public default void validateMesh () {
-    final Set<Edge<E>> visited = new HashSet<>();
-    final Stack<Edge<E>> toVisit = new Stack<>();
+    final Set<Edge<E> > visited = new HashSet<>();
+    final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);
     while (! toVisit.empty()) {
-      final Edge<E>e = toVisit.pop();
+      final Edge<E> e = toVisit.pop();
       if (! visited.contains(e)) {
         e.validate();
         visited.add(e);
@@ -171,18 +171,18 @@ public interface Edge<E> extends Comparable<Edge<E>> {
         toVisit.push(e.reverse());
       }}
   }
-  public static <E> void printFace (final Set<Edge<E>> visited,
-                                      final Stack<Edge<E>> toVisit) {
-    final Edge<E>e0 = toVisit.pop();
+  public static <E> void printFace (final Set<Edge<E> > visited,
+                                      final Stack<Edge<E> > toVisit) {
+    final Edge<E> e0 = toVisit.pop();
     if ((null!=e0) && (! visited.contains(e0))) {
       System.out.println("face:" );
-      Edge<E>e1 = e0;
+      Edge<E> e1 = e0;
       do {
         toVisit.remove(e1);
         if (! visited.contains(e1)) {
           System.out.println(e1);
           visited.add(e1);
-          final Edge<E>ri = e1.reverse();
+          final Edge<E> ri = e1.reverse();
           if (! visited.contains(ri)) { toVisit.push(ri); } }
         e1 = e1.faceNext();
         assert null != e1;
@@ -190,8 +190,8 @@ public interface Edge<E> extends Comparable<Edge<E>> {
 
   @SuppressWarnings("unused")
   public default void printMesh () {
-    final Set<Edge<E>> visited = new HashSet<>();
-    final Stack<Edge<E>> toVisit = new Stack<>();
+    final Set<Edge<E> > visited = new HashSet<>();
+    final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);
     while (!toVisit.empty()) { printFace(visited,toVisit); } }
 
