@@ -1,7 +1,5 @@
 package mop.java.geometry.delaunay.jts;
 
-import org.locationtech.jts.algorithm.Orientation;
-import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
 
 import java.util.Collection;
@@ -13,8 +11,8 @@ import java.util.Collection;
  */
 public final class IncrementalDelaunayTriangulator {
 	private final QuadEdgeSubdivision subdiv;
-	private boolean isUsingTolerance = false;
-  private boolean isForceConvex = true;
+//	private final boolean isUsingTolerance;
+//  private boolean isForceConvex = false;
 
 	/**
 	 * Creates a new triangulator using the given {@link QuadEdgeSubdivision}.
@@ -25,25 +23,25 @@ public final class IncrementalDelaunayTriangulator {
 	 */
 	public IncrementalDelaunayTriangulator(QuadEdgeSubdivision subdiv) {
 		this.subdiv = subdiv;
-		isUsingTolerance = subdiv.getTolerance() > 0.0;
+//		isUsingTolerance = subdiv.getTolerance() > 0.0;
 
 	}
 
-  /**
-   * Sets whether the triangulation is forced to have a convex boundary. Because
-   * of the use of a finite-size frame, this condition requires special logic to
-   * enforce. The default is true, since this is a requirement for some uses of
-   * Delaunay Triangulations (such as Concave Hull generation). However, forcing
-   * the triangulation boundary to be convex may cause the overall frame
-   * triangulation to be non-Delaunay. This can cause a problem for Voronoi
-   * generation, so the logic can be disabled via this method.
-   *
-   * @param isForceConvex true if the triangulation boundary is forced to be
-   *                      convex
-   */
-  public void forceConvex(boolean isForceConvex) {
-    this.isForceConvex = isForceConvex;
-  }
+//  /**
+//   * Sets whether the triangulation is forced to have a convex boundary. Because
+//   * of the use of a finite-size frame, this condition requires special logic to
+//   * enforce. The default is true, since this is a requirement for some uses of
+//   * Delaunay Triangulations (such as Concave Hull generation). However, forcing
+//   * the triangulation boundary to be convex may cause the overall frame
+//   * triangulation to be non-Delaunay. This can cause a problem for Voronoi
+//   * generation, so the logic can be disabled via this method.
+//   *
+//   * @param isForceConvex true if the triangulation boundary is forced to be
+//   *                      convex
+//   */
+//  public void forceConvex(boolean isForceConvex) {
+//    this.isForceConvex = isForceConvex;
+//  }
 
 	/**
 	 * Inserts all sites in a collection. The inserted vertices <b>MUST</b> be
@@ -72,7 +70,7 @@ public final class IncrementalDelaunayTriangulator {
 	 */
 	public QuadEdge insertSite(Vertex v) {
 
-		/**
+		/*
 		 * This code is based on Guibas and Stolfi (1985), with minor modifications
 		 * and a bug fix from Dani Lischinski (Graphic Gems 1993). (The modification
 		 * I believe is the test for the inserted site falling exactly on an
@@ -92,7 +90,7 @@ public final class IncrementalDelaunayTriangulator {
 			subdiv.delete(e.oNext());
 		}
 
-		/**
+		/*
 		 * Connect the new point to the vertices of the containing triangle
 		 * (or quadrilateral, if the new point fell on an existing edge.)
 		 */
@@ -104,7 +102,7 @@ public final class IncrementalDelaunayTriangulator {
 			e = base.oPrev();
 		} while (e.lNext() != startEdge);
 
-		/**
+		/*
 		 * Examine suspect edges to ensure that the Delaunay condition is satisfied.
 		 * If it is not, flip the edge and continue scanning.
 		 *
@@ -117,17 +115,17 @@ public final class IncrementalDelaunayTriangulator {
       QuadEdge t = e.oPrev();
       boolean doFlip = t.dest().rightOf(e) && v.isInCircle(e.orig(), t.dest(), e.dest());
 
-      if (isForceConvex) {
-        //-- special cases to ensure triangulation boundary is convex
-        if (isConcaveBoundary(e)) {
-          //-- flip if the triangulation boundary is concave
-          doFlip = true;
-        }
-        else if (isBetweenFrameAndInserted(e, v)) {
-          //-- don't flip if edge lies between the inserted vertex and a frame vertex
-          doFlip = false;
-        }
-      }
+//      if (isForceConvex) {
+//        //-- special cases to ensure triangulation boundary is convex
+//        if (isConcaveBoundary(e)) {
+//          //-- flip if the triangulation boundary is concave
+//          doFlip = true;
+//        }
+//        else if (isBetweenFrameAndInserted(e, v)) {
+//          //-- don't flip if edge lies between the inserted vertex and a frame vertex
+//          doFlip = false;
+//        }
+//      }
 
       if (doFlip) {
         //-- flip the edge within its quadrilateral
@@ -144,48 +142,48 @@ public final class IncrementalDelaunayTriangulator {
     } while (true);
 	}
 
-	/**
-	 * Tests if a edge touching a frame vertex
-	 * creates a concavity in the triangulation boundary.
-	 *
-	 * @param e the edge to test
-	 * @return true if the triangulation boundary is concave at the edge
-	 */
-  private boolean isConcaveBoundary(QuadEdge e) {
-    if (subdiv.isFrameVertex(e.dest())) {
-      return isConcaveAtOrigin(e);
-    }
-    if (subdiv.isFrameVertex(e.orig())) {
-      return isConcaveAtOrigin(e.sym());
-    }
-    return false;
-  }
+//	/**
+//	 * Tests if a edge touching a frame vertex
+//	 * creates a concavity in the triangulation boundary.
+//	 *
+//	 * @param e the edge to test
+//	 * @return true if the triangulation boundary is concave at the edge
+//	 */
+//  private boolean isConcaveBoundary(QuadEdge e) {
+//    if (subdiv.isFrameVertex(e.dest())) {
+//      return isConcaveAtOrigin(e);
+//    }
+//    if (subdiv.isFrameVertex(e.orig())) {
+//      return isConcaveAtOrigin(e.sym());
+//    }
+//    return false;
+//  }
 
-  /**
-   * Tests if the quadrilateral surrounding an edge is concave at the edge origin.
-   * Used to determine if the triangulation boundary has a concavity.
-   * @param e
-   * @return
-   */
-  private static boolean isConcaveAtOrigin(QuadEdge e) {
-    Coordinate p = e.orig().getCoordinate();
-    Coordinate pp = e.oPrev().dest().getCoordinate();
-    Coordinate pn = e.oNext().dest().getCoordinate();
-    return Orientation.COUNTERCLOCKWISE == Orientation.index(pp, pn, p);
-  }
+//  /**
+//   * Tests if the quadrilateral surrounding an edge is concave at the edge origin.
+//   * Used to determine if the triangulation boundary has a concavity.
+//   * @param e
+//   * @return
+//   */
+//  private static boolean isConcaveAtOrigin(QuadEdge e) {
+//    Coordinate p = e.orig().getCoordinate();
+//    Coordinate pp = e.oPrev().dest().getCoordinate();
+//    Coordinate pn = e.oNext().dest().getCoordinate();
+//    return Orientation.COUNTERCLOCKWISE == Orientation.index(pp, pn, p);
+//  }
 
-  /**
-   * Edges whose adjacent triangles contain
-   * a frame vertex and the inserted vertex must not be flipped.
-   *
-   * @param e the edge to test
-   * @param vInsert the inserted vertex
-   * @return true if the edge is between the frame and inserted vertex
-   */
-  private boolean isBetweenFrameAndInserted(QuadEdge e, Vertex vInsert) {
-    Vertex v1 = e.oNext().dest();
-    Vertex v2 = e.oPrev().dest();
-    return (v1 == vInsert && subdiv.isFrameVertex(v2))
-        || (v2 == vInsert && subdiv.isFrameVertex(v1));
-  }
+//  /**
+//   * Edges whose adjacent triangles contain
+//   * a frame vertex and the inserted vertex must not be flipped.
+//   *
+//   * @param e the edge to test
+//   * @param vInsert the inserted vertex
+//   * @return true if the edge is between the frame and inserted vertex
+//   */
+//  private boolean isBetweenFrameAndInserted(QuadEdge e, Vertex vInsert) {
+//    Vertex v1 = e.oNext().dest();
+//    Vertex v2 = e.oPrev().dest();
+//    return (v1 == vInsert && subdiv.isFrameVertex(v2))
+//        || (v2 == vInsert && subdiv.isFrameVertex(v1));
+//  }
 }
