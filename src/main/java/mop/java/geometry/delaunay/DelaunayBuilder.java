@@ -1,25 +1,33 @@
 package mop.java.geometry.delaunay;
 
+import java.util.Map;
+import java.util.Set;
+
 import clojure.lang.IFn;
+import javafx.scene.paint.Color;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.jfx.JFX;
 import mop.java.util.IFnWrapper;
-
-import java.util.Map;
-import java.util.Set;
 
 /** A minimal Delaunay triangulation interface,
  * supporting output as embedded 2D simplicial complex.
  *
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-24
+ * @version 2026-12-01
  */
 
 public interface DelaunayBuilder {
+
+  /** Color to distinguish implementations when displayed together.
+   */
+  public default Color color () { return JFX.MESH_COLOR; }
+
+  //--------------------------------------------------------------------
 
   public default Set<ZeroSimplex> vertices () {
     throw new UnsupportedOperationException(); }
@@ -27,37 +35,131 @@ public interface DelaunayBuilder {
   public default Set<TwoSimplex> faces (){
     throw new UnsupportedOperationException(); }
 
-  public default int nFaces () { return faces().size(); }
+  //public default int nFaces () { return faces().size(); }
+
+  //--------------------------------------------------------------------
+
+  // TODO: remove this? Guarantee immutable map?
+  public Map<ZeroSimplex, VectorD2> embedding ();
+
+  /** Get the embedding for <code>z</code>. <br>
+   * Throw an exception if no embedding exists.<br>
+   */
+  public default VectorD2 embedding (final ZeroSimplex z) {
+    assert (null != z) : "No embedding for null";
+    assert embedding().containsKey(z) : "No embedding for " + z;
+    final VectorD2 p = embedding().get(z);
+    assert null != p;
+    return p; }
 
   /** Add an embedding for <code>z</code>. <br>
    * Throw an exception if embedding already exists.<br>
    * TODO: no exception if matches existing embedding?
    */
-  public void embed (final ZeroSimplex z,
-                     final VectorD2 p);
+  public default void embed (final ZeroSimplex z, final VectorD2 p) {
+    // TODO: Map implementation that allows adding.
+    //  but not modifying entries?
+    final Object previous = embedding().putIfAbsent(z,p);
+    assert (null == previous); }
 
-  /** Get the embedding for <code>z</code>. <br>
-   * Throw an exception if no embedding exists.<br>
+  //--------------------------------------------------------------------
+  /** Partial representation of a set of sites
+   * (embedded <code>ZeroSimplex</code>'s) to be inserted into the
+   * Delaunay mesh.
+   * <code>prepareSites()</code>  clears this map and overwrites it.
+   * <br>
+   * TODO: Allow incremental updates? Prevent 2nd call?
+   * TODO: remove this? Guarantee immutable map?
    */
-  public VectorD2 embedding (final ZeroSimplex z);
-  // TODO: remove this? Guarantee immutable map?
-  public Map<ZeroSimplex, VectorD2> embedding ();
+  public Map<ZeroSimplex, VectorD2> preparedSites ();
+
+  //--------------------------------------------------------------------
+  /** Discard existing state.
+   * Copy embedding from the <code>mesh</code>.
+   * Create a new (quadedge, halfedge, etc.) mesh data structure
+   * equivalent to the <code>mesh</code>.
+   */
+
+  public void initialize (final TriangleMesh mesh);
 
   //--------------------------------------------------------------------
   /** Assumes <code>embedding(z)</code> not null. */
+
   public void insert (final ZeroSimplex z);
 
-  // TODO: insert point set, embedding map?
-  /** Assumes all the zero simplexes have embeddings. */
-  public default void insert (final Set<ZeroSimplex> zs) {
-    for (final ZeroSimplex z : zs) { insert(z); } }
-
+//  // TODO: insert point set, embedding map?
+//  /** Assumes all the zero simplexes have embeddings. */
+//  public default void insert (final Set<ZeroSimplex> zs) {
+//    for (final ZeroSimplex z : zs) { insert(z); } }
+//
+//  //--------------------------------------------------------------------
+//
+//  public default void insertPoint (final VectorD2 p) {
+//    final ZeroSimplex z = ZeroSimplex.make("p");
+//    embed(z,p);
+//    insert(z); }
+//
   //--------------------------------------------------------------------
+  /** Convert the <code>sites</code> into whatever form the builder
+   * uses internally, creating whatever data structures might be needed
+   * to convert the end result into a <code>TriangleMesh</code>,
+   * that is, a <code>SimplicialComplex2D</code> embedded in
+   * <code>VectorD2</code> 'space'.
+   * <br>
+   * A site is input as a pair of
+   * <code>ZeroSimplex</code> and location <code>VectorD2</code>.
+   * Requiring the sites to be passed in as embedded
+   * <code>ZeroSimplex</code>'s makes it easier to compare the
+   * resulting <code>TriangleMesh</code>'s across different
+   * Delaunay algorithms/implementations.
+   * <br>
+   * This will be followed with a call to
+   * <code>insertPreparedSites()</code>, which will update the internal
+   * representation of the Delaunay triangulation of all those sites.
+   * <br>
+   * This is not a natural way to break up the triangulation process.
+   * I am doing it so that I can time triangulation separately from
+   * the conversion between whatever representation is optimal
+   * for each builder and my preferred input/output as
+   * <code>VectorD2</code>, <code>SimplicialCompllex2D</code>,
+   * and <code>TriangleMesh</code>.
+   * <br>
+   * At present, this is only necessary for the JTS builder.
+   * Unless that has clear speed advantages, I expect to revert to
+   * single <code>VectorD2</code> site insert.
+   * <br>
+   * WARNING: should only be called once. Implementors should
+   * have some state allowing an exception to the thrown on a 2nd call.
+   */
 
-  public default void insertPoint (final VectorD2 p) {
-    final ZeroSimplex z = ZeroSimplex.make("p");
-    embed(z,p);
-    insert(z); }
+  public default void
+  prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
+    assert preparedSites().isEmpty();
+    preparedSites().putAll(sites);
+    embedding().putAll(sites);
+  }
+
+  /** Insert all the prepared sites.
+   * <br>
+   * This is not a natural way to break up the triangulation process.
+   * I am doing it so that I can time triangulation separately from
+   * the conversion between whatever representation is optimal
+   * for each builder and my preferred input/output as
+   * <code>VectorD2</code>, <code>SimplicialCompllex2D</code>,
+   * and <code>TriangleMesh</code>.
+   * <br>
+   * At present, this is only necessary for the JTS builder.
+   * Unless that has clear speed advantages, I expect to revert to
+   * single <code>VectorD2</code> site insert.
+   * <br>
+   * WARNING: should only be called once. Implementors should
+   * have some state allowing an exception to the thrown on a 2nd call.
+   */
+
+  public default void insertPreparedSites () {
+    // assumes preparedSites have been added to the embedding()
+    // TODO: add to embedding() here?
+    for (final ZeroSimplex z : embedding().keySet()) { insert(z); } }
 
   //--------------------------------------------------------------------
   // emit mesh
@@ -69,7 +171,7 @@ public interface DelaunayBuilder {
    *  rebuilding the same mesh? Not really a likely scenario.
    */
 
-  public default TriangleMesh build () {
+  public default TriangleMesh emitMesh () {
     final SimplicialComplex2D cmplx = SimplicialComplex2D.make(faces());
     final IFn z2p = IFnWrapper.make(embedding());
     return TriangleMesh.make(cmplx,z2p); }
@@ -78,9 +180,12 @@ public interface DelaunayBuilder {
   // Object
   //--------------------------------------------------------------------
 
+  public default String name () {
+    return getClass().getSimpleName(); }
+
   public static String toString (final DelaunayBuilder builder) {
     return
-      builder.getClass().getSimpleName() + ":\n"
+      builder.name() + ":\n"
         + "faces: " + builder.faces() + "\n"
         + "vertices: " + builder.vertices() + "\n"
         + "embedding:" + builder.embedding(); }

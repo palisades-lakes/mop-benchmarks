@@ -1,18 +1,17 @@
 package mop.java.geometry.delaunay.cdsbw;
 
-import clojure.lang.IFn;
-import mop.java.cmplx.SimplicialComplex2D;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import javafx.scene.paint.Color;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.BWDelaunayBuilder;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
-
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
-import java.util.TreeSet;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -53,10 +52,14 @@ import java.util.TreeSet;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-24
+ * @version 2026-12-01
  */
 
 public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
+
+  @Override
+  public final Color color () {
+    return Color.web("#00008888"); }
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -79,29 +82,24 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   public final SortedMap<ZeroSimplex, VectorD2> embedding () {
     return _embedding; }
 
-  // TODO: Map implementation that allows adding.
-  //  but not modifying entries?
-  @Override
-  public final void embed (final ZeroSimplex z,
-                           final VectorD2 p) {
-    // just in case...
-//    vertices().add(z);
-    final Object previous = embedding().putIfAbsent(z,p);
-    assert (null == previous); }
+  //--------------------------------------------------------------------
 
+  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
+    = new TreeMap<>();
+  // TODO: returning mutable map!!!!
   @Override
-  public final VectorD2 embedding (final ZeroSimplex z) {
-    assert (null != z) : "No embedding for null";
-    assert embedding().containsKey(z) : "No embedding for " + z;
-    final VectorD2 p = embedding().get(z);
-    assert (null != p);
-    return p; }
+  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+    return _preparedSites; }
 
   //--------------------------------------------------------------------
 
   private final SortedSet<TwoSimplex> _faces = new TreeSet<>();
   @Override
   public final SortedSet<TwoSimplex> faces () { return _faces; }
+
+  //--------------------------------------------------------------------
+  // DelaunayBuilder
+  //--------------------------------------------------------------------
 
   //--------------------------------------------------------------------
   // Object
@@ -116,21 +114,12 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
 
   private CDSBWDelaunayBuilder () { }
 
-  public static final BWDelaunayBuilder make () {
-    return new CDSBWDelaunayBuilder(); }
-
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
   public static final BWDelaunayBuilder make (final TriangleMesh mesh) {
     final BWDelaunayBuilder b = new CDSBWDelaunayBuilder();
-    final SimplicialComplex2D c = (SimplicialComplex2D) mesh.cmplx();
-    final IFn e = mesh.embedding();
-    for (final ZeroSimplex z : c.vertices()) {
-      b.embed(z,(VectorD2) e.invoke(z)); }
-    b.vertices().addAll(c.vertices());
-    b.faces().addAll(c.faces());
-
+    b.initialize(mesh);
     return b; }
 
 //--------------------------------------------------------------------

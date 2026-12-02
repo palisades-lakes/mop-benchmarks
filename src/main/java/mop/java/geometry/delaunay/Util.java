@@ -1,5 +1,12 @@
 package mop.java.geometry.delaunay;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import clojure.lang.IFn;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
@@ -9,14 +16,19 @@ import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.util.IFnWrapper;
 
-import java.util.*;
-
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-03
+ * @version 2026-12-01
  */
 
 public final class Util {
+
+  public static final Map<ZeroSimplex,VectorD2>
+  siteMap (final Set<VectorD2> pts) {
+    final Map<ZeroSimplex,VectorD2> sites = new HashMap<>(pts.size());
+    for (final VectorD2 p : pts) {
+      sites.put(ZeroSimplex.make("s"),p); }
+    return sites; }
 
   //--------------------------------------------------------------------
   // TODO: move to mop TriangleMesh instance methods
@@ -52,9 +64,9 @@ public final class Util {
       pairs.add(new VectorD2[] { p0, p1, }); }
     return pairs; }
 
-  public static final Set<VectorD2[]>
-  edgeCoordinates (final TriangleMesh mesh) {
-    return edgeCoordinates(mesh,Collections.EMPTY_SET); }
+//  public static final Set<VectorD2[]>
+//  edgeCoordinates (final TriangleMesh mesh) {
+//    return edgeCoordinates(mesh,Collections.EMPTY_SET); }
 
   //--------------------------------------------------------------------
   // geometric predicates

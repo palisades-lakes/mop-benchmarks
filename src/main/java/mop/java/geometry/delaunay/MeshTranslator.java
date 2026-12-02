@@ -7,7 +7,7 @@ import java.util.Set;
  * into some other structure, eg, quad or half edge representation.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-28
+ * @version 2026-12-01
  */
 public interface MeshTranslator <E> {
 
@@ -25,7 +25,7 @@ public interface MeshTranslator <E> {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public Set<E> build () ;
+  public Set<E> translate () ;
 
   //--------------------------------------------------------------------
 } // end class

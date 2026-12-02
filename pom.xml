@@ -11,7 +11,6 @@
   <artifactId>mop-benchmarks</artifactId>
   <packaging>jar</packaging>
   <description>speed and accuracy testing for mop</description>
-  <version>0.0.1</version>
 
   <dependencies>
     <dependency>

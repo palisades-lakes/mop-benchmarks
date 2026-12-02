@@ -1,13 +1,18 @@
 package mop.java.jfx;
 
+import java.util.Collection;
+import java.util.List;
+
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.*;
+import javafx.scene.shape.Line;
+import javafx.scene.shape.Polyline;
+import javafx.scene.shape.Shape;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.scene.shape.StrokeType;
 import mop.java.geometry.euclidean.VectorD2;
-
-import java.util.Collection;
-import java.util.List;
 
 /** Convert various objects into JFX representations for display.
  *
@@ -17,6 +22,7 @@ import java.util.List;
 
 public final class JFX {
 
+  @SuppressWarnings("unused")
   public static final Color FRAME_COLOR = Color.web("#AA0000FF");
   public static final Color MESH_COLOR = Color.web("#0000AAFF");
 

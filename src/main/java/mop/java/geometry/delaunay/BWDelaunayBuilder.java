@@ -1,13 +1,15 @@
 package mop.java.geometry.delaunay;
 
-import mop.java.cmplx.DirectedOneSimplex;
-import mop.java.cmplx.TwoSimplex;
-import mop.java.cmplx.ZeroSimplex;
-import mop.java.geometry.euclidean.VectorD2;
-import mop.java.geometry.triangle.TriangleR2;
-
 import java.util.Map;
 import java.util.function.BiFunction;
+
+import clojure.lang.IFn;
+import mop.java.cmplx.SimplicialComplex2D;
+import mop.java.cmplx.TwoSimplex;
+import mop.java.cmplx.ZeroSimplex;
+import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleR2;
 
 /** Delaunay triangulation,
  * after Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -49,7 +51,7 @@ import java.util.function.BiFunction;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-24
+ * @version 2026-12-01
  */
 
 public interface BWDelaunayBuilder extends DelaunayBuilder {
@@ -142,13 +144,13 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
    * Throw an exception if no such face.
    */
 
-  public default DirectedOneSimplex adjacent (final ZeroSimplex z) {
-    for (final TwoSimplex t : faces()) {
-      if (t.z0().equals(z)) { return DirectedOneSimplex.make(t.z1(),t.z2()); }
-      if (t.z1().equals(z)) { return DirectedOneSimplex.make(t.z2(),t.z0()); }
-      if (t.z2().equals(z)) { return DirectedOneSimplex.make(t.z0(),t.z1()); } }
-    throw new UnsupportedOperationException(
-      "no face with vertex:" + z); }
+//  public default DirectedOneSimplex adjacent (final ZeroSimplex z) {
+//    for (final TwoSimplex t : faces()) {
+//      if (t.z0().equals(z)) { return DirectedOneSimplex.make(t.z1(),t.z2()); }
+//      if (t.z1().equals(z)) { return DirectedOneSimplex.make(t.z2(),t.z0()); }
+//      if (t.z2().equals(z)) { return DirectedOneSimplex.make(t.z0(),t.z1()); } }
+//    throw new UnsupportedOperationException(
+//      "no face with vertex:" + z); }
 
   //--------------------------------------------------------------------
 
@@ -169,20 +171,20 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
 
   //--------------------------------------------------------------------
   // TODO: reorder args to match (face, site) convention
-  /** <code>z</code> is the vertex to insert.
-   * <code>z0,z1,z2</code> the vertices of a (positively)
-   * oriented face whose circumcircle includes <code>z</code>
-   * (using the current embedding of the vertices).
-   */
-
-  public default void insertVertex (final ZeroSimplex u,
-                                    final ZeroSimplex v,
-                                    final ZeroSimplex w,
-                                    final ZeroSimplex x) {
-    deleteTriangle(v,w,x);
-    digCavity(u,v,w);
-    digCavity(u,w,x);
-    digCavity(u,x,v); }
+//  /** <code>z</code> is the vertex to insert.
+//   * <code>z0,z1,z2</code> the vertices of a (positively)
+//   * oriented face whose circumcircle includes <code>z</code>
+//   * (using the current embedding of the vertices).
+//   */
+//
+//  public default void insertVertex (final ZeroSimplex u,
+//                                    final ZeroSimplex v,
+//                                    final ZeroSimplex w,
+//                                    final ZeroSimplex x) {
+//    deleteTriangle(v,w,x);
+//    digCavity(u,v,w);
+//    digCavity(u,w,x);
+//    digCavity(u,x,v); }
 
   public default void insertVertex (final ZeroSimplex u,
                                     final TwoSimplex t) {
@@ -216,6 +218,23 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     final TwoSimplex t = locate(z);
     //System.out.println("locate(" + z + ") -> " + t);
     insertVertex(z,t); }
+
+  //--------------------------------------------------------------------
+  // DelaunayBuilder
+  //--------------------------------------------------------------------
+
+  @Override
+  public default void initialize (final TriangleMesh mesh) {
+    // check for any previous initialization
+    assert embedding().isEmpty();
+    assert vertices().isEmpty();
+    assert faces().isEmpty();
+    final var c = (SimplicialComplex2D) mesh.cmplx();
+    final IFn e = mesh.embedding();
+    for (final ZeroSimplex z : c.vertices()) {
+      embed(z,(VectorD2) e.invoke(z)); }
+    vertices().addAll(c.vertices());
+    faces().addAll(c.faces()); }
 
   //--------------------------------------------------------------------
 } // end interface

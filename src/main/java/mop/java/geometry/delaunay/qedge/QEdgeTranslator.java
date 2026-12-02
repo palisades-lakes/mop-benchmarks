@@ -1,14 +1,14 @@
 package mop.java.geometry.delaunay.qedge;
 
-import mop.java.cmplx.DirectedOneSimplex;
-import mop.java.cmplx.SimplicialComplex2D;
-import mop.java.geometry.delaunay.MeshIndex;
-import mop.java.geometry.delaunay.MeshTranslator;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+import mop.java.cmplx.DirectedOneSimplex;
+import mop.java.cmplx.SimplicialComplex2D;
+import mop.java.geometry.delaunay.MeshIndex;
+import mop.java.geometry.delaunay.MeshTranslator;
 
 /** Convert the two-simplexes (faces)
  * of a <code>SimpllcialComplex2D</code>
@@ -68,16 +68,16 @@ public final class QEdgeTranslator implements MeshTranslator<QEdge> {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public final Set<QEdge> build () {
+  public final Set<QEdge> translate () {
     index().indexFaces();
     index().linkVertexNeighbors();
     final Set<QEdge> qEdges = new HashSet<>();
     // initial QEdge's only carry the origin and reverse links
     for (final DirectedOneSimplex e : index().dedges()) {
       // create quartets for interior edges only
-      // necessary for LischinskiIncrementalBuilder to correclty
+      // necessary for HLischinskiIncrementalBuilder to correclty
       // distinguish 'inside' vs 'outside' initial frame.
-      // TODO: modify LischinskiIncrementalBuilder to work without
+      // TODO: modify HLischinskiIncrementalBuilder to work without
       //  an initial frame enclosing all future site insertions!
       if (index().isInterior(e)) {
         final DirectedOneSimplex r  = index().getReverse(e);

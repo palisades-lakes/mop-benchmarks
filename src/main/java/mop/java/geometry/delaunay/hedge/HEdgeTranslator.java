@@ -1,15 +1,15 @@
 package mop.java.geometry.delaunay.hedge;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.geometry.delaunay.Edge;
 import mop.java.geometry.delaunay.MeshIndex;
 import mop.java.geometry.delaunay.MeshTranslator;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 /** Convert the two-simplexes (faces)
  * of a <code>SimpllcialComplex2D</code>
@@ -70,7 +70,7 @@ public final class HEdgeTranslator implements MeshTranslator<HEdge> {
    * but multiple may be necessary if the corresponding manifold is
    * not connected.
    */
-  public final Set<HEdge> build () {
+  public final Set<HEdge> translate () {
     index().indexFaces();
     index().linkBoundaryFaces();
     final Set<HEdge> hEdges = new HashSet<>();

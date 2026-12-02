@@ -1,14 +1,19 @@
 package mop.java.geometry.delaunay.gg4;
 
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+
 import clojure.lang.IFn;
+import javafx.scene.paint.Color;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
-
-import java.util.*;
 
 /** Delaunay triangulation, after
  * <a href="https://www.researchgate.net/publication/262235495_Incremental_Delaunay_Triangulation">
@@ -17,41 +22,42 @@ import java.util.*;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-12-01
  */
 
 public final class SubdivisionBuilder implements DelaunayBuilder {
 
+  @Override
+  public final Color color () {
+    return Color.web("#88000088"); }
+
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _embedding;
+  private final Map<ZeroSimplex, VectorD2> _embedding
+    = new TreeMap<>();
+
   @Override
   public final Map<ZeroSimplex, VectorD2> embedding () {
     return _embedding; }
 
-  // TODO: Map implementation that allows adding.
-  //  but not modifying entries?
-  @Override
-  public final void embed (final ZeroSimplex z,
-                           final VectorD2 p) {
-    final Object previous = embedding().putIfAbsent(z,p);
-    assert (null == previous); }
+  //--------------------------------------------------------------------
 
+  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
+    = new TreeMap<>();
+  // TODO: returning mutable map!!!!
   @Override
-  public final VectorD2 embedding (final ZeroSimplex z) {
-    assert (null != z) : "No embedding for null";
-    assert embedding().containsKey(z) : "No embedding for " + z;
-    final VectorD2 p = embedding().get(z);
-    assert (null != p);
-    return p; }
+  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+    return _preparedSites; }
 
   //--------------------------------------------------------------------
 
   private LEdge _startingEdge;
+
   /** The entry into the abstract cell complex represented
    * by the <code>QEdege</code>s.
    */
   public final LEdge startingEdge () { return _startingEdge; }
+
   /** The entry into the abstract cell complex represented
    * by the <code>QEdege</code>s.
    */
@@ -298,63 +304,61 @@ public final class SubdivisionBuilder implements DelaunayBuilder {
     } while (true); }
 
   //--------------------------------------------------------------------
-  // construction
+  // DelaunayBuilder
   //--------------------------------------------------------------------
 
-  private SubdivisionBuilder (final Map<ZeroSimplex, VectorD2> embedding) {
-    _embedding = embedding; }
-
-  public static final SubdivisionBuilder
-  unsafe (final Map<ZeroSimplex, VectorD2> embedding) {
-    return new SubdivisionBuilder(embedding); }
-
-  public static final SubdivisionBuilder
-  make (final Map<ZeroSimplex, VectorD2> embedding,
-        final LEdge startingEdge) {
-    // defensive copy
-    final SubdivisionBuilder builder = unsafe(new TreeMap<>(embedding));
-    builder.setStartingEdge(startingEdge);
-    return builder; }
-
-  public static final SubdivisionBuilder make (final TriangleMesh mesh) {
-    final IFn embed = mesh.embedding();
+  @Override
+  public final void initialize (final TriangleMesh mesh) {
+    assert embedding().isEmpty();
+//    assert vertices().isEmpty();
+//    assert faces().isEmpty();
+    assert null == startingEdge();
+    final IFn e = mesh.embedding();
     // TODO: handle general cell complexes?
     final SimplicialComplex2D cmplx =
       (SimplicialComplex2D) mesh.cmplx();
-    final Map<ZeroSimplex, VectorD2> embedding = new HashMap<>();
     for (final ZeroSimplex z : cmplx.vertices()) {
-      embedding.put(z,(VectorD2) embed.invoke(z)); }
-    final SubdivisionBuilder builder = unsafe(embedding);
+      embed(z,(VectorD2) e.invoke(z)); }
     // TODO: handle multiple starting edges
-    final Set<LEdge> primal = LEdgeTranslator.make(cmplx).build();
-    builder.setStartingEdge(primal.iterator().next());
-    return builder; }
+    final Set<LEdge> primal = LEdgeTranslator.make(cmplx).translate();
+    setStartingEdge(primal.iterator().next()); }
 
   //--------------------------------------------------------------------
-  /** All inserted points must lie in the triangle formed by
-   * <code>p0, p1, p2</code>.
-   */
+  // construction
+  //--------------------------------------------------------------------
 
+  private SubdivisionBuilder () { }
 
-  public static final SubdivisionBuilder triangleFrame (final VectorD2 p0,
-                                                        final VectorD2 p1,
-                                                        final VectorD2 p2) {
-    // this creates a closed manifold, a triangle and its 'reverse'
-    final ZeroSimplex z0 = ZeroSimplex.make("f");
-    final ZeroSimplex z1 = ZeroSimplex.make("f");
-    final ZeroSimplex z2 = ZeroSimplex.make("f");
-    final Map<ZeroSimplex,VectorD2> embedding =
-      Map.of(z0,p0,z1,p1,z2,p2);
-    final LEdge ea = MakeEdge();
-    ea.EndPoints(z0,z1);
-    final LEdge eb = MakeEdge();
-    Splice(ea.Sym(), eb);
-    eb.EndPoints(z1,z2);
-    final LEdge ec = MakeEdge();
-    Splice(eb.Sym(), ec);
-    ec.EndPoints(z2,z0);
-    Splice(ec.Sym(), ea);
-    return make(embedding,ea); }
+  public static final SubdivisionBuilder make (final TriangleMesh mesh) {
+    final SubdivisionBuilder b = new SubdivisionBuilder();
+    b.initialize(mesh);
+    return b; }
+
+  //--------------------------------------------------------------------
+//  /** All inserted points must lie in the triangle formed by
+//   * <code>p0, p1, p2</code>.
+//   */
+//
+//
+//  public static final SubdivisionBuilder triangleFrame (final VectorD2 p0,
+//                                                        final VectorD2 p1,
+//                                                        final VectorD2 p2) {
+//    // this creates a closed manifold, a triangle and its 'reverse'
+//    final ZeroSimplex z0 = ZeroSimplex.make("f");
+//    final ZeroSimplex z1 = ZeroSimplex.make("f");
+//    final ZeroSimplex z2 = ZeroSimplex.make("f");
+//    final Map<ZeroSimplex,VectorD2> embedding =
+//      Map.of(z0,p0,z1,p1,z2,p2);
+//    final LEdge ea = MakeEdge();
+//    ea.EndPoints(z0,z1);
+//    final LEdge eb = MakeEdge();
+//    Splice(ea.Sym(), eb);
+//    eb.EndPoints(z1,z2);
+//    final LEdge ec = MakeEdge();
+//    Splice(eb.Sym(), ec);
+//    ec.EndPoints(z2,z0);
+//    Splice(ec.Sym(), ea);
+//    return make(embedding,ea); }
 
   //--------------------------------------------------------------------
 } // end class

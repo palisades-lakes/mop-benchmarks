@@ -1,9 +1,26 @@
 package mop.java.geometry.delaunay.jts;
 
-import org.locationtech.jts.geom.*;
-import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+import java.util.Stack;
 
-import java.util.*;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.CoordinateList;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryCollection;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.LineSegment;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.geom.Triangle;
+import org.locationtech.jts.io.WKTWriter;
+import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
 
 /** Customize
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/quadedge/QuadEdgeSubdivision.java">
@@ -274,46 +291,46 @@ public final class QuadEdgeSubdivision {
 		return locator.locate(v);
 	}
 
-//	/**
-//	 * Finds a quadedge of a triangle containing a location
-//	 * specified by a {@link Coordinate}, if one exists.
-//	 *
-//	 * @param p the Coordinate to locate
-//	 * @return a quadedge on the edge of a triangle which touches or contains the location
-//	 * or null if no such triangle exists
-//	 */
-//	public QuadEdge locate(Coordinate p) {
-//		return locator.locate(new Vertex(p));
-//	}
+	/**
+	 * Finds a quadedge of a triangle containing a location
+	 * specified by a {@link Coordinate}, if one exists.
+	 *
+	 * @param p the Coordinate to locate
+	 * @return a quadedge on the edge of a triangle which touches or contains the location
+	 * or null if no such triangle exists
+	 */
+	public QuadEdge locate(Coordinate p) {
+		return locator.locate(new Vertex(p));
+	}
 
-//	/**
-//	 * Locates the edge between the given vertices, if it exists in the
-//	 * subdivision.
-//	 *
-//	 * @param p0 a coordinate
-//	 * @param p1 another coordinate
-//	 * @return the edge joining the coordinates, if present
-//	 * or null if no such edge exists
-//	 */
-//	public QuadEdge locate(Coordinate p0, Coordinate p1) {
-//		// find an edge containing one of the points
-//		QuadEdge e = locator.locate(new Vertex(p0));
-//		if (e == null)
-//			return null;
-//
-//		// normalize so that p0 is origin of base edge
-//		QuadEdge base = e;
-//		if (e.dest().getCoordinate().equals2D(p0))
-//			base = e.sym();
-//		// check all edges around origin of base edge
-//		QuadEdge locEdge = base;
-//		do {
-//			if (locEdge.dest().getCoordinate().equals2D(p1))
-//				return locEdge;
-//			locEdge = locEdge.oNext();
-//		} while (locEdge != base);
-//		return null;
-//	}
+	/**
+	 * Locates the edge between the given vertices, if it exists in the
+	 * subdivision.
+	 *
+	 * @param p0 a coordinate
+	 * @param p1 another coordinate
+	 * @return the edge joining the coordinates, if present
+	 * or null if no such edge exists
+	 */
+	public QuadEdge locate(Coordinate p0, Coordinate p1) {
+		// find an edge containing one of the points
+		QuadEdge e = locator.locate(new Vertex(p0));
+		if (e == null)
+			return null;
+
+		// normalize so that p0 is origin of base edge
+		QuadEdge base = e;
+		if (e.dest().getCoordinate().equals2D(p0))
+			base = e.sym();
+		// check all edges around origin of base edge
+		QuadEdge locEdge = base;
+		do {
+			if (locEdge.dest().getCoordinate().equals2D(p1))
+				return locEdge;
+			locEdge = locEdge.oNext();
+		} while (locEdge != base);
+		return null;
+	}
 
 	/**
 	 * Inserts a new site into the Subdivision, connecting it to the vertices of
@@ -574,40 +591,40 @@ public final class QuadEdgeSubdivision {
 		return frameEdges;
 	}
 
-//	/**
-//	 * A TriangleVisitor which computes and sets the
-//	 * circumcentre as the origin of the dual
-//	 * edges originating in each triangle.
-//	 *
-//	 * @author mbdavis
-//	 *
-//	 */
-//	private static class TriangleCircumcentreVisitor implements TriangleVisitor
-//	{
-//		public TriangleCircumcentreVisitor() {
-//		}
-//
-//		public void visit(QuadEdge[] triEdges)
-//		{
-//			Coordinate a = triEdges[0].orig().getCoordinate();
-//			Coordinate b = triEdges[1].orig().getCoordinate();
-//			Coordinate c = triEdges[2].orig().getCoordinate();
-//
-//			// TODO: choose the most accurate circumcentre based on the edges
-//			Coordinate cc = Triangle.circumcentreDD(a, b, c);
-//			Vertex ccVertex = new Vertex(cc);
-//			// save the circumcentre as the origin for the dual edges originating in this triangle
-//			for (int i = 0; i < 3; i++) {
-//				triEdges[i].rot().setOrig(ccVertex);
-//			}
-//		}
-//	}
+	/**
+   * A TriangleVisitor which computes and sets the
+   * circumcentre as the origin of the dual
+   * edges originating in each triangle.
+	 *
+   * @author mbdavis
+	 *
+	 */
+	private static class TriangleCircumcentreVisitor implements TriangleVisitor
+	{
+		public TriangleCircumcentreVisitor() {
+		}
+
+		public void visit(QuadEdge[] triEdges)
+		{
+			Coordinate a = triEdges[0].orig().getCoordinate();
+			Coordinate b = triEdges[1].orig().getCoordinate();
+			Coordinate c = triEdges[2].orig().getCoordinate();
+
+			// TODO: choose the most accurate circumcentre based on the edges
+      Coordinate cc = Triangle.circumcentreDD(a, b, c);
+			Vertex ccVertex = new Vertex(cc);
+			// save the circumcentre as the origin for the dual edges originating in this triangle
+			for (int i = 0; i < 3; i++) {
+				triEdges[i].rot().setOrig(ccVertex);
+	}
+		}
+	}
 
 	/*****************************************************************************
 	 * Visitors
 	 ****************************************************************************/
 
-	public void visitTriangles(TriangleVisitor triVisitor,
+	public void visitTriangles (TriangleVisitor triVisitor,
 														 boolean includeFrame) {
 		visitedKey++;
 
@@ -770,18 +787,18 @@ public final class QuadEdgeSubdivision {
 			}
 		}
 
-//		private void checkTriangleSize(Coordinate[] pts)
-//		{
-//			String loc = "";
-//			if (pts.length >= 2)
-//				loc = WKTWriter.toLineString(pts[0], pts[1]);
-//			else {
-//				if (pts.length >= 1)
-//					loc = WKTWriter.toPoint(pts[0]);
-//			}
-//			// Assert.isTrue(pts.length == 4, "Too few points for visited triangle at " + loc);
-//			//com.vividsolutions.jts.util.Debug.println("too few points for triangle at " + loc);
-//		}
+		private void checkTriangleSize(Coordinate[] pts)
+		{
+			String loc = "";
+			if (pts.length >= 2)
+				loc = WKTWriter.toLineString(pts[0], pts[1]);
+			else {
+				if (pts.length >= 1)
+					loc = WKTWriter.toPoint(pts[0]);
+			}
+			// Assert.isTrue(pts.length == 4, "Too few points for visited triangle at " + loc);
+			//com.vividsolutions.jts.util.Debug.println("too few points for triangle at " + loc);
+		}
 
 		public List getTriangles() {
 			return triCoords;
@@ -845,95 +862,95 @@ public final class QuadEdgeSubdivision {
 		return geomFact.createGeometryCollection(tris);
 	}
 
-//	/**
-//	 * Gets the cells in the Voronoi diagram for this triangulation.
-//	 * The cells are returned as a {@link GeometryCollection} of {@link Polygon}s
-//	 * <p>
-//	 * The userData of each polygon is set to be the {@link Coordinate}
-//	 * of the cell site.  This allows easily associating external
-//	 * data associated with the sites to the cells.
-//	 *
-//	 * @param geomFact a geometry factory
-//	 * @return a GeometryCollection of Polygons
-//	 */
-//	public Geometry getVoronoiDiagram(GeometryFactory geomFact)
-//	{
-//		List vorCells = getVoronoiCellPolygons(geomFact);
-//		return geomFact.createGeometryCollection(GeometryFactory.toGeometryArray(vorCells));
-//	}
+	/**
+	 * Gets the cells in the Voronoi diagram for this triangulation.
+	 * The cells are returned as a {@link GeometryCollection} of {@link Polygon}s
+   * <p>
+   * The userData of each polygon is set to be the {@link Coordinate}
+   * of the cell site.  This allows easily associating external
+   * data associated with the sites to the cells.
+	 *
+	 * @param geomFact a geometry factory
+	 * @return a GeometryCollection of Polygons
+	 */
+  public Geometry getVoronoiDiagram(GeometryFactory geomFact)
+  {
+    List vorCells = getVoronoiCellPolygons(geomFact);
+    return geomFact.createGeometryCollection(GeometryFactory.toGeometryArray(vorCells));
+  }
 
-//	/**
-//	 * Gets a List of {@link Polygon}s for the Voronoi cells
-//	 * of this triangulation.
-//	 * <p>
-//	 * The userData of each polygon is set to be the {@link Coordinate}
-//	 * of the cell site.  This allows easily associating external
-//	 * data associated with the sites to the cells.
-//	 *
-//	 * @param geomFact a geometry factory
-//	 * @return a List of Polygons
-//	 */
-//	public List getVoronoiCellPolygons(GeometryFactory geomFact)
-//	{
-//		/*
-//		 * Compute circumcentres of triangles as vertices for dual edges.
-//		 * Precomputing the circumcentres is more efficient,
-//		 * and more importantly ensures that the computed centres
-//		 * are consistent across the Voronoi cells.
-//		 */
-//		visitTriangles(new TriangleCircumcentreVisitor(), true);
-//
-//		List cells = new ArrayList();
-//		Collection edges = getVertexUniqueEdges(false);
-//		for (Iterator i = edges.iterator(); i.hasNext(); ) {
-//			QuadEdge qe = (QuadEdge) i.next();
-//			cells.add(getVoronoiCellPolygon(qe, geomFact));
-//		}
-//		return cells;
-//	}
+	/**
+	 * Gets a List of {@link Polygon}s for the Voronoi cells
+	 * of this triangulation.
+   * <p>
+   * The userData of each polygon is set to be the {@link Coordinate}
+   * of the cell site.  This allows easily associating external
+   * data associated with the sites to the cells.
+	 *
+	 * @param geomFact a geometry factory
+	 * @return a List of Polygons
+	 */
+  public List getVoronoiCellPolygons(GeometryFactory geomFact)
+  {
+  	/*
+  	 * Compute circumcentres of triangles as vertices for dual edges.
+  	 * Precomputing the circumcentres is more efficient,
+  	 * and more importantly ensures that the computed centres
+  	 * are consistent across the Voronoi cells.
+  	 */
+  	visitTriangles(new TriangleCircumcentreVisitor(), true);
 
-//	/**
-//	 * Gets the Voronoi cell around a site specified
-//	 * by the origin of a QuadEdge.
-//	 * <p>
-//	 * The userData of the polygon is set to be the {@link Coordinate}
-//	 * of the site.  This allows attaching external
-//	 * data associated with the site to this cell polygon.
-//	 *
-//	 * @param qe a quadedge originating at the cell site
-//	 * @param geomFact a factory for building the polygon
-//	 * @return a polygon indicating the cell extent
-//	 */
-//	public Polygon getVoronoiCellPolygon(QuadEdge qe, GeometryFactory geomFact)
-//	{
-//		List cellPts = new ArrayList();
-//		QuadEdge startQE = qe;
-//		do {
-////    	Coordinate cc = circumcentre(qe);
-//			// use previously computed circumcentre
-//			Coordinate cc = qe.rot().orig().getCoordinate();
-//			cellPts.add(cc);
-//
-//			// move to next triangle CW around vertex
-//			qe = qe.oPrev();
-//		} while (qe != startQE);
-//
-//		CoordinateList coordList = new CoordinateList();
-//		coordList.addAll(cellPts, false);
-//		coordList.closeRing();
-//
-//		if (coordList.size() < 4) {
-//			//System.out.println(coordList);
-//			coordList.add(coordList.get(coordList.size()-1), true);
-//		}
-//
-//		Coordinate[] pts = coordList.toCoordinateArray();
-//		Polygon cellPoly = geomFact.createPolygon(geomFact.createLinearRing(pts));
-//
-//		Vertex v = startQE.orig();
-//		cellPoly.setUserData(v.getCoordinate());
-//		return cellPoly;
-//	}
+    List cells = new ArrayList();
+    Collection edges = getVertexUniqueEdges(false);
+    for (Iterator i = edges.iterator(); i.hasNext(); ) {
+    	QuadEdge qe = (QuadEdge) i.next();
+      cells.add(getVoronoiCellPolygon(qe, geomFact));
+    }
+    return cells;
+  }
+
+  /**
+   * Gets the Voronoi cell around a site specified
+   * by the origin of a QuadEdge.
+   * <p>
+   * The userData of the polygon is set to be the {@link Coordinate}
+   * of the site.  This allows attaching external
+   * data associated with the site to this cell polygon.
+   *
+   * @param qe a quadedge originating at the cell site
+   * @param geomFact a factory for building the polygon
+   * @return a polygon indicating the cell extent
+   */
+  public Polygon getVoronoiCellPolygon(QuadEdge qe, GeometryFactory geomFact)
+  {
+    List cellPts = new ArrayList();
+    QuadEdge startQE = qe;
+    do {
+//    	Coordinate cc = circumcentre(qe);
+    	// use previously computed circumcentre
+    	Coordinate cc = qe.rot().orig().getCoordinate();
+      cellPts.add(cc);
+
+      // move to next triangle CW around vertex
+      qe = qe.oPrev();
+    } while (qe != startQE);
+
+    CoordinateList coordList = new CoordinateList();
+    coordList.addAll(cellPts, false);
+    coordList.closeRing();
+
+    if (coordList.size() < 4) {
+      //System.out.println(coordList);
+      coordList.add(coordList.get(coordList.size()-1), true);
+    }
+
+    Coordinate[] pts = coordList.toCoordinateArray();
+    Polygon cellPoly = geomFact.createPolygon(geomFact.createLinearRing(pts));
+
+    Vertex v = startQE.orig();
+    cellPoly.setUserData(v.getCoordinate());
+    return cellPoly;
+  }
 
 	// TODO: I don't think this is true, without additional assumptions.
 	//	 For example, that the (geometric realization of the) faces only
