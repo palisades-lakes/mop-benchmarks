@@ -2,6 +2,10 @@ package mop.java.geometry.delaunay.jts;
 
 import java.util.Collection;
 
+import org.locationtech.jts.triangulate.quadedge.QuadEdge;
+import org.locationtech.jts.triangulate.quadedge.QuadEdgeLocator;
+import org.locationtech.jts.triangulate.quadedge.Vertex;
+
 /** Customize
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/quadedge/LastFoundQuadEdgeLocator.java">
  * LastFoundQuadEdgeLocator</a>

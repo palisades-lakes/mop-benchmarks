@@ -2,7 +2,6 @@ package mop.java.geometry.delaunay.qedge;
 
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 
@@ -26,7 +25,7 @@ import mop.java.util.IFnWrapper;
  * <b>NOTE: </b> all inserted points must fall within the existing mesh!
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-03
  */
 
 public final class QLischinskiIncrementalBuilder
@@ -47,11 +46,11 @@ public final class QLischinskiIncrementalBuilder
 
   //--------------------------------------------------------------------
 
-  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
+  private final Map<ZeroSimplex, VectorD2> _preparedSites
     = new TreeMap<>();
   // TODO: returning mutable map!!!!
   @Override
-  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+  public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
   //--------------------------------------------------------------------
@@ -282,14 +281,9 @@ public final class QLischinskiIncrementalBuilder
 //    assert vertices().isEmpty();
 //    assert faces().isEmpty();
     assert null == startingEdge();
-    final IFn e = mesh.embedding();
-    // TODO: handle general cell complexes?
-    final SimplicialComplex2D cmplx =
-      (SimplicialComplex2D) mesh.cmplx();
-    for (final ZeroSimplex z : cmplx.vertices()) {
-      embed(z,(VectorD2) e.invoke(z)); }
+    embed(mesh);
     // TODO: handle multiple starting edges
-    final Set<QEdge> primal = QEdgeTranslator.make(cmplx).translate();
+    final Set<QEdge> primal = QEdgeTranslator.make(mesh).translate();
     setStartingEdge(primal.iterator().next()); }
 
   //--------------------------------------------------------------------

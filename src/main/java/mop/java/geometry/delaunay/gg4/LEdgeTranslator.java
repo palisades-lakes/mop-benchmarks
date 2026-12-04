@@ -7,7 +7,8 @@ import java.util.Set;
 
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
-import mop.java.geometry.delaunay.MeshIndex;
+import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.IndexSimplicialComplex2D;
 import mop.java.geometry.delaunay.MeshTranslator;
 
 /** Convert the two-simplexes (faces)
@@ -37,8 +38,8 @@ public final class LEdgeTranslator implements MeshTranslator<LEdge> {
 
   //--------------------------------------------------------------------
 
-  private final MeshIndex _index;
-  public final MeshIndex index () { return _index; }
+  private final IndexSimplicialComplex2D _index;
+  public final IndexSimplicialComplex2D index () { return _index; }
 
 //--------------------------------------------------------------------
 // map DirectedOneSimplex's to corresponding LEdges
@@ -109,12 +110,13 @@ public final class LEdgeTranslator implements MeshTranslator<LEdge> {
 // construction
 //--------------------------------------------------------------------
 
-  private LEdgeTranslator (final MeshIndex index) {
+  private LEdgeTranslator (final IndexSimplicialComplex2D index) {
     this._index = index; }
 
   public static final LEdgeTranslator
-  make (final SimplicialComplex2D cmplx) {
-    return new LEdgeTranslator(MeshIndex.make(cmplx)); }
+  make (final TriangleMesh mesh) {
+    final SimplicialComplex2D c = (SimplicialComplex2D) mesh.cmplx();
+    return new LEdgeTranslator(IndexSimplicialComplex2D.make(c)); }
 
   //--------------------------------------------------------------------
 } // end class

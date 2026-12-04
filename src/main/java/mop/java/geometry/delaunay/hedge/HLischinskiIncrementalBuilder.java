@@ -26,7 +26,7 @@ import mop.java.util.IFnWrapper;
  * <b>NOTE: </b> all inserted points must fall within the existing mesh!
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-03
  */
 
 public final class HLischinskiIncrementalBuilder
@@ -285,14 +285,9 @@ public final class HLischinskiIncrementalBuilder
 //    assert vertices().isEmpty();
 //    assert faces().isEmpty();
     assert null == startingEdge();
-    final IFn e = mesh.embedding();
-    // TODO: handle general cell complexes?
-    final SimplicialComplex2D cmplx =
-      (SimplicialComplex2D) mesh.cmplx();
-    for (final ZeroSimplex z : cmplx.vertices()) {
-      embed(z,(VectorD2) e.invoke(z)); }
+    embed(mesh);
     // TODO: handle multiple starting edges
-    final Set<HEdge> primal = HEdgeTranslator.make(cmplx).translate();
+    final Set<HEdge> primal = HEdgeTranslator.make(mesh).translate();
     setStartingEdge(primal.iterator().next()); }
 
   //--------------------------------------------------------------------

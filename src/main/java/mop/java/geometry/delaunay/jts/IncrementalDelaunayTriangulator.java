@@ -1,8 +1,10 @@
 package mop.java.geometry.delaunay.jts;
 
-import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
-
 import java.util.Collection;
+
+import org.locationtech.jts.triangulate.quadedge.LocateFailureException;
+import org.locationtech.jts.triangulate.quadedge.QuadEdge;
+import org.locationtech.jts.triangulate.quadedge.Vertex;
 
 /** Customize
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/IncrementalDelaunayTriangulator.java">
@@ -68,7 +70,7 @@ public final class IncrementalDelaunayTriangulator {
 	 *
 	 * @return a quadedge containing the inserted vertex
 	 */
-	public QuadEdge insertSite(Vertex v) {
+	public QuadEdge insertSite (Vertex v) {
 
 		/*
 		 * This code is based on Guibas and Stolfi (1985), with minor modifications

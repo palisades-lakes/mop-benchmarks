@@ -1,9 +1,9 @@
 package mop.java.geometry.delaunay.qedge;
 
+import java.util.Objects;
+
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geometry.delaunay.Edge;
-
-import java.util.Objects;
 
 /** Delaunay triangulation, after
  * <a href="https://www.researchgate.net/publication/262235495_Incremental_Delaunay_Triangulation">
@@ -38,7 +38,7 @@ import java.util.Objects;
  * are topologically equivalent.
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-12-03
  */
 
 public final class QEdge implements Edge<QEdge> {
@@ -224,13 +224,14 @@ public final class QEdge implements Edge<QEdge> {
   @Override
   public final String toString () {
     return
-      "\n" + name()
-        + "\nnext:" + next().name()
-        + "\nprev:" + prev().name()
-        + "\nfaceNext:" + faceNext().name()
-        + "\nfacePrev:" + facePrev().name()
-        + "\nreverse:" + reverse().name()
-        + "\nreverse.next():" + reverse().next().name()
+//      "\n" +
+        name()
+//        + "\nnext:" + next().name()
+//        + "\nprev:" + prev().name()
+//        + "\nfaceNext:" + faceNext().name()
+//        + "\nfacePrev:" + facePrev().name()
+//        + "\nreverse:" + reverse().name()
+//        + "\nreverse.next():" + reverse().next().name()
 //        + "\nrot:" + rot().name()
 //        + "\nrot.next:" + rot().next().name()
 //        + "\nreverse:" + reverse().name()

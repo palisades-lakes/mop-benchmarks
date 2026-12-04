@@ -39,7 +39,11 @@ public interface DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  // TODO: remove this? Guarantee immutable map?
+  // TODO: remove this? Guarantee return immutable map?
+
+  /** Embedding in <code>VectorD2</code> 'space' of both
+   * frame and inserted vertices.
+   */
   public Map<ZeroSimplex, VectorD2> embedding ();
 
   /** Get the embedding for <code>z</code>. <br>
@@ -62,6 +66,12 @@ public interface DelaunayBuilder {
     final Object previous = embedding().putIfAbsent(z,p);
     assert (null == previous); }
 
+  public default void embed (final TriangleMesh mesh) {
+    final Set<ZeroSimplex> zs = mesh.cmplx().vertices();
+    final IFn ef = mesh.embedding();
+    for (final ZeroSimplex z : zs) {
+      embed(z,(VectorD2) ef.invoke(z)); }  }
+
   //--------------------------------------------------------------------
   /** Partial representation of a set of sites
    * (embedded <code>ZeroSimplex</code>'s) to be inserted into the
@@ -71,7 +81,10 @@ public interface DelaunayBuilder {
    * TODO: Allow incremental updates? Prevent 2nd call?
    * TODO: remove this? Guarantee immutable map?
    */
-  public Map<ZeroSimplex, VectorD2> preparedSites ();
+  public default Map<ZeroSimplex, VectorD2> preparedSites () {
+    // TODO: doesn't work for JTS code. will revert to single insertion
+    //   at some point.
+    throw new UnsupportedOperationException(); }
 
   //--------------------------------------------------------------------
   /** Discard existing state.
@@ -83,9 +96,12 @@ public interface DelaunayBuilder {
   public void initialize (final TriangleMesh mesh);
 
   //--------------------------------------------------------------------
-  /** Assumes <code>embedding(z)</code> not null. */
+  /** Assumes <code>embedding(z)</code> not null.
+   * Some builders do not permit inserting single unprepared sites.
+   */
 
-  public void insert (final ZeroSimplex z);
+  public default void insert (final ZeroSimplex z) {
+    throw new UnsupportedOperationException(); }
 
 //  // TODO: insert point set, embedding map?
 //  /** Assumes all the zero simplexes have embeddings. */

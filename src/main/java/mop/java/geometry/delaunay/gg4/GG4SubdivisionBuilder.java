@@ -6,9 +6,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 
-import clojure.lang.IFn;
 import javafx.scene.paint.Color;
-import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
@@ -25,7 +23,7 @@ import mop.java.geometry.euclidean.VectorD2;
  * @version 2026-12-01
  */
 
-public final class SubdivisionBuilder implements DelaunayBuilder {
+public final class GG4SubdivisionBuilder implements DelaunayBuilder {
 
   @Override
   public final Color color () {
@@ -313,24 +311,19 @@ public final class SubdivisionBuilder implements DelaunayBuilder {
 //    assert vertices().isEmpty();
 //    assert faces().isEmpty();
     assert null == startingEdge();
-    final IFn e = mesh.embedding();
-    // TODO: handle general cell complexes?
-    final SimplicialComplex2D cmplx =
-      (SimplicialComplex2D) mesh.cmplx();
-    for (final ZeroSimplex z : cmplx.vertices()) {
-      embed(z,(VectorD2) e.invoke(z)); }
+    embed(mesh);
     // TODO: handle multiple starting edges
-    final Set<LEdge> primal = LEdgeTranslator.make(cmplx).translate();
+    final Set<LEdge> primal = LEdgeTranslator.make(mesh).translate();
     setStartingEdge(primal.iterator().next()); }
 
   //--------------------------------------------------------------------
   // construction
   //--------------------------------------------------------------------
 
-  private SubdivisionBuilder () { }
+  private GG4SubdivisionBuilder () { }
 
-  public static final SubdivisionBuilder make (final TriangleMesh mesh) {
-    final SubdivisionBuilder b = new SubdivisionBuilder();
+  public static final GG4SubdivisionBuilder make (final TriangleMesh mesh) {
+    final GG4SubdivisionBuilder b = new GG4SubdivisionBuilder();
     b.initialize(mesh);
     return b; }
 
@@ -340,7 +333,7 @@ public final class SubdivisionBuilder implements DelaunayBuilder {
 //   */
 //
 //
-//  public static final SubdivisionBuilder triangleFrame (final VectorD2 p0,
+//  public static final GG4SubdivisionBuilder triangleFrame (final VectorD2 p0,
 //                                                        final VectorD2 p1,
 //                                                        final VectorD2 p2) {
 //    // this creates a closed manifold, a triangle and its 'reverse'

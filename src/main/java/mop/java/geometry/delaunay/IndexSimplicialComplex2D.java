@@ -1,23 +1,23 @@
 package mop.java.geometry.delaunay;
 
-import mop.java.cmplx.DirectedOneSimplex;
-import mop.java.cmplx.SimplicialComplex2D;
-import mop.java.cmplx.TwoSimplex;
-import mop.java.cmplx.ZeroSimplex;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+
+import mop.java.cmplx.DirectedOneSimplex;
+import mop.java.cmplx.SimplicialComplex2D;
+import mop.java.cmplx.TwoSimplex;
+import mop.java.cmplx.ZeroSimplex;
 
 /** Index connections between <code>TwoSimplex</code> faces
  * nad their bounding <code>DirectedOneSimplex</code> edges.
  * Also allow caching vertex neighborhoods.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-14
+ * @version 2026-12-06
  */
-public final class MeshIndex {
+public final class IndexSimplicialComplex2D {
 
 
   private final SimplicialComplex2D _cmplx;
@@ -266,12 +266,12 @@ public final class MeshIndex {
 // construction
 //--------------------------------------------------------------------
 
-  private MeshIndex (final SimplicialComplex2D cmplx) {
+  private IndexSimplicialComplex2D (final SimplicialComplex2D cmplx) {
     this._cmplx = cmplx; }
 
-  public static final MeshIndex
+  public static final IndexSimplicialComplex2D
   make (final SimplicialComplex2D cmplx) {
-    return new MeshIndex(cmplx); }
+    return new IndexSimplicialComplex2D(cmplx); }
 
   //--------------------------------------------------------------------
 } // end class

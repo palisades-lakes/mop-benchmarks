@@ -1,15 +1,110 @@
 package mop.java.geometry.delaunay.jts;
 
-import org.locationtech.jts.geom.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
-import java.util.*;
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
+import javafx.scene.paint.Color;
+import mop.java.cmplx.ZeroSimplex;
+import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.euclidean.VectorD2;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.CoordinateArrays;
+import org.locationtech.jts.geom.CoordinateList;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryCollection;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.triangulate.quadedge.Vertex;
 
 /** Customize
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/DelaunayTriangulationBuilder.java">
- * DelaunayTriangulationBuilder</a>
+ * JTSDelaunayBuilder</a>
  * for mop test framework, etc.
  */
-public final class DelaunayTriangulationBuilder {
+public final class JTSDelaunayBuilder
+	implements DelaunayBuilder {
+
+	private Collection siteCoords;
+	private double tolerance = 0.0;
+	private QuadEdgeSubdivision subdiv = null;
+	private IncrementalDelaunayTriangulator triangulator = null;
+
+	/**
+	 * Creates a new triangulation builder.
+	 *
+	 */
+	public JTSDelaunayBuilder ()
+	{
+	}
+
+	//--------------------------------------------------------------------
+	// DelaunayBuilder
+	//--------------------------------------------------------------------
+
+	@Override
+	public final Color color () {
+		return Color.web("#88FF8888"); }
+
+	//--------------------------------------------------------------------
+
+	private final Map<ZeroSimplex, VectorD2> _embedding =
+    new HashMap<>();
+
+	@Override
+	public final Map<ZeroSimplex, VectorD2> embedding () {
+		return _embedding; }
+
+	/** Map between abstract zero simplexes and JTS vertexes.
+	 * Needs to be consistent with <code>embedding</code>.
+	 */
+	private final BiMap<ZeroSimplex,Vertex> _z2v =
+		HashBiMap.create();
+	private final BiMap<ZeroSimplex,Vertex> z2v () {
+		return _z2v; }
+
+	private final List<Vertex> _vertexes = new ArrayList<>();
+	private final List<Vertex> vertexes () { return _vertexes; }
+
+	@Override
+	public final void
+	prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
+    for (final ZeroSimplex z : sites.keySet()) {
+			final VectorD2 p = sites.get(z);
+			embed(z,p);
+			final Vertex v = QuadEdgeTranslator.toVertex(p);
+			vertexes().add(v);
+			z2v().put(z,v); } }
+
+	@Override
+	public final void insertPreparedSites () {
+		triangulator.insertSites(vertexes()); }
+
+	@Override
+	public final void initialize (final TriangleMesh mesh) {
+		assert null == subdiv;
+		assert null == triangulator;
+		embed(mesh);
+		subdiv = new QuadEdgeSubdivision(mesh,0.0);
+		z2v().putAll(subdiv.z2v());
+		triangulator = new IncrementalDelaunayTriangulator(subdiv); }
+
+	public static final JTSDelaunayBuilder
+	make (final TriangleMesh mesh) {
+		final JTSDelaunayBuilder dtb = new JTSDelaunayBuilder();
+		dtb.initialize(mesh);
+		return dtb; }
+
+	//--------------------------------------------------------------------
 	/**
 	 * Extracts the unique {@link Coordinate}s from the given {@link Geometry}.
    * Has the side effect of sorting the coordinates in XY order.
@@ -72,18 +167,6 @@ public final class DelaunayTriangulationBuilder {
 			env.expandToInclude(coord);
 		}
 		return env;
-	}
-
-	private Collection siteCoords;
-	private double tolerance = 0.0;
-	private QuadEdgeSubdivision subdiv = null;
-
-	/**
-	 * Creates a new triangulation builder.
-	 *
-	 */
-	public DelaunayTriangulationBuilder()
-	{
 	}
 
 	/**

@@ -1,9 +1,14 @@
 package mop.java.geometry.delaunay;
 
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.Stack;
+import java.util.TreeSet;
+
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
-
-import java.util.*;
 
 // TODO: get rid of generics!
 
@@ -98,6 +103,7 @@ public interface Edge<E> extends Comparable<Edge<E> > {
         if (!exclude.contains(p)) { t.add(p); } } }
     return t; }
 
+  // TODO: this can't be right!
   public default SortedSet<ZeroSimplex> zeroSimplexes () {
     return zeroSimplexes(new TreeSet<>()); }
 
@@ -168,9 +174,8 @@ public interface Edge<E> extends Comparable<Edge<E> > {
         e.validate();
         visited.add(e);
         toVisit.push(e.next());
-        toVisit.push(e.reverse());
-      }}
-  }
+        toVisit.push(e.reverse()); } } }
+
   public static <E> void printFace (final Set<Edge<E> > visited,
                                       final Stack<Edge<E> > toVisit) {
     final Edge<E> e0 = toVisit.pop();

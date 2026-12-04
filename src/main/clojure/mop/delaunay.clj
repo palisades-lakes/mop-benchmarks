@@ -4,7 +4,7 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-01"}
+   :version "2026-12-03"}
 
   (:import
    [java.util Collection Map]
@@ -13,8 +13,9 @@
    [mop.java.geometry.delaunay DelaunayBuilder Util]
    [mop.java.geometry.delaunay.cdsbw
     CDSBWDelaunayBuilder RobustCDSBWDelaunayBuilder]
-   [mop.java.geometry.delaunay.gg4 SubdivisionBuilder]
+   [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
+   [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
    [mop.java.geometry.delaunay.qedge QLischinskiIncrementalBuilder]
    [mop.java.geometry.euclidean VectorD2]
    [mop.java.jfx JFX]))
@@ -31,19 +32,21 @@
   (Util/hexagonFrame 0.0 1.0 0.0 1.0))
 (def frame-makers [make-triangle make-rectangle make-hexagon])
 ;;------------------------------------------------------------------------------
+(defn make-jts ^DelaunayBuilder [^TriangleMesh frame]
+  (JTSDelaunayBuilder/make frame))
 (defn make-hedge ^DelaunayBuilder [^TriangleMesh frame]
   (HLischinskiIncrementalBuilder/make frame))
 (defn make-qedge ^DelaunayBuilder [^TriangleMesh frame]
   (QLischinskiIncrementalBuilder/make frame))
 (defn make-gg4 ^DelaunayBuilder [^TriangleMesh frame]
-  (SubdivisionBuilder/make frame))
+  (GG4SubdivisionBuilder/make frame))
 (defn make-cdsbw ^DelaunayBuilder [^TriangleMesh frame]
   (CDSBWDelaunayBuilder/make frame))
 (defn make-robust-cdsbw ^DelaunayBuilder [^TriangleMesh frame]
   (RobustCDSBWDelaunayBuilder/make frame))
 
 (def builder-makers
-  [make-hedge make-qedge make-gg4 make-cdsbw make-robust-cdsbw])
+  [make-jts make-hedge make-qedge make-gg4 make-cdsbw make-robust-cdsbw])
 ;;------------------------------------------------------------------------------
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^Map sites

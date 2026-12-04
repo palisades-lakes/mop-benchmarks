@@ -3,7 +3,6 @@ package mop.java.geometry.delaunay;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-import clojure.lang.IFn;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
@@ -229,10 +228,8 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     assert embedding().isEmpty();
     assert vertices().isEmpty();
     assert faces().isEmpty();
+    embed(mesh);
     final var c = (SimplicialComplex2D) mesh.cmplx();
-    final IFn e = mesh.embedding();
-    for (final ZeroSimplex z : c.vertices()) {
-      embed(z,(VectorD2) e.invoke(z)); }
     vertices().addAll(c.vertices());
     faces().addAll(c.faces()); }
 

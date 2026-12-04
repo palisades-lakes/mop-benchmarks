@@ -11,7 +11,7 @@ import mop.java.geometry.delaunay.Edge;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-16
+ * @version 2026-12-03
  */
 public final class LEdge implements Edge<LEdge> {
 
@@ -117,14 +117,21 @@ public final class LEdge implements Edge<LEdge> {
   public LEdge prev () { return Oprev(); }
 
   @Override
-  public void delete () { SubdivisionBuilder.DeleteEdge(this); }
+  public void delete () { GG4SubdivisionBuilder.DeleteEdge(this); }
 
   @Override
   public LEdge connect (final LEdge that) {
-    return SubdivisionBuilder.Connect(this, that); }
+    return GG4SubdivisionBuilder.Connect(this, that); }
 
   @Override
-  public LEdge swap () { return SubdivisionBuilder.Swap(this);  }
+  public LEdge swap () { return GG4SubdivisionBuilder.Swap(this);  }
+
+  //--------------------------------------------------------------------
+  // Object
+  //--------------------------------------------------------------------
+
+  @Override
+  public final String toString () { return name(); }
 
   //--------------------------------------------------------------------
   // construction

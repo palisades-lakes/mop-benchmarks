@@ -7,8 +7,9 @@ import java.util.Set;
 
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
+import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.Edge;
-import mop.java.geometry.delaunay.MeshIndex;
+import mop.java.geometry.delaunay.IndexSimplicialComplex2D;
 import mop.java.geometry.delaunay.MeshTranslator;
 
 /** Convert the two-simplexes (faces)
@@ -32,14 +33,14 @@ import mop.java.geometry.delaunay.MeshTranslator;
  * TODO: Allow building both quad-edge and half-edge meshes.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-11-28
+ * @version 2026-12-03
  */
 public final class HEdgeTranslator implements MeshTranslator<HEdge> {
 
   //--------------------------------------------------------------------
 
-  private final MeshIndex _index;
-  public final MeshIndex index () { return _index; }
+  private final IndexSimplicialComplex2D _index;
+  public final IndexSimplicialComplex2D index () { return _index; }
 
 //--------------------------------------------------------------------
 // map DirectedOneSimplex's to corresponding HEdges
@@ -96,12 +97,14 @@ public final class HEdgeTranslator implements MeshTranslator<HEdge> {
 // construction
 //--------------------------------------------------------------------
 
-  private HEdgeTranslator (final MeshIndex index) {
+  private HEdgeTranslator (final IndexSimplicialComplex2D index) {
     this._index = index; }
 
   public static final HEdgeTranslator
-  make (final SimplicialComplex2D cmplx) {
-    return new HEdgeTranslator(MeshIndex.make(cmplx)); }
+  make (final TriangleMesh mesh) {
+    return new HEdgeTranslator(
+      IndexSimplicialComplex2D.make(
+        (SimplicialComplex2D) mesh.cmplx())); }
 
   //--------------------------------------------------------------------
 } // end class

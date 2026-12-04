@@ -7,13 +7,13 @@ import java.util.Set;
  * into some other structure, eg, quad or half edge representation.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-03
  */
 public interface MeshTranslator <E> {
 
   //--------------------------------------------------------------------
 
-  public MeshIndex index ();
+  public IndexSimplicialComplex2D index ();
 
   //--------------------------------------------------------------------
   // TODO: get rid of generics!
