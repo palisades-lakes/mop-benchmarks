@@ -32,7 +32,7 @@ public interface DelaunayBuilder {
   public default Set<ZeroSimplex> vertices () {
     throw new UnsupportedOperationException(); }
 
-  public default Set<TwoSimplex> faces (){
+  public default Set<TwoSimplex> faces () {
     throw new UnsupportedOperationException(); }
 
   //public default int nFaces () { return faces().size(); }

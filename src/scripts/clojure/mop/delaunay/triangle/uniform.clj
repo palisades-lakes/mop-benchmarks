@@ -39,6 +39,6 @@
       (.setId group "triangle-uniform")
       group))
 ; ;;----------------------------------------------------------------
-  (System/setProperty "glass.win.uiScale" "1")
+  (System/setProperty "glass.win.uiScale" "2")
   (JfxWorld/setWorldBuilder make-world)
   (JfxWorld/launch JfxWorld (make-array String 0))
