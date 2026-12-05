@@ -193,7 +193,7 @@ public final class Util {
   public static final TriangleMesh
   triangleFrame (final Iterable<VectorD2> points) {
     return triangleFrame(
-      BoundingBoxD2.bounds(points)); }
+      BoundingBoxD2.bounds(points).nextLarger()); }
 //      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
 
   //--------------------------------------------------------------------
@@ -231,7 +231,7 @@ public final class Util {
   public static final TriangleMesh
   rectangleFrame (final Iterable<VectorD2> points) {
     return rectangleFrame(
-      BoundingBoxD2.bounds(points)); }
+      BoundingBoxD2.bounds(points).nextLarger()); }
 //      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
 
   //--------------------------------------------------------------------
@@ -276,7 +276,7 @@ public final class Util {
   public static final TriangleMesh
   hexagonFrame (final Iterable<VectorD2> points) {
     return hexagonFrame(
-      BoundingBoxD2.bounds(points)); }
+      BoundingBoxD2.bounds(points).nextLarger()); }
 //      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
 
   //--------------------------------------------------------------------

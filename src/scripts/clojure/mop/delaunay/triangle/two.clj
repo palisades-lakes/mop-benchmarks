@@ -4,7 +4,7 @@
 (ns mop.delaunay.triangle.two
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-11-17"}
+   :version "2026-12-04"}
 
   (:require
    [mop.delaunay :as md])
@@ -12,16 +12,13 @@
    [java.util Collection]
    [javafx.scene Group]
    [mop.java.geometry.delaunay Util]
-   [mop.java.geometry.euclidean VectorD2]
+   [mop.java.geometry.euclidean BoundingBoxD2 VectorD2]
    [mop.java.jfx JfxWorld]))
 ;;----------------------------------------------------------------
 ;; mvn -q install & cljfx src\scripts\clojure\mop\delaunay\triangle\two.clj
 ;;----------------------------------------------------------------
 (defn make-world []
-  (let [p0 (VectorD2. -1.0 -1.0)
-        p1 (VectorD2.  2.0 -1.0)
-        p2 (VectorD2.  0.5, 3.0)
-        frame (Util/triangleFrame p0 p1 p2)
+  (let [frame (Util/triangleFrame (BoundingBoxD2. 0 1 0 1))
         builders (map (fn [maker] (maker frame)) md/builder-makers)
        sites (Util/siteMap #{(VectorD2. 0.25 0.25)
                              (VectorD2. 0.75 0.75)})

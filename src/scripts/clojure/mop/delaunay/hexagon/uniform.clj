@@ -4,7 +4,7 @@
 (ns mop.delaunay.hexagon.uniform
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-01"}
+   :version "2026-12-04"}
 
   (:require
    [mop.delaunay :as md])
@@ -20,15 +20,15 @@
 ;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\hexagon\uniform.clj
 ;;----------------------------------------------------------------
 (defn make-world []
-    (let [frame (Util/hexagonFrame 0.0 1.0 0.0 1.0)
-          builders (map (fn [maker] (maker frame)) md/builder-makers)
-          exclude (.vertices (.cmplx frame))
-          pointGenerator (Generators/vectorD2Generator
+    (let [pointGenerator (Generators/vectorD2Generator
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
           nsites (* 64 #_1024)
-          sites (repeatedly nsites #(.next pointGenerator))
+          ^Iterable sites (repeatedly nsites #(.next pointGenerator))
+          frame (Util/hexagonFrame sites)
+          builders (map (fn [maker] (maker frame)) md/builder-makers)
+          exclude (.vertices (.cmplx frame))
           sites (Util/siteMap (into #{} sites))
           children (map #(md/jfx-edges % sites exclude) builders)
           group (Group. ^Collection children)]

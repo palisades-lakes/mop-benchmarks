@@ -4,7 +4,7 @@
 (ns mop.delaunay.hexagon.one
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-01"}
+   :version "2026-12-04"}
 
   (:require
    [mop.delaunay :as md])
@@ -13,13 +13,13 @@
    [javafx.scene Group]
    [mop.java.cmplx ZeroSimplex]
    [mop.java.geometry.delaunay Util]
-   [mop.java.geometry.euclidean VectorD2]
+   [mop.java.geometry.euclidean BoundingBoxD2 VectorD2]
    [mop.java.jfx JfxWorld] ))
 ;;----------------------------------------------------------------
 ;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\hexagon\one.clj
 ;;----------------------------------------------------------------
 (defn make-world []
-  (let [frame (Util/hexagonFrame 0.0 1.0 0.0 1.0)
+  (let [frame (Util/hexagonFrame (BoundingBoxD2. 0.0 1.0 0.0 1.0))
         builders (map (fn [maker] (maker frame)) md/builder-makers)
         sites {(ZeroSimplex/make "s") (VectorD2. 0.5 0.5)}
         exclude #{}
