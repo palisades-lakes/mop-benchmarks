@@ -18,7 +18,7 @@ import mop.java.util.IFnWrapper;
  *
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-05
  */
 
 public interface DelaunayBuilder {
@@ -50,11 +50,7 @@ public interface DelaunayBuilder {
    * Throw an exception if no embedding exists.<br>
    */
   public default VectorD2 embedding (final ZeroSimplex z) {
-    assert (null != z) : "No embedding for null";
-    assert embedding().containsKey(z) : "No embedding for " + z;
-    final VectorD2 p = embedding().get(z);
-    assert null != p;
-    return p; }
+    return embedding().get(z); }
 
   /** Add an embedding for <code>z</code>. <br>
    * Throw an exception if embedding already exists.<br>

@@ -32,7 +32,7 @@ set UPGRADE_PATH=--upgrade-module-path lib\jdk-jsobject-27.0.1.1.jar;lib\jdk-jso
 set JAVA="%JAVA_HOME%\bin\java"
 
 set CLJOPTS=-Dclojure.main.report=stderr
-set CMD=%JAVA% %UNWARN% -ea %GC% %XMX% %TRACE% %SERI*ALIZED_FNS% %OPENS% %CP% %MODULE_PATH% %UPGRADE_PATH% %UNWARN% %MODULES% %CLJOPTS% clojure.main %*
+set CMD=%JAVA% %UNWARN% -ea %GC% %XMX% %TRACE% %SERIALIZED_FNS% %OPENS% %CP% %MODULE_PATH% %UPGRADE_PATH% %UNWARN% %MODULES% %CLJOPTS% clojure.main %*
 ::echo %CMD%
 %CMD%
 

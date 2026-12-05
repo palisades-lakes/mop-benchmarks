@@ -1,4 +1,4 @@
-package mop.java.geometry.delaunay;
+package mop.java.geometry.delaunay.cdsbw0;
 
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -7,6 +7,8 @@ import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleR2;
 
@@ -50,7 +52,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-05
  */
 
 public interface BWDelaunayBuilder extends DelaunayBuilder {
@@ -63,11 +65,6 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
   public default
   BiFunction<TwoSimplex,Map<ZeroSimplex,VectorD2>,TriangleR2>
   predicateBuilder () { throw new UnsupportedOperationException(); }
-
-// --Commented out by Inspection START (10/25/2026 14:09):
-//  public default TriangleR2 predicate (final TwoSimplex f) {
-//    throw new UnsupportedOperationException(); }
-// --Commented out by Inspection STOP (10/25/2026 14:09)
 
   //--------------------------------------------------------------------
   /**
@@ -89,16 +86,6 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     vertices().add(z1);
     vertices().add(z2);
     faces().add(t); }
-
-// --Commented out by Inspection START (10/25/2026 14:08):
-//  public default void addTriangle (final TwoSimplex f) {
-//    // TODO: self hash to de-dupe multiple insertions?
-//    assert ! faces().contains(f);
-//    vertices().add(f.z0());
-//    vertices().add(f.z1());
-//    vertices().add(f.z2());
-//    faces().add(f); }
-// --Commented out by Inspection STOP (10/25/2026 14:08)
 
   /** CDS: Delete positively oriented triangle. */
   public default void deleteTriangle (final TwoSimplex t) {
@@ -134,56 +121,21 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     return null; }
 
   //--------------------------------------------------------------------
-  // TODO: memoize vertex to edge?
-  // TODO: soft cache edge objects independent of faces?
-  /** CDS: Return an edge <code>z1,z2</code>
-   * such that <code>(z0,z1,z2)</code>
-   * is a positively oriented triangle.
-   * <br>
-   * Throw an exception if no such face.
-   */
-
-//  public default DirectedOneSimplex adjacent (final ZeroSimplex z) {
-//    for (final TwoSimplex t : faces()) {
-//      if (t.z0().equals(z)) { return DirectedOneSimplex.make(t.z1(),t.z2()); }
-//      if (t.z1().equals(z)) { return DirectedOneSimplex.make(t.z2(),t.z0()); }
-//      if (t.z2().equals(z)) { return DirectedOneSimplex.make(t.z0(),t.z1()); } }
-//    throw new UnsupportedOperationException(
-//      "no face with vertex:" + z); }
-
-  //--------------------------------------------------------------------
 
   public default void digCavity (final ZeroSimplex u,
-                                 final ZeroSimplex v,
-                                 final ZeroSimplex w) {
-    //System.out.println("digCavity: " + u + ", " + v + ", " + w);
-      //System.out.println("faces: " + faces());
-    final ZeroSimplex x = adjacent(w,v);
-    //System.out.println("adjacent(" + w + "," + v + ") -> " + x);
+                                 final ZeroSimplex z0,
+                                 final ZeroSimplex z1) {
+    final ZeroSimplex x = adjacent(z1,z0);
     if (null != x) {
-      if (Util.inCircle(u, v, w, x, embedding())) {
-        deleteTriangle(w,v,x);
-        digCavity(u,v,x);
-        digCavity(u,x,w); }
-      else { addTriangle(u,v,w); } }
-    else { addTriangle(u,v,w); } }
+      if (Util.inCircle(u, z0, z1, x, embedding())) {
+        deleteTriangle(z1,z0,x);
+        digCavity(u,z0,x);
+        digCavity(u,x,z1); }
+      else { addTriangle(u,z0,z1); } }
+    else { addTriangle(u,z0,z1); } }
 
   //--------------------------------------------------------------------
   // TODO: reorder args to match (face, site) convention
-//  /** <code>z</code> is the vertex to insert.
-//   * <code>z0,z1,z2</code> the vertices of a (positively)
-//   * oriented face whose circumcircle includes <code>z</code>
-//   * (using the current embedding of the vertices).
-//   */
-//
-//  public default void insertVertex (final ZeroSimplex u,
-//                                    final ZeroSimplex v,
-//                                    final ZeroSimplex w,
-//                                    final ZeroSimplex x) {
-//    deleteTriangle(v,w,x);
-//    digCavity(u,v,w);
-//    digCavity(u,w,x);
-//    digCavity(u,x,v); }
 
   public default void insertVertex (final ZeroSimplex u,
                                     final TwoSimplex t) {
@@ -200,22 +152,17 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
   public default TwoSimplex locate (final ZeroSimplex z) {
     // Brute force
     for (final TwoSimplex t : faces()) {
-      if (Util.inCircle(t.z0(), t.z1(), t.z2(), z, embedding())) {
-        return t; } }
+      if (Util.inCircle(t, z, embedding())) { return t; } }
     throw new UnsupportedOperationException(
       z + " -> " + embedding(z) +
         "\noutside all the circumcircles of the mesh:\n"
-    + this); }
+        + this); }
 
   //--------------------------------------------------------------------
 
   public default void insert (final ZeroSimplex z) {
-    if (vertices().contains(z)) {
-      //System.out.println(this + "\n" + z + " already in mesh");
-      //new Throwable().printStackTrace();
-      return; }
+    if (vertices().contains(z)) { return; }
     final TwoSimplex t = locate(z);
-    //System.out.println("locate(" + z + ") -> " + t);
     insertVertex(z,t); }
 
   //--------------------------------------------------------------------

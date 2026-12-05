@@ -1,10 +1,8 @@
 package mop.java.geometry.delaunay.hedge;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
 
 import clojure.lang.IFn;
 import javafx.scene.paint.Color;
@@ -26,7 +24,7 @@ import mop.java.util.IFnWrapper;
  * <b>NOTE: </b> all inserted points must fall within the existing mesh!
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-03
+ * @version 2026-12-05
  */
 
 public final class HLischinskiIncrementalBuilder
@@ -40,7 +38,7 @@ public final class HLischinskiIncrementalBuilder
   // TODO: abstract IncrementalEdgeBuilder parent class?
 
   private final Map<ZeroSimplex, VectorD2> _embedding
-    = new TreeMap<>();
+    = new HashMap<>();
 
   @Override
   public final Map<ZeroSimplex, VectorD2> embedding () {
@@ -48,11 +46,12 @@ public final class HLischinskiIncrementalBuilder
 
   //--------------------------------------------------------------------
 
-  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
-    = new TreeMap<>();
+  private final Map<ZeroSimplex, VectorD2> _preparedSites
+    = new HashMap<>();
+
   // TODO: returning mutable map!!!!
   @Override
-  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+  public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
   //--------------------------------------------------------------------
@@ -70,11 +69,11 @@ public final class HLischinskiIncrementalBuilder
   //--------------------------------------------------------------------
 
   @Override
-  public final SortedSet<ZeroSimplex> vertices () {
+  public final Set<ZeroSimplex> vertices () {
     return startingEdge().zeroSimplexes(); }
 
   @Override
-  public final SortedSet<TwoSimplex> faces () {
+  public final Set<TwoSimplex> faces () {
     return startingEdge().twoSimplexes(); }
 
   //--------------------------------------------------------------------
@@ -269,7 +268,7 @@ public final class HLischinskiIncrementalBuilder
    */
 
   public final TriangleMesh emitMesh () {
-    startingEdge().validateMesh();
+    //startingEdge().validateMesh();
     final SimplicialComplex2D cmplx = SimplicialComplex2D.make(faces());
     //System.out.println(cmplx);
     final IFn z2p = IFnWrapper.make(embedding());

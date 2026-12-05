@@ -19,7 +19,7 @@ import mop.java.util.IFnWrapper;
 
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-04
+ * @version 2026-12-05
  */
 
 public final class Util {
@@ -157,12 +157,10 @@ public final class Util {
     final VectorD2 p = embedding.get(z);
     return inCircle(p0,p1,p2,p); }
 
-// --Commented out by Inspection START (11/2/2026 15:00):
-//  public static boolean inCircle (final TwoSimplex t,
-//                                  final ZeroSimplex z,
-//                                  final Map<ZeroSimplex,VectorD2> embedding) {
-//    return inCircle(t.z0(), t.z1(), t.z2(), z, embedding); }
-// --Commented out by Inspection STOP (11/2/2026 15:00)
+  public static boolean inCircle (final TwoSimplex t,
+                                  final ZeroSimplex z,
+                                  final Map<ZeroSimplex,VectorD2> embedding) {
+    return inCircle(t.z0(), t.z1(), t.z2(), z, embedding); }
 
   //--------------------------------------------------------------------
   // Delaunay frame meshes

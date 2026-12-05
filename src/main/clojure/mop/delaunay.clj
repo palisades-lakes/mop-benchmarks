@@ -4,8 +4,10 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-04"}
+   :version "2026-12-05"}
 
+  (:require
+   [mop.commons.time :as mct])
   (:import
    [java.util Collection Map]
    [javafx.scene Group]
@@ -20,7 +22,7 @@
    [mop.java.jfx JFX]))
 ;;------------------------------------------------------------------------------
 (defn make-triangle ^TriangleMesh [^Iterable points]
-    (Util/triangleFrame points))
+  (Util/triangleFrame points))
 (defn make-rectangle ^TriangleMesh [^Iterable points]
   (Util/rectangleFrame points))
 (defn make-hexagon ^TriangleMesh [^Iterable points]
@@ -41,15 +43,18 @@
   (RobustCDSBWDelaunayBuilder/make frame))
 
 (def builder-makers
-  [make-jts make-hedge make-qedge make-gg4 make-cdsbw make-robust-cdsbw])
+  [make-jts
+   make-hedge make-qedge make-gg4
+   make-cdsbw
+   make-robust-cdsbw])
 ;;------------------------------------------------------------------------------
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^Map sites
                         ^Collection exclude]
   (.prepareSites builder sites)
-  (.insertPreparedSites builder)
+  (mct/seconds
+    (str (.name builder) " " (count sites) "\n")
+    (.insertPreparedSites builder))
   (let [edgeCoords (Util/edgeCoordinates (.emitMesh builder) exclude)]
     (JFX/edges edgeCoords (.color builder) (.name builder))))
-
-
 

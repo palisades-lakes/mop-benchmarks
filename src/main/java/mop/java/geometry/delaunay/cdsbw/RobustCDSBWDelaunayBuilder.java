@@ -1,18 +1,15 @@
 package mop.java.geometry.delaunay.cdsbw;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
-import mop.java.geometry.delaunay.BWDelaunayBuilder;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
@@ -57,7 +54,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-05
  */
 
 public final class RobustCDSBWDelaunayBuilder
@@ -70,37 +67,37 @@ public final class RobustCDSBWDelaunayBuilder
   //--------------------------------------------------------------------
   // The current mesh
   //--------------------------------------------------------------------
-  // TODO: Is SortedSet/Map a good idea?
+  // TODO: Is Set/Map a good idea?
   //  Begin with that to enable some simple tests.
   // TODO: use sets/maps with soft references?
   // TODO: extract embedding keys when needed?
 
-  private final SortedSet<ZeroSimplex> _vertices = new TreeSet<>();
+  private final Set<ZeroSimplex> _vertices = new HashSet<>();
   @Override
-  public final SortedSet<ZeroSimplex> vertices () { return _vertices; }
+  public final Set<ZeroSimplex> vertices () { return _vertices; }
 
   //--------------------------------------------------------------------
 
-  private final SortedMap<ZeroSimplex, VectorD2> _embedding
-    = new TreeMap<>();
+  private final Map<ZeroSimplex, VectorD2> _embedding
+    = new HashMap<>();
   @Override
-  public final SortedMap<ZeroSimplex, VectorD2> embedding () {
+  public final Map<ZeroSimplex, VectorD2> embedding () {
     return _embedding; }
 
   //--------------------------------------------------------------------
 
-  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
-    = new TreeMap<>();
+  private final Map<ZeroSimplex, VectorD2> _preparedSites
+    = new HashMap<>();
   // TODO: returning mutable map!!!!
   @Override
-  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+  public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
   //--------------------------------------------------------------------
 
-  private final SortedSet<TwoSimplex> _faces = new TreeSet<>();
+  private final Set<TwoSimplex> _faces = new HashSet<>();
   @Override
-  public final SortedSet<TwoSimplex> faces () { return _faces; }
+  public final Set<TwoSimplex> faces () { return _faces; }
 
   //--------------------------------------------------------------------
 

@@ -1,10 +1,8 @@
 package mop.java.geometry.delaunay.gg4;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.TwoSimplex;
@@ -20,7 +18,7 @@ import mop.java.geometry.euclidean.VectorD2;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-05
  */
 
 public final class GG4SubdivisionBuilder implements DelaunayBuilder {
@@ -32,7 +30,7 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   private final Map<ZeroSimplex, VectorD2> _embedding
-    = new TreeMap<>();
+    = new HashMap<>();
 
   @Override
   public final Map<ZeroSimplex, VectorD2> embedding () {
@@ -40,11 +38,11 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  private final SortedMap<ZeroSimplex, VectorD2> _preparedSites
-    = new TreeMap<>();
+  private final Map<ZeroSimplex, VectorD2> _preparedSites
+    = new HashMap<>();
   // TODO: returning mutable map!!!!
   @Override
-  public final SortedMap<ZeroSimplex, VectorD2> preparedSites () {
+  public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
   //--------------------------------------------------------------------
@@ -64,11 +62,11 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final SortedSet<ZeroSimplex> vertices () {
+  public final Set<ZeroSimplex> vertices () {
     return startingEdge().zeroSimplexes(); }
 
   @Override
-  public final SortedSet<TwoSimplex> faces () {
+  public final Set<TwoSimplex> faces () {
     return startingEdge().twoSimplexes(); }
 
   //--------------------------------------------------------------------

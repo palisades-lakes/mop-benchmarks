@@ -1,0 +1,145 @@
+package mop.java.geometry.delaunay.cdsbw0;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiFunction;
+
+import javafx.scene.paint.Color;
+import mop.java.cmplx.TwoSimplex;
+import mop.java.cmplx.ZeroSimplex;
+import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2BF2;
+import mop.java.geometry.triangle.TriangleR2;
+
+/** Delaunay triangulation, after
+ * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
+ * in Ch 3 of<br>
+ * <a href="https://www.routledge.com/Delaunay-Mesh-Generation/Cheng-Dey-Shewchuk/p/book/9781584887300">
+ * Siu-wing Cheng,
+ * Tamal Krishna Dey,
+ * Jonathan Richard Shewchuk,
+ * <b>Delaunay Mesh Generation</b>, 2013.
+ * </a>
+ * <p>
+ * See also
+ * <ul>
+ * <li><a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/delnotes.pdf">
+ * Shewchuk's <i>Lecture notes on Delaunay Mesh Generation</i>,
+ * 2012</a>
+ * <br> Has a very similar version of Ch 3.
+ * </li>
+ * <li><a"href=https://cse.hkust.edu.hk/~scheng/meshbook.html">
+ * S. Cheng website, with a few PDF chapters from the book,
+ * unfortunately not Ch 3.</a>
+ * </li>
+ * <li>
+ * <a href="https://www.wias-berlin.de/people/si/course/files/Shewchuk96-Triangle.pdf">
+ * Jonathan Richard Shewchuk. 1996.
+ * <i>Triangle: Engineering a 2D Quality Mesh Generator
+ * and Delaunay Triangulator.</i>
+ * In <b>Selected papers from the
+ * Workshop on Applied Computational Geometry,
+ * Towards Geometric Engineering (FCRC '96/WACG '96).</b>
+ * Springer-Verlag, 203–222.
+ * </a>
+ * </li>
+ * <li>
+ * <a href="https://www.cs.cmu.edu/~quake/triangle.html">Shewchuk's Triangle website</a>
+ * </li>
+ * </ul>
+ * </p>
+ *
+ * @author palisades dot lakes at gmail dot com
+ * @version 2026-12-05
+ */
+
+@SuppressWarnings("unused")
+public final class RobustCDSBWDelaunayBuilder
+  implements BWDelaunayBuilder {
+
+  @Override
+  public final Color color () {
+    return Color.web("#00880088"); }
+
+  //--------------------------------------------------------------------
+  // The current mesh
+  //--------------------------------------------------------------------
+  // TODO: Is Set/Map a good idea?
+  //  Begin with that to enable some simple tests.
+  // TODO: use sets/maps with soft references?
+  // TODO: extract embedding keys when needed?
+
+  private final Set<ZeroSimplex> _vertices = new HashSet<>();
+  @Override
+  public final Set<ZeroSimplex> vertices () { return _vertices; }
+
+  //--------------------------------------------------------------------
+
+  private final Map<ZeroSimplex, VectorD2> _embedding
+    = new HashMap<>();
+  @Override
+  public final Map<ZeroSimplex, VectorD2> embedding () {
+    return _embedding; }
+
+  //--------------------------------------------------------------------
+
+  private final Map<ZeroSimplex, VectorD2> _preparedSites
+    = new HashMap<>();
+  // TODO: returning mutable map!!!!
+  @Override
+  public final Map<ZeroSimplex, VectorD2> preparedSites () {
+    return _preparedSites; }
+
+  //--------------------------------------------------------------------
+
+  private final Set<TwoSimplex> _faces = new HashSet<>();
+  @Override
+  public final Set<TwoSimplex> faces () { return _faces; }
+
+  //--------------------------------------------------------------------
+
+  private static final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    PREDICATE_BUILDER = TriangleD2BF2::from;
+
+  public final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+  predicateBuilder () { return PREDICATE_BUILDER; }
+
+  // predicate cache
+  private final Map<TwoSimplex,TriangleR2> _predicates = new HashMap<>();
+  private final Map<TwoSimplex,TriangleR2> predicates () {
+    return _predicates; }
+  public final TriangleR2 predicate (final TwoSimplex f) {
+    if (predicates().containsKey(f)) { return predicates().get(f); }
+    final TriangleR2 p = predicateBuilder().apply(f,embedding());
+    predicates().put(f,p);
+    return p; }
+
+  //--------------------------------------------------------------------
+  // Object
+  //--------------------------------------------------------------------
+
+  public String toString () {
+    return DelaunayBuilder.toString(this); }
+
+  //--------------------------------------------------------------------
+  // construction
+  //--------------------------------------------------------------------
+
+  private RobustCDSBWDelaunayBuilder () { }
+
+  /** Use <code>mesh</code> as the initial frame for the builder. */
+  public static final BWDelaunayBuilder make (final TriangleMesh mesh) {
+    final BWDelaunayBuilder b = new RobustCDSBWDelaunayBuilder();
+    b.initialize(mesh);
+    return b; }
+
+//--------------------------------------------------------------------
+} // end class
+//--------------------------------------------------------------------
+

@@ -3,9 +3,7 @@ package mop.java.geometry.delaunay;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.SortedSet;
 import java.util.Stack;
-import java.util.TreeSet;
 
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
@@ -87,9 +85,9 @@ public interface Edge<E> extends Comparable<Edge<E> > {
    * <b>Assumes mesh is connected!</b>
    */
 
-  public default SortedSet<ZeroSimplex>
+  public default Set<ZeroSimplex>
   zeroSimplexes (final Set<ZeroSimplex> exclude) {
-    final SortedSet<ZeroSimplex> t = new TreeSet<>();
+    final Set<ZeroSimplex> t = new HashSet<>();
     final Set<Edge<E> > visited = new HashSet<>();
     final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);
@@ -104,13 +102,13 @@ public interface Edge<E> extends Comparable<Edge<E> > {
     return t; }
 
   // TODO: this can't be right!
-  public default SortedSet<ZeroSimplex> zeroSimplexes () {
-    return zeroSimplexes(new TreeSet<>()); }
+  public default Set<ZeroSimplex> zeroSimplexes () {
+    return zeroSimplexes(new HashSet<>()); }
 
   /** Collect connected triangular faces, skip others. */
-  public default SortedSet<TwoSimplex> twoSimplexes () {
+  public default Set<TwoSimplex> twoSimplexes () {
     validateMesh();
-    final SortedSet<TwoSimplex> faces = new TreeSet<>();
+    final Set<TwoSimplex> faces = new HashSet<>();
     final Set<Edge<E> > visited = new HashSet<>();
     final Stack<Edge<E> > toVisit = new Stack<>();
     toVisit.push(this);

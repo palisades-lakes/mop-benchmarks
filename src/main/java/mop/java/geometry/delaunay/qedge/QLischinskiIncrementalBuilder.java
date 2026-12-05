@@ -1,9 +1,8 @@
 package mop.java.geometry.delaunay.qedge;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeMap;
 
 import clojure.lang.IFn;
 import javafx.scene.paint.Color;
@@ -25,7 +24,7 @@ import mop.java.util.IFnWrapper;
  * <b>NOTE: </b> all inserted points must fall within the existing mesh!
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-03
+ * @version 2026-12-05
  */
 
 public final class QLischinskiIncrementalBuilder
@@ -38,7 +37,7 @@ public final class QLischinskiIncrementalBuilder
   //--------------------------------------------------------------------
 
   private final Map<ZeroSimplex, VectorD2> _embedding
-    = new TreeMap<>();
+    = new HashMap<>();
 
   @Override
   public final Map<ZeroSimplex, VectorD2> embedding () {
@@ -47,7 +46,7 @@ public final class QLischinskiIncrementalBuilder
   //--------------------------------------------------------------------
 
   private final Map<ZeroSimplex, VectorD2> _preparedSites
-    = new TreeMap<>();
+    = new HashMap<>();
   // TODO: returning mutable map!!!!
   @Override
   public final Map<ZeroSimplex, VectorD2> preparedSites () {
@@ -68,11 +67,11 @@ public final class QLischinskiIncrementalBuilder
   //--------------------------------------------------------------------
 
   @Override
-  public final SortedSet<ZeroSimplex> vertices () {
+  public final Set<ZeroSimplex> vertices () {
     return startingEdge().zeroSimplexes(); }
 
   @Override
-  public final SortedSet<TwoSimplex> faces () {
+  public final Set<TwoSimplex> faces () {
     startingEdge().validateMesh();
     return startingEdge().twoSimplexes(); }
 

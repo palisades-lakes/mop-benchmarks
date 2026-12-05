@@ -6,9 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.SortedSet;
 import java.util.Stack;
-import java.util.TreeSet;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -1035,9 +1033,9 @@ public final class QuadEdgeSubdivision {
   }
   */
 	/** Collect connected triangular faces, skip others. */
-	public final SortedSet<TwoSimplex> twoSimplexes () {
+	public final Set<TwoSimplex> twoSimplexes () {
 //		validateMesh();
-		final SortedSet<TwoSimplex> faces = new TreeSet<>();
+		final Set<TwoSimplex> faces = new HashSet<>();
 		final Set<QuadEdge> visited = new HashSet<>();
 		final Stack<QuadEdge > toVisit = new Stack<>();
 		final BiMap<Vertex,ZeroSimplex> v2z = z2v().inverse();

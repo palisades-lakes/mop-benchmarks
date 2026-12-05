@@ -15,10 +15,9 @@ import mop.java.cmplx.ZeroSimplex;
  * Also allow caching vertex neighborhoods.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-06
+ * @version 2026-12-05
  */
 public final class IndexSimplicialComplex2D {
-
 
   private final SimplicialComplex2D _cmplx;
   private final SimplicialComplex2D cmplx () { return _cmplx; }
