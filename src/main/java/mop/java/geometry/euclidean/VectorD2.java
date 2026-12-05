@@ -2,12 +2,11 @@ package mop.java.geometry.euclidean;
 
 import java.util.Objects;
 
-/** Interface for classes representing subsets of
- * <code>R<sup>2</sup></code>, allowing coordinate representations
- * that are more precise than <code>double/Double</code>.
+/** Class representing the subset of the elements of
+ * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-09-27
+ * @version 2026-12-04
  */
 
 public final record VectorD2 (double x, double y)

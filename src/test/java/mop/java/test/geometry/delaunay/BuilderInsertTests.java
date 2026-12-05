@@ -16,6 +16,7 @@ import mop.java.geometry.delaunay.gg4.GG4SubdivisionBuilder;
 import mop.java.geometry.delaunay.hedge.HLischinskiIncrementalBuilder;
 import mop.java.geometry.delaunay.jts.JTSDelaunayBuilder;
 import mop.java.geometry.delaunay.qedge.QLischinskiIncrementalBuilder;
+import mop.java.geometry.euclidean.BoundingBoxD2;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
@@ -27,51 +28,60 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-03
+ * @version 202-12-04
  */
 
 public final class BuilderInsertTests {
 
   private final void triangleFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites) {
-
-    // TODO: triangle frame enclosing sites
-    // Construct a triangle containing the unit square:
-    final VectorD2 p0 = new VectorD2(-1.0, -1.0);
-    final VectorD2 p1 = new VectorD2(2.0, -1.0);
-    final VectorD2 p2 = new VectorD2(0.5,  3.0);
-
-    final TriangleMesh frame = Util.triangleFrame(p0, p1, p2);
+     final Map<ZeroSimplex,VectorD2> sites,
+     final BoundingBoxD2 b) {
+    final TriangleMesh frame = Util.triangleFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
+//    System.out.println("triangle: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
+
+//  private final void triangleFrame
+//    (final Function<TriangleMesh, DelaunayBuilder> maker,
+//     final Map<ZeroSimplex,VectorD2> sites) {
+//    triangleFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
 
   //--------------------------------------------------------------------
 
   private final void rectangleFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites) {
-
-    // TODO: bounding rectangle for sites
-    final TriangleMesh frame =
-      Util.rectangleFrame(0.0,1.0,0.0,1.0);
+     final Map<ZeroSimplex,VectorD2> sites,
+     final BoundingBoxD2 b) {
+    final TriangleMesh frame = Util.rectangleFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
+//    System.out.println("rectangle: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
+
+//  private final void rectangleFrame
+//    (final Function<TriangleMesh, DelaunayBuilder> maker,
+//     final Map<ZeroSimplex,VectorD2> sites) {
+//    rectangleFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
 
   //--------------------------------------------------------------------
 
   private final void hexagonFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites) {
-
-    // TODO: bounding hexagon for sites
-    final TriangleMesh frame =
-      Util.hexagonFrame(0.0,1.0,0.0,1.0);
+     final Map<ZeroSimplex,VectorD2> sites,
+     final BoundingBoxD2 b) {
+    final TriangleMesh frame = Util.hexagonFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
+//    System.out.println("hexagon: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
+
+//  private final void hexagonFrame
+//    (final Function<TriangleMesh, DelaunayBuilder> maker,
+//     final Map<ZeroSimplex,VectorD2> sites) {
+//    hexagonFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
+
 
 //--------------------------------------------------------------------
 
@@ -81,9 +91,11 @@ public final class BuilderInsertTests {
     final ZeroSimplex z = ZeroSimplex.make("s");
     final VectorD2 p = new VectorD2(0.5, 0.5);
     final Map<ZeroSimplex,VectorD2> sites = Map.of(z,p);
-    triangleFrame(maker,sites);
-    rectangleFrame(maker,sites);
-    hexagonFrame(maker,sites); }
+    final BoundingBoxD2 b =
+      new BoundingBoxD2(0,1,0,1);
+    triangleFrame(maker,sites,b);
+    rectangleFrame(maker,sites,b);
+    hexagonFrame(maker,sites,b); }
 
   //--------------------------------------------------------------------
 
@@ -100,21 +112,30 @@ public final class BuilderInsertTests {
     for (int i=0;i<nsites;i++) {
       sites.put(ZeroSimplex.make("s"),
                 (VectorD2) pointGenerator.next()); }
-    triangleFrame(maker,sites);
-    rectangleFrame(maker,sites);
-    hexagonFrame(maker,sites); }
+    // TODO: CDSBW builder handle exact bounding box
+    //  Others hang on points on the frame boundary.
+    final BoundingBoxD2 b =
+      BoundingBoxD2.bounds(sites.values()).nextLarger();
+//    BoundingBoxD2.bounds(sites.values()).expand(0.001);
+//    BoundingBoxD2.bounds(sites.values());
+//      new BoundingBoxD2(0,1,0,1);
+//    System.out.println(b);
+    triangleFrame(maker,sites,b);
+    rectangleFrame(maker,sites,b);
+    hexagonFrame(maker,sites,b); }
 
   //--------------------------------------------------------------------
 
   private static final List<Function<TriangleMesh, DelaunayBuilder>>
     delaunayMakers =
     List.of(
-      JTSDelaunayBuilder::make,
       CDSBWDelaunayBuilder::make,
       RobustCDSBWDelaunayBuilder::make,
-      GG4SubdivisionBuilder::make,
       HLischinskiIncrementalBuilder::make,
-      QLischinskiIncrementalBuilder::make);
+      QLischinskiIncrementalBuilder::make,
+      GG4SubdivisionBuilder::make,
+      JTSDelaunayBuilder::make
+           );
 
   @Test
   public final void runTests () {

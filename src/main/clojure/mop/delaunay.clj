@@ -4,7 +4,7 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-03"}
+   :version "2026-12-04"}
 
   (:import
    [java.util Collection Map]
@@ -17,19 +17,14 @@
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
    [mop.java.geometry.delaunay.qedge QLischinskiIncrementalBuilder]
-   [mop.java.geometry.euclidean VectorD2]
    [mop.java.jfx JFX]))
 ;;------------------------------------------------------------------------------
-;; TODO: bounding polygons for sites --- first fix java code
-(defn make-triangle ^TriangleMesh []
-  (let [p0 (VectorD2. -1.0 -1.0)
-        p1 (VectorD2.  2.0 -1.0)
-        p2 (VectorD2.  0.5  3.0)]
-    (Util/triangleFrame p0 p1 p2)))
-(defn make-rectangle ^TriangleMesh []
-  (Util/rectangleFrame 0.0 1.0 0.0 1.0))
-(defn make-hexagon ^TriangleMesh []
-  (Util/hexagonFrame 0.0 1.0 0.0 1.0))
+(defn make-triangle ^TriangleMesh [^Iterable points]
+    (Util/triangleFrame points))
+(defn make-rectangle ^TriangleMesh [^Iterable points]
+  (Util/rectangleFrame points))
+(defn make-hexagon ^TriangleMesh [^Iterable points]
+  (Util/hexagonFrame points))
 (def frame-makers [make-triangle make-rectangle make-hexagon])
 ;;------------------------------------------------------------------------------
 (defn make-jts ^DelaunayBuilder [^TriangleMesh frame]

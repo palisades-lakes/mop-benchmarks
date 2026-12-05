@@ -12,6 +12,7 @@ import mop.java.geometry.delaunay.gg4.LEdgeTranslator;
 import mop.java.geometry.delaunay.hedge.HEdgeTranslator;
 import mop.java.geometry.delaunay.jts.QuadEdgeTranslator;
 import mop.java.geometry.delaunay.qedge.QEdgeTranslator;
+import mop.java.geometry.euclidean.BoundingBoxD2;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-03
+ * @version 202-12-04
  */
 
 @SuppressWarnings("unchecked")
@@ -28,10 +29,13 @@ public final class BuilderTests {
 
   //--------------------------------------------------------------------
 
+  private static final BoundingBoxD2 UNIT_BOX =
+    new BoundingBoxD2(0.0,1.0,0.0,1.0);
+
   private final void triangleFrame
     (final Function<TriangleMesh, MeshTranslator> maker) {
 
-    final TriangleMesh mesh = Util.triangleFrame01();
+    final TriangleMesh mesh = Util.triangleFrame(UNIT_BOX);
     final MeshTranslator t = maker.apply(mesh);
     final Set<Edge> primal = t.translate();
     Assertions.assertEquals(3, primal.size());
@@ -45,8 +49,7 @@ public final class BuilderTests {
 private final void rectangleFrame
   (final Function<TriangleMesh, MeshTranslator> maker) {
 
-    final TriangleMesh mesh =
-      Util.rectangleFrame(0.0,1.0,0.0,1.0);
+    final TriangleMesh mesh = Util.rectangleFrame(UNIT_BOX);
     final MeshTranslator t = maker.apply(mesh);
     final Set<Edge> primal = t.translate();
     Assertions.assertEquals(5, primal.size());
@@ -60,8 +63,7 @@ private final void rectangleFrame
   private final void hexagonFrame
     (final Function<TriangleMesh, MeshTranslator> maker) {
 
-    final TriangleMesh mesh =
-      Util.hexagonFrame(0.0,1.0,0.0,1.0);
+    final TriangleMesh mesh = Util.hexagonFrame(UNIT_BOX);
     final MeshTranslator t = maker.apply(mesh);
     final Set<Edge> primal = t.translate();
     Assertions.assertEquals(9, primal.size());

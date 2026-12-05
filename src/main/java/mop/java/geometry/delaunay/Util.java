@@ -13,12 +13,13 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.UndirectedOneSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.euclidean.BoundingBoxD2;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.util.IFnWrapper;
 
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-01
+ * @version 2026-12-04
  */
 
 public final class Util {
@@ -170,7 +171,6 @@ public final class Util {
   public static final TriangleMesh triangleFrame (final VectorD2 p0,
                                                   final VectorD2 p1,
                                                   final VectorD2 p2) {
-
     final ZeroSimplex z0 = ZeroSimplex.make();
     final ZeroSimplex z1 = ZeroSimplex.make();
     final ZeroSimplex z2 = ZeroSimplex.make();
@@ -178,21 +178,23 @@ public final class Util {
     final SimplicialComplex2D c =
       SimplicialComplex2D.make(List.of(t012));
     final IFn e = IFnWrapper.make(Map.of(z0, p0, z1, p1, z2, p2));
-
     return TriangleMesh.make(c,e); }
 
-  //--------------------------------------------------------------------
-  /** Triangle enclosing (0,1) square.
-   * TODO: enclose arbitrary rectangle.
-   */
-
-  public static final TriangleMesh triangleFrame01 () {
-
-    final VectorD2 p0 = new VectorD2(-1.0, -1.0);
-    final VectorD2 p1 = new VectorD2(2.0, -1.0);
-    final VectorD2 p2 = new VectorD2(0.5, 3.0);
-
+  public static final TriangleMesh
+  triangleFrame (final BoundingBoxD2 bb) {
+    final double ymin = bb.ymin();
+    final double hdx = 0.5*bb.dx();
+    final double dy = bb.dy();
+    final VectorD2 p0 = new VectorD2(bb.xmin()-hdx,ymin);
+    final VectorD2 p1 = new VectorD2(bb.xmax()+hdx,ymin);
+    final VectorD2 p2 = new VectorD2(bb.xmid(),bb.ymax()+dy);
     return triangleFrame(p0,p1,p2); }
+
+  public static final TriangleMesh
+  triangleFrame (final Iterable<VectorD2> points) {
+    return triangleFrame(
+      BoundingBoxD2.bounds(points)); }
+//      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
 
   //--------------------------------------------------------------------
   /** Rectangle <code>[xmin,xmax] X [ymin,ymax]</code>
@@ -200,11 +202,12 @@ public final class Util {
    * to initialize a <code>DelaunayBuilder</code>
    */
 
-  public static final TriangleMesh rectangleFrame (final double xmin,
-                                                   final double xmax,
-                                                   final double ymin,
-                                                   final double ymax) {
+  public static final TriangleMesh rectangleFrame (final BoundingBoxD2 bb) {
 
+    final double xmin = bb.xmin();
+    final double xmax = bb.xmax();
+    final double ymin = bb.ymin();
+    final double ymax = bb.ymax();
     // Construct a rectangle as 2 triangles:
     final ZeroSimplex z0 = ZeroSimplex.make("f");
     final ZeroSimplex z1 = ZeroSimplex.make("f");
@@ -225,18 +228,19 @@ public final class Util {
 
     return TriangleMesh.make(c,e); }
 
+  public static final TriangleMesh
+  rectangleFrame (final Iterable<VectorD2> points) {
+    return rectangleFrame(
+      BoundingBoxD2.bounds(points)); }
+//      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
+
   //--------------------------------------------------------------------
   /** Hexagon enclosing <code>[xmin,xmax] X [ymin,ymax]</code>,
    * made of 4 triangles,
    * to initialize a <code>DelaunayBuilder</code>
    */
 
-  public static final TriangleMesh hexagonFrame (final double xmin,
-                                                 final double xmax,
-                                                 final double ymin,
-                                                 final double ymax) {
-    assert xmin < xmax;
-    assert ymin < ymax;
+  public static final TriangleMesh hexagonFrame (final BoundingBoxD2 bb) {
     // Construct a hexagon as 4 triangles:
     final ZeroSimplex z0 = ZeroSimplex.make("f");
     final ZeroSimplex z1 = ZeroSimplex.make("f");
@@ -251,12 +255,16 @@ public final class Util {
     final SimplicialComplex2D c =
       SimplicialComplex2D.make(List.of(t012,t234,t450,t024));
 
-    final double xmid = (xmax+xmin)*0.5;
-    final double dy = (xmax-xmin)*0.5*Math.tan(Math.PI/6.0);
-    final VectorD2 p0 = new VectorD2(xmid,ymin-dy);
+    final double xmin = bb.xmin();
+    final double xmax = bb.xmax();
+    final double ymin = bb.ymin();
+    final double ymax = bb.ymax();
+    final double xmid = bb.xmid();
+    final double hdy = bb.dy()*0.5;
+    final VectorD2 p0 = new VectorD2(xmid,ymin-hdy);
     final VectorD2 p1 = new VectorD2(xmax,ymin);
     final VectorD2 p2 = new VectorD2(xmax,ymax);
-    final VectorD2 p3 = new VectorD2(xmid,ymax+dy);
+    final VectorD2 p3 = new VectorD2(xmid,ymax+hdy);
     final VectorD2 p4 = new VectorD2(xmin,ymax);
     final VectorD2 p5 = new VectorD2(xmin,ymin);
 
@@ -264,6 +272,12 @@ public final class Util {
       Map.of(z0,p0, z1,p1, z2,p2, z3,p3, z4,p4, z5,p5));
 
     return TriangleMesh.make(c,e); }
+
+  public static final TriangleMesh
+  hexagonFrame (final Iterable<VectorD2> points) {
+    return hexagonFrame(
+      BoundingBoxD2.bounds(points)); }
+//      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
 
   //--------------------------------------------------------------------
   // construction
