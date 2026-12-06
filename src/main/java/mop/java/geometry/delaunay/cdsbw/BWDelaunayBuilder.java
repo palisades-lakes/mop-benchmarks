@@ -1,8 +1,10 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
+import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
@@ -57,6 +59,41 @@ import mop.java.geometry.triangle.TriangleR2;
 
 public interface BWDelaunayBuilder extends DelaunayBuilder {
 
+  // TODO: add directed edges to TwoSimplex?
+  public Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges ();
+  public default List<DirectedOneSimplex>
+  faceEdges (final TwoSimplex t) { return faceEdges().get(t); }
+
+  /** map a directed edge to the other vertex of its face,
+   * if there is one.
+   */
+  public Map<DirectedOneSimplex,ZeroSimplex> adjacentVertexes ();
+  public default ZeroSimplex
+  adjacentVertex (final DirectedOneSimplex e) {
+    return adjacentVertexes().get(e); }
+  public default void putAdjacentVertex (final DirectedOneSimplex e,
+                                         final ZeroSimplex z) {
+    adjacentVertexes().put(e,z); }
+
+  public default void
+  updateCaches (final TwoSimplex t) {
+    final ZeroSimplex z0 = t.z0();
+    final ZeroSimplex z1 = t.z1();
+    final ZeroSimplex z2 = t.z2();
+    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
+    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
+    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
+    putAdjacentVertex(e01,z2);
+    putAdjacentVertex(e12,z0);
+    putAdjacentVertex(e20,z1);
+    faceEdges().put(t,List.of(e01,e12,e20)); }
+
+  public default void
+  clearCaches (final TwoSimplex t) {
+    for (final DirectedOneSimplex e : faceEdges().get(t)) {
+      adjacentVertexes().remove(e); }
+    faceEdges().remove(t); }
+
   //--------------------------------------------------------------------
   /** Function that maps an abstract face and its embedding to a
    * triangle predicate.
@@ -67,30 +104,33 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
   predicateBuilder () { throw new UnsupportedOperationException(); }
 
   //--------------------------------------------------------------------
-  /**
-   * CDS: Add positively oriented triangle.
+  /** CDS: Add positively oriented triangle.
    * <br>
    * Throw an exception if triangle already present.
    * TODO: Ignore repeated additions of the same triangle?
    */
 
+  public default void addTriangle (final TwoSimplex t) {
+    // TODO: check orientation?
+    assert ! faces().contains(t);
+    // TODO: self hash to de-dupe multiple insertions?
+    vertices().add(t.z0());
+    vertices().add(t.z1());
+    vertices().add(t.z2());
+    updateCaches(t);
+    faces().add(t); }
+
   public default void addTriangle (final ZeroSimplex z0,
                                    final ZeroSimplex z1,
                                    final ZeroSimplex z2) {
     // TODO: check orientation?
-    final TwoSimplex t = TwoSimplex.make(z0,z1,z2);
-    //System.out.println("add: " + t);
-    // TODO: self hash to de-dupe multiple insertions?
-    assert ! faces().contains(t);
-    vertices().add(z0);
-    vertices().add(z1);
-    vertices().add(z2);
-    faces().add(t); }
+    addTriangle(TwoSimplex.make(z0,z1,z2)); }
 
   /** CDS: Delete positively oriented triangle. */
   public default void deleteTriangle (final TwoSimplex t) {
     assert faces().contains(t);
-    //System.out.println("delete: " + t);
+    // TODO: is this necessary?
+    clearCaches(t);
     faces().remove(t); }
 
   /** CDS: Delete positively oriented triangle. */
@@ -178,7 +218,7 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     embed(mesh);
     final var c = (SimplicialComplex2D) mesh.cmplx();
     vertices().addAll(c.vertices());
-    faces().addAll(c.faces()); }
+    for (final TwoSimplex f : c.faces()) { addTriangle(f); } }
 
   //--------------------------------------------------------------------
 } // end interface

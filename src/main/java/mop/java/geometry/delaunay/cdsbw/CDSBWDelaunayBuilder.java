@@ -2,10 +2,12 @@ package mop.java.geometry.delaunay.cdsbw;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import javafx.scene.paint.Color;
+import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
@@ -95,6 +97,26 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   private final Set<TwoSimplex> _faces = new HashSet<>();
   @Override
   public final Set<TwoSimplex> faces () { return _faces; }
+
+  //--------------------------------------------------------------------
+  // indexes
+  //--------------------------------------------------------------------
+
+  private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
+    new HashMap<>();
+
+  @Override
+  public final Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges () {
+    return _faceEdges; }
+
+  //--------------------------------------------------------------------
+
+  private final Map<DirectedOneSimplex,ZeroSimplex> _adjacent =
+    new HashMap<>();
+
+  @Override
+  public final Map<DirectedOneSimplex,ZeroSimplex> adjacentVertexes () {
+    return _adjacent; }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder
