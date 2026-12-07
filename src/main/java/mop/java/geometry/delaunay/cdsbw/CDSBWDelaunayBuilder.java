@@ -1,7 +1,6 @@
 package mop.java.geometry.delaunay.cdsbw;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -96,9 +95,6 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
-  private final Comparator<ZeroSimplex> embeddedComparator =
-    (z0, z1) -> embedding(z0).compareTo(embedding(z1));
-
   private List<ZeroSimplex> _sortedSiteKeys;
   @Override
   public final List<ZeroSimplex> sortedSiteKeys () {
@@ -109,7 +105,8 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
     BWDelaunayBuilder.super.prepareSites(sites);
     final List<ZeroSimplex> keys =
       new ArrayList<>(preparedSites().keySet());
-    keys.sort(embeddedComparator);
+    keys.sort(
+      (z0, z1) -> embedding(z0).compareTo(embedding(z1)));
     _sortedSiteKeys = keys; }
 
   //--------------------------------------------------------------------
