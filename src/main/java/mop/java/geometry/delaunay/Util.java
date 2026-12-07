@@ -117,26 +117,6 @@ public final class Util {
 
     return v22*v0xv1 + v02*v1xv2 + v12*v2xv0; }
 
-// --Commented out by Inspection START (11/2/2026 15:20):
-//  public static double inCircleDistance (final ZeroSimplex z0,
-//                                         final ZeroSimplex z1,
-//                                         final ZeroSimplex z2,
-//                                         final ZeroSimplex z,
-//                                         final Map<ZeroSimplex,VectorD2> embedding) {
-//    final VectorD2 p0 = embedding.get(z0);
-//    final VectorD2 p1 = embedding.get(z1);
-//    final VectorD2 p2 = embedding.get(z2);
-//    final VectorD2 p = embedding.get(z);
-//    return inCircleDistance(p0, p1, p2, p); }
-// --Commented out by Inspection STOP (11/2/2026 15:20)
-
-// --Commented out by Inspection START (11/2/2026 15:00):
-//  public static double inCircleDistance (final TwoSimplex t,
-//                                         final ZeroSimplex z,
-//                                         final Map<ZeroSimplex,VectorD2> embedding) {
-//    return inCircleDistance(t.z0(), t.z1(), t.z2(), z, embedding); }
-// --Commented out by Inspection STOP (11/2/2026 15:00)
-
   public static boolean inCircle (final VectorD2 p0,
                                   final VectorD2 p1,
                                   final VectorD2 p2,

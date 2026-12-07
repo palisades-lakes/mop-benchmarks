@@ -1,10 +1,13 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
@@ -13,6 +16,8 @@ import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2Eager;
+import mop.java.geometry.triangle.TriangleR2;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -53,7 +58,7 @@ import mop.java.geometry.euclidean.VectorD2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-07
  */
 
 public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
@@ -78,7 +83,6 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
 
   private final Map<ZeroSimplex, VectorD2> _embedding
     = new HashMap<>();
-  // TODO: returning mutable map!!!!
   @Override
   public final Map<ZeroSimplex, VectorD2> embedding () {
     return _embedding; }
@@ -92,6 +96,19 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
+  private List<ZeroSimplex> _sortedSiteKeys;
+  @Override
+  public final List<ZeroSimplex> sortedSiteKeys () {
+    return _sortedSiteKeys; }
+
+  public final void
+  prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
+    BWDelaunayBuilder.super.prepareSites(sites);
+    final List<ZeroSimplex> keys =
+      new ArrayList<>(preparedSites().keySet());
+    Collections.sort(keys);
+    _sortedSiteKeys = keys; }
+
   //--------------------------------------------------------------------
 
   private final Set<TwoSimplex> _faces = new HashSet<>();
@@ -100,6 +117,15 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
 
   //--------------------------------------------------------------------
   // indexes
+  //--------------------------------------------------------------------
+
+  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
+    new HashMap<>();
+
+  @Override
+  public final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
+    return _edgeFace; }
+
   //--------------------------------------------------------------------
 
   private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
@@ -115,12 +141,28 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
     new HashMap<>();
 
   @Override
-  public final Map<DirectedOneSimplex,ZeroSimplex> adjacentVertexes () {
+  public final Map<DirectedOneSimplex,ZeroSimplex> oppositeVertexes () {
     return _adjacent; }
 
   //--------------------------------------------------------------------
-  // DelaunayBuilder
-  //--------------------------------------------------------------------
+
+  private static final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    PREDICATE_BUILDER = TriangleD2Eager::from;
+
+  public final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+  predicateBuilder () { return PREDICATE_BUILDER; }
+
+  // predicate cache
+  private final Map<TwoSimplex,TriangleR2> _predicates = new HashMap<>();
+  private final Map<TwoSimplex,TriangleR2> predicates () {
+    return _predicates; }
+  public final TriangleR2 predicate (final TwoSimplex f) {
+    if (predicates().containsKey(f)) { return predicates().get(f); }
+    final TriangleR2 p = predicateBuilder().apply(f,embedding());
+    predicates().put(f,p);
+    return p; }
 
   //--------------------------------------------------------------------
   // Object

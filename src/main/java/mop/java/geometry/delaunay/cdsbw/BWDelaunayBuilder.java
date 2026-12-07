@@ -54,45 +54,66 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-07
  */
 
 public interface BWDelaunayBuilder extends DelaunayBuilder {
 
+  //--------------------------------------------------------------------
+  // caches
+  //--------------------------------------------------------------------
+
+  public default DirectedOneSimplex reverse (final DirectedOneSimplex e) {
+    // TODO: memoize
+    return DirectedOneSimplex.make(e.z1(),e.z0()); }
+
+  //--------------------------------------------------------------------
+  // TODO: add directed edges to TwoSimplex?
+  public Map<DirectedOneSimplex,TwoSimplex> edgeFace ();
+
+  public default TwoSimplex edgeFace (final DirectedOneSimplex e) {
+    return edgeFace().get(e); }
+
+  //--------------------------------------------------------------------
   // TODO: add directed edges to TwoSimplex?
   public Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges ();
+
   public default List<DirectedOneSimplex>
   faceEdges (final TwoSimplex t) { return faceEdges().get(t); }
 
+  //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
    * if there is one.
    */
-  public Map<DirectedOneSimplex,ZeroSimplex> adjacentVertexes ();
-  public default ZeroSimplex
-  adjacentVertex (final DirectedOneSimplex e) {
-    return adjacentVertexes().get(e); }
-  public default void putAdjacentVertex (final DirectedOneSimplex e,
-                                         final ZeroSimplex z) {
-    adjacentVertexes().put(e,z); }
+  public Map<DirectedOneSimplex,ZeroSimplex> oppositeVertexes ();
 
+  public default ZeroSimplex
+  oppositeVertex (final DirectedOneSimplex e) {
+    return oppositeVertexes().get(e); }
+
+  //--------------------------------------------------------------------
   public default void
-  updateCaches (final TwoSimplex t) {
-    final ZeroSimplex z0 = t.z0();
-    final ZeroSimplex z1 = t.z1();
-    final ZeroSimplex z2 = t.z2();
+  updateCaches (final TwoSimplex f) {
+    final ZeroSimplex z0 = f.z0();
+    final ZeroSimplex z1 = f.z1();
+    final ZeroSimplex z2 = f.z2();
     final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
     final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
     final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    putAdjacentVertex(e01,z2);
-    putAdjacentVertex(e12,z0);
-    putAdjacentVertex(e20,z1);
-    faceEdges().put(t,List.of(e01,e12,e20)); }
+    oppositeVertexes().put(e01, z2);
+    oppositeVertexes().put(e12, z0);
+    oppositeVertexes().put(e20, z1);
+    edgeFace().put(e01,f);
+    edgeFace().put(e12,f);
+    edgeFace().put(e20,f);
+    faceEdges().put(f,List.of(e01,e12,e20)); }
 
   public default void
-  clearCaches (final TwoSimplex t) {
-    for (final DirectedOneSimplex e : faceEdges().get(t)) {
-      adjacentVertexes().remove(e); }
-    faceEdges().remove(t); }
+  clearCaches (final TwoSimplex f) {
+    for (final DirectedOneSimplex e : faceEdges().get(f)) {
+      oppositeVertexes().remove(e);
+      edgeFace().remove(e); }
+    faceEdges().remove(f); }
 
   //--------------------------------------------------------------------
   /** Function that maps an abstract face and its embedding to a
@@ -110,7 +131,7 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
    * TODO: Ignore repeated additions of the same triangle?
    */
 
-  public default void addTriangle (final TwoSimplex t) {
+  public default void addFace (final TwoSimplex t) {
     // TODO: check orientation?
     assert ! faces().contains(t);
     // TODO: self hash to de-dupe multiple insertions?
@@ -120,81 +141,56 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     updateCaches(t);
     faces().add(t); }
 
-  public default void addTriangle (final ZeroSimplex z0,
-                                   final ZeroSimplex z1,
-                                   final ZeroSimplex z2) {
-    // TODO: check orientation?
-    addTriangle(TwoSimplex.make(z0,z1,z2)); }
-
+  //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
-  public default void deleteTriangle (final TwoSimplex t) {
+
+  public default void deleteFace (final TwoSimplex t) {
     assert faces().contains(t);
     // TODO: is this necessary?
     clearCaches(t);
     faces().remove(t); }
 
-  /** CDS: Delete positively oriented triangle. */
-  public default void deleteTriangle (final ZeroSimplex z0,
-                                      final ZeroSimplex z1,
-                                      final ZeroSimplex z2) {
-    // TODO: eliminate ephemeral instance?
-    // NOTE: only one face in set for any even permutation of vertices
-    deleteTriangle(TwoSimplex.make(z0,z1,z2)); }
-
   //--------------------------------------------------------------------
-  // TODO: is 'opposite' a better name than 'adjacent'?
-  // TODO: memoize?
-  /** CDS: Return a vertex <code>z2</code>
-   * such that <code>(z0,z1,z2)</code>
-   * is a positively oriented triangle.
-   * <br>
-   * Throw an exception if no such face.
-   */
-
-  public default ZeroSimplex adjacent (final ZeroSimplex z0,
-                                       final ZeroSimplex z1) {
-    // TODO: should be unique --- unit test to check
-    for (final TwoSimplex t : faces()) {
-      if (z0.equals(t.z0()) && z1.equals(t.z1())) { return t.z2(); }
-      if (z0.equals(t.z1()) && z1.equals(t.z2())) { return t.z0(); }
-      if (z0.equals(t.z2()) && z1.equals(t.z0())) { return t.z1(); } }
-    return null; }
-
+  // TODO: move to TwoSimplex
+  private static TwoSimplex makeFace (final DirectedOneSimplex re,
+                                      final ZeroSimplex z) {
+    return TwoSimplex.make(re.z0(),z,re.z1()); }
   //--------------------------------------------------------------------
 
-  public default void digCavity (final ZeroSimplex u,
-                                 final ZeroSimplex z0,
-                                 final ZeroSimplex z1) {
-    final ZeroSimplex x = adjacent(z1,z0);
-    if (null != x) {
-      if (Util.inCircle(u, z0, z1, x, embedding())) {
-        deleteTriangle(z1,z0,x);
-        digCavity(u,z0,x);
-        digCavity(u,x,z1); }
-      else { addTriangle(u,z0,z1); } }
-    else { addTriangle(u,z0,z1); } }
+  public default void digCavity (final DirectedOneSimplex re,
+                                 final ZeroSimplex site) {
+    final TwoSimplex rf = edgeFace(re);
+    if (null != rf) {
+      if (Util.inCircle(rf, site, embedding())) {
+        final ZeroSimplex x = oppositeVertex(re);
+        deleteFace(rf);
+        // TODO: are these the edges of the adjacent face?
+        digCavity(DirectedOneSimplex.make(x,re.z1()), site);
+        digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
+      else { addFace(makeFace(re, site)); } }
+    else { addFace(makeFace(re, site)); } }
 
   //--------------------------------------------------------------------
   // TODO: reorder args to match (face, site) convention
 
-  public default void insertVertex (final ZeroSimplex u,
-                                    final TwoSimplex t) {
-    deleteTriangle(t);
-    digCavity(u,t.z0(),t.z1());
-    digCavity(u,t.z1(),t.z2());
-    digCavity(u,t.z2(),t.z0()); }
+  public default void insertSite (final TwoSimplex f,
+                                  final ZeroSimplex site) {
+    final List<DirectedOneSimplex> edges = faceEdges(f);
+    deleteFace(f);
+    for (final DirectedOneSimplex e : edges) {
+      digCavity(reverse(e),site); }  }
 
   //--------------------------------------------------------------------
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
    */
 
-  public default TwoSimplex locate (final ZeroSimplex z) {
+  public default TwoSimplex locate (final ZeroSimplex site) {
     // Brute force
-    for (final TwoSimplex t : faces()) {
-      if (Util.inCircle(t, z, embedding())) { return t; } }
+    for (final TwoSimplex f : faces()) {
+      if (Util.inCircle(f, site, embedding())) { return f; } }
     throw new UnsupportedOperationException(
-      z + " -> " + embedding(z) +
+      site + " -> " + embedding(site) +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
 
@@ -202,11 +198,13 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
 
   public default void insert (final ZeroSimplex z) {
     if (vertices().contains(z)) { return; }
-    final TwoSimplex t = locate(z);
-    insertVertex(z,t); }
+    final TwoSimplex f = locate(z);
+    insertSite(f, z); }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder
+  //--------------------------------------------------------------------
+
   //--------------------------------------------------------------------
 
   @Override
@@ -218,7 +216,7 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     embed(mesh);
     final var c = (SimplicialComplex2D) mesh.cmplx();
     vertices().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) { addTriangle(f); } }
+    for (final TwoSimplex f : c.faces()) { addFace(f); } }
 
   //--------------------------------------------------------------------
 } // end interface

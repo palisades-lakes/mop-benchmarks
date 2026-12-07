@@ -4,7 +4,7 @@
 (ns mop.delaunay.time
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-05"}
+   :version "2026-12-07"}
 
   (:require
    [mop.commons.time :as mct]
@@ -18,15 +18,19 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\time.clj
+;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\time.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [md/make-jts
+   md/make-jts
    md/make-hedge
    md/make-qedge
    md/make-gg4
-   #_md/make-cdsbw
-   #_md/make-robust-cdsbw])
+   md/make-robust-cdsbw
+   md/make-cdsbw
+   md/make-robust-cdsbw
+   md/make-cdsbw
+   ])
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^Map sites
                         ^Collection exclude]
@@ -41,7 +45,7 @@
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
-          nsites (* 128 1024)
+          nsites (* 128 128)
           ^Iterable sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame sites)
           builders (map (fn [maker] (maker frame)) builder-makers)
@@ -49,9 +53,9 @@
           sites (Util/siteMap (into #{} sites))
           children (map #(md/jfx-edges % sites exclude) builders)
           group (Group. ^Collection children)]
-      (.setId group "hexagon-uniform")
+      (.setId group "time-uniform")
       group))
 ; ;;----------------------------------------------------------------
-  (System/setProperty "glass.win.uiScale" "1")
+  (System/setProperty "glass.win.uiScale" "2")
   (JfxWorld/setWorldBuilder make-world)
   (JfxWorld/launch JfxWorld (make-array String 0))

@@ -56,7 +56,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-07
  */
 
 public final class RobustCDSBWDelaunayBuilder
@@ -105,6 +105,15 @@ public final class RobustCDSBWDelaunayBuilder
   // indexes
   //--------------------------------------------------------------------
 
+  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
+    new HashMap<>();
+
+  @Override
+  public final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
+    return _edgeFace; }
+
+  //--------------------------------------------------------------------
+
   private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
     new HashMap<>();
 
@@ -118,7 +127,7 @@ public final class RobustCDSBWDelaunayBuilder
     new HashMap<>();
 
   @Override
-  public final Map<DirectedOneSimplex,ZeroSimplex> adjacentVertexes () {
+  public final Map<DirectedOneSimplex,ZeroSimplex> oppositeVertexes () {
     return _adjacent; }
 
   //--------------------------------------------------------------------

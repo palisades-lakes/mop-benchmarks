@@ -1,5 +1,8 @@
 package mop.java.geometry.delaunay;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,7 +21,7 @@ import mop.java.util.IFnWrapper;
  *
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-07
  */
 
 public interface DelaunayBuilder {
@@ -81,6 +84,14 @@ public interface DelaunayBuilder {
     // TODO: doesn't work for JTS code. will revert to single insertion
     //   at some point.
     throw new UnsupportedOperationException(); }
+
+  //--------------------------------------------------------------------
+
+  public default List<ZeroSimplex> sortedSiteKeys () {
+    final ArrayList<ZeroSimplex> keys =
+      new ArrayList<>(preparedSites().keySet());
+    Collections.sort(keys);
+    return keys; }
 
   //--------------------------------------------------------------------
   /** Discard existing state.
@@ -148,8 +159,7 @@ public interface DelaunayBuilder {
   prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
     assert preparedSites().isEmpty();
     preparedSites().putAll(sites);
-    embedding().putAll(sites);
-  }
+    embedding().putAll(sites); }
 
   /** Insert all the prepared sites.
    * <br>
@@ -170,8 +180,7 @@ public interface DelaunayBuilder {
 
   public default void insertPreparedSites () {
     // assumes preparedSites have been added to the embedding()
-    // TODO: add to embedding() here?
-    for (final ZeroSimplex z : embedding().keySet()) { insert(z); } }
+    for (final ZeroSimplex z : sortedSiteKeys()) { insert(z); } }
 
   //--------------------------------------------------------------------
   // emit mesh
