@@ -205,8 +205,6 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
   // DelaunayBuilder
   //--------------------------------------------------------------------
 
-  //--------------------------------------------------------------------
-
   @Override
   public default void initialize (final TriangleMesh mesh) {
     // check for any previous initialization
