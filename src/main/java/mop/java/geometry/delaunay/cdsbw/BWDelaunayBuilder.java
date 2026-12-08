@@ -57,7 +57,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-07
+ * @version 2026-12-08
  */
 
 public interface BWDelaunayBuilder extends DelaunayBuilder {
@@ -241,6 +241,10 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
     vertices().addAll(c.vertices());
     for (final TwoSimplex f : c.faces()) { addFace(f); } }
 
+  @Override
+  public default String name () {
+    final TwoSimplex f = faces().iterator().next();
+    return DelaunayBuilder.super.name() + ":" + predicate(f).name(); }
   //--------------------------------------------------------------------
 } // end interface
 //--------------------------------------------------------------------

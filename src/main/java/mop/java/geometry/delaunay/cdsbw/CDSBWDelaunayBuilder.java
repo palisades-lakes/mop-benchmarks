@@ -15,6 +15,7 @@ import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2BF2;
 import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
 
@@ -57,7 +58,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-07
+ * @version 2026-12-08
  */
 
 public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
@@ -150,14 +151,14 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  private static final
+  private final
   BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-    PREDICATE_BUILDER = TriangleD2Eager::from;
+    _predicateBuilder;
 
   @Override
   public final
   BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-  predicateBuilder () { return PREDICATE_BUILDER; }
+  predicateBuilder () { return _predicateBuilder; }
 
   // predicate cache
   private final Map<TwoSimplex,TriangleR2> _predicates =
@@ -184,13 +185,29 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   // construction
   //--------------------------------------------------------------------
 
-  private CDSBWDelaunayBuilder () { }
+  private CDSBWDelaunayBuilder
+    (final
+     BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+       predicateBuilder) {
+    _predicateBuilder = predicateBuilder; }
 
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
-  public static final BWDelaunayBuilder make (final TriangleMesh mesh) {
-    final BWDelaunayBuilder b = new CDSBWDelaunayBuilder();
+  public static final BWDelaunayBuilder
+  eagerD2 (final TriangleMesh mesh) {
+    final BWDelaunayBuilder b =
+      new CDSBWDelaunayBuilder(TriangleD2Eager::from);
+    b.initialize(mesh);
+    return b; }
+
+  /** Use <code>mesh</code> as the initial frame for the builder.
+   * TODO: check that it's delaunay.
+   */
+  public static final BWDelaunayBuilder
+  robust (final TriangleMesh mesh) {
+    final BWDelaunayBuilder b =
+      new CDSBWDelaunayBuilder(TriangleD2BF2::from);
     b.initialize(mesh);
     return b; }
 

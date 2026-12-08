@@ -15,7 +15,7 @@
    [mop.java.geometry.euclidean BoundingBoxD2 VectorD2]
    [mop.java.jfx JfxWorld]))
 ;;----------------------------------------------------------------
-;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\hexagon\nonconvex.clj
+;; call mvn -q -DskipTests=true install && cljfx src\scripts\clojure\mop\delaunay\hexagon\nonconvex.clj
 ;;----------------------------------------------------------------
 (defn make-world []
   (let [sites (Util/siteMap #{(VectorD2. 0.5 0.25)

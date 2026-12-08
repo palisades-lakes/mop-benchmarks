@@ -4,7 +4,7 @@
 (ns mop.delaunay.time
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-07"}
+   :version "2026-12-08"}
 
   (:require
    [mop.commons.time :as mct]
@@ -25,6 +25,7 @@
    md/make-hedge
    md/make-qedge
    md/make-gg4
+   md/make-cdsbw
    md/make-robust-cdsbw
    md/make-cdsbw
    ])
@@ -42,7 +43,7 @@
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
-          nsites (* 128 128)
+          nsites (* 128 1024)
           ^Iterable sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame sites)
           builders (map (fn [maker] (maker frame)) builder-makers)
@@ -53,6 +54,6 @@
       (.setId group "time-uniform")
       group))
 ; ;;----------------------------------------------------------------
-  (System/setProperty "glass.win.uiScale" "2")
+  (System/setProperty "glass.win.uiScale" "1")
   (JfxWorld/setWorldBuilder make-world)
   (JfxWorld/launch JfxWorld (make-array String 0))

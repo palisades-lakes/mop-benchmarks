@@ -4,7 +4,7 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-07"}
+   :version "2026-12-08"}
 
   (:require
    [mop.commons.time :as mct]
@@ -18,7 +18,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\time.clj
+;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\check.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [md/make-jts

@@ -15,7 +15,7 @@
    [mop.java.geometry.euclidean BoundingBoxD2 VectorD2]
    [mop.java.jfx JfxWorld]))
 ;;----------------------------------------------------------------
-;; mvn -q install & cljfx src\scripts\clojure\mop\delaunay\triangle\two.clj
+;; call mvn -q install && cljfx src\scripts\clojure\mop\delaunay\triangle\two.clj
 ;;----------------------------------------------------------------
 (defn make-world []
   (let [frame (Util/triangleFrame (BoundingBoxD2. 0 1 0 1))

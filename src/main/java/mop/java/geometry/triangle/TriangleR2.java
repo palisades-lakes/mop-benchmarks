@@ -1,8 +1,8 @@
 package mop.java.geometry.triangle;
 
-import mop.java.geometry.euclidean.VectorD2;
-
 import java.util.List;
+
+import mop.java.geometry.euclidean.VectorD2;
 
 /** Triangles "embedded" in <code>R<sup>2</sup></code>>.
  *
@@ -127,8 +127,9 @@ public interface TriangleR2 {
   // debugging utilities
   //--------------------------------------------------------------------
 
+  public default String name () { return getClass().getSimpleName();}
   public default String toHexString () {
-    return getClass().getSimpleName() + "[" +
+    return  name() + "[" +
       getP0().toHexString() + ", " +
       getP1().toHexString() + ", " +
       getP2().toHexString() + "]"; }

@@ -15,7 +15,7 @@
    [mop.java.geometry.euclidean BoundingBoxD2]
    [mop.java.jfx JfxWorld]))
 ;;----------------------------------------------------------------
-;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\hexagon\frame.clj
+;; call mvn -q -DskipTests=true install && cljfx src\scripts\clojure\mop\delaunay\hexagon\frame.clj
 ;;----------------------------------------------------------------
 (defn make-world []
   (let [frame (Util/hexagonFrame (BoundingBoxD2. 0.0 1.0 0.0 1.0))

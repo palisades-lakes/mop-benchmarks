@@ -1,7 +1,7 @@
 package mop.java.benchmarks.accumulate;
 
 /** <pre>
- * mvn install & jmh mop.java.benchmarks.accumulate.Totals
+ * mvn install && jmh mop.java.benchmarks.accumulate.Totals
  * </pre>
  * @author palisades dot lakes at gmail dot com
  * @version 2026-05-05

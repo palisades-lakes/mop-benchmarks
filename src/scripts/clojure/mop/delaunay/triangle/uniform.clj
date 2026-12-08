@@ -17,7 +17,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\triangle\uniform.clj
+;; call mvn -q -DskipTests=true install && cljfx src\scripts\clojure\mop\delaunay\triangle\uniform.clj
 ;;----------------------------------------------------------------
 (defn make-world []
     (let [pointGenerator (Generators/vectorD2Generator

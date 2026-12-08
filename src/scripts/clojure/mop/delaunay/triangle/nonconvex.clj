@@ -15,7 +15,7 @@
    [mop.java.geometry.euclidean VectorD2]
    [mop.java.jfx JfxWorld]))
 ;;----------------------------------------------------------------
-;; mvn -q -DskipTests=true install & cljfx src\scripts\clojure\mop\delaunay\triangle\nonconvex.clj
+;; call mvn -q -DskipTests=true install && cljfx src\scripts\clojure\mop\delaunay\triangle\nonconvex.clj
 ;;----------------------------------------------------------------
 (defn make-world []
   (let [sites (Util/siteMap #{(VectorD2. 0.5 0.25)
