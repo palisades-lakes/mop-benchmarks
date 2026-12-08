@@ -18,7 +18,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; cljy src\scripts\clojure\mop\delaunay\profile.clj
+;; call mvn install && cljy src\scripts\clojure\mop\delaunay\profile.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [#_md/make-jts
