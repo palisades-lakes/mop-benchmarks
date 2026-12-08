@@ -79,7 +79,7 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
   public Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges ();
 
   public default List<DirectedOneSimplex>
-  faceEdges (final TwoSimplex t) { return faceEdges().get(t); }
+  faceEdges (final TwoSimplex f) { return faceEdges().get(f); }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
@@ -110,7 +110,7 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
 
   public default void
   clearCaches (final TwoSimplex f) {
-    for (final DirectedOneSimplex e : faceEdges().get(f)) {
+    for (final DirectedOneSimplex e : faceEdges(f)) {
       oppositeVertexes().remove(e);
       edgeFace().remove(e); }
     faceEdges().remove(f); }
@@ -131,24 +131,24 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
    * TODO: Ignore repeated additions of the same triangle?
    */
 
-  public default void addFace (final TwoSimplex t) {
+  public default void addFace (final TwoSimplex f) {
     // TODO: check orientation?
-    assert ! faces().contains(t);
+    assert ! faces().contains(f);
     // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(t.z0());
-    vertices().add(t.z1());
-    vertices().add(t.z2());
-    updateCaches(t);
-    faces().add(t); }
+    vertices().add(f.z0());
+    vertices().add(f.z1());
+    vertices().add(f.z2());
+    updateCaches(f);
+    faces().add(f); }
 
   //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
-  public default void deleteFace (final TwoSimplex t) {
-    assert faces().contains(t);
+  public default void deleteFace (final TwoSimplex f) {
+    assert faces().contains(f) : f + "\n" + faces();
     // TODO: is this necessary?
-    clearCaches(t);
-    faces().remove(t); }
+    clearCaches(f);
+    faces().remove(f); }
 
   //--------------------------------------------------------------------
   // TODO: move to TwoSimplex

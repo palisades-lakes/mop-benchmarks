@@ -22,12 +22,9 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [md/make-jts
-   md/make-jts
    md/make-hedge
    md/make-qedge
    md/make-gg4
-   md/make-robust-cdsbw
-   md/make-cdsbw
    md/make-robust-cdsbw
    md/make-cdsbw
    ])
