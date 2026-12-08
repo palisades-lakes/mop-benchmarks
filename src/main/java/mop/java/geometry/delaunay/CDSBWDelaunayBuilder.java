@@ -165,39 +165,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   faceEdges (final TwoSimplex f) { return faceEdges().get(f); }
 
   //--------------------------------------------------------------------
-//  /** map a directed edge to the other vertex of its face,
-//   * if there is one.
-//   */
-//
-//  private final Map<DirectedOneSimplex,ZeroSimplex> _opposite =
-//    new HashMap<>();
-//
-//  public final Map<DirectedOneSimplex,ZeroSimplex> oppositeVertexes () {
-//    return _opposite; }
-
-//  public final ZeroSimplex
-//  oppositeVertex (final DirectedOneSimplex e) {
-//    return oppositeVertexes().get(e); }
+  /** map a directed edge to the other vertex of its face,
+   * if there is one.
+   */
 
   public final ZeroSimplex
   oppositeVertex (final DirectedOneSimplex e) {
     final ZeroSimplex e0 = e.z0();
-//    final ZeroSimplex e1 = e.z1();
     final TwoSimplex f = edgeFace(e);
     final ZeroSimplex f0 = f.z0();
     final ZeroSimplex f1 = f.z1();
     final ZeroSimplex f2 = f.z2();
     // assuming e is one of the edges of f,
     // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
-    if (e0 == f0) {
-//      assert e1 == f1;
-      return f2; }
-    if (e0 == f1) {
-//      assert e1 == f2;
-      return f0; }
-    if (e0 == f2) {
-//      assert e1 == f0;
-      return f1; }
+    if (e0 == f0) { return f2; }
+    if (e0 == f1) { return f0; }
+    if (e0 == f2) { return f1; }
     throw new UnsupportedOperationException("shouldn't get here!"); }
 
   //--------------------------------------------------------------------
@@ -210,9 +193,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
     final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
     final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-//    oppositeVertexes().put(e01, z2);
-//    oppositeVertexes().put(e12, z0);
-//    oppositeVertexes().put(e20, z1);
     edgeFace().put(e01,f);
     edgeFace().put(e12,f);
     edgeFace().put(e20,f);
@@ -221,7 +201,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final void
   clearCaches (final TwoSimplex f) {
     for (final DirectedOneSimplex e : faceEdges(f)) {
-//      oppositeVertexes().remove(e);
       edgeFace().remove(e); }
     faceEdges().remove(f); }
 

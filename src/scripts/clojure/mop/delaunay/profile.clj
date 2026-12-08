@@ -4,7 +4,7 @@
 (ns mop.delaunay.profile
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-05"}
+   :version "2026-12-08"}
 
   (:require
    [mop.commons.time :as mct]
@@ -46,7 +46,7 @@
                          (Doubles/uniformGenerator
                            (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* 512 1024)
+        nsites (* 1024 1024)
         ^Iterable sites
         (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame sites)

@@ -42,7 +42,7 @@
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
-          nsites (* 256 1024)
+          nsites (* 512 1024)
           ^Iterable sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame sites)
           builders (map (fn [maker] (maker frame)) builder-makers)
