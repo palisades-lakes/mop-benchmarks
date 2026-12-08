@@ -22,12 +22,11 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [md/make-jts
-   md/make-hedge
-   md/make-qedge
-   md/make-gg4
+   ;md/make-hedge
+   ;md/make-qedge
+   ;md/make-gg4
    md/make-cdsbw
    md/make-robust-cdsbw
-   md/make-cdsbw
    ])
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^Map sites
@@ -43,7 +42,7 @@
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
-          nsites (* 128 1024)
+          nsites (* 256 1024)
           ^Iterable sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame sites)
           builders (map (fn [maker] (maker frame)) builder-makers)

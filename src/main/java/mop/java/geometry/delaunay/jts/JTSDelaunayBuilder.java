@@ -26,10 +26,6 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 	private QuadEdgeSubdivision qes = null;
 	private IncrementalDelaunayTriangulator idt = null;
 
-	/**
-	 * Creates a new triangulation builder.
-	 *
-	 */
 	public JTSDelaunayBuilder ()
 	{
 	}
@@ -40,7 +36,7 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 
 	@Override
 	public final Color color () {
-		return Color.web("#88FF8888"); }
+		return Color.web("#22FF2288"); }
 
 	//--------------------------------------------------------------------
 
