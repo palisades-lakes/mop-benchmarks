@@ -10,7 +10,6 @@ import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
-import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
@@ -174,21 +173,6 @@ public final class RobustCDSBWDelaunayBuilder
   public final TwoSimplex lastFace () {return _lastFace; }
   @Override
   public final void lastFace (final TwoSimplex f) { _lastFace = f; }
-
-   //--------------------------------------------------------------------
-
-  @Override
-  public final void initialize (final TriangleMesh mesh) {
-    // check for any previous initialization
-    assert embedding().isEmpty();
-    assert vertices().isEmpty();
-    assert faces().isEmpty();
-    embed(mesh);
-    final var c = (SimplicialComplex2D) mesh.cmplx();
-    vertices().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) {
-      lastFace(f);
-      addFace(f); } }
 
   //--------------------------------------------------------------------
   // Object
