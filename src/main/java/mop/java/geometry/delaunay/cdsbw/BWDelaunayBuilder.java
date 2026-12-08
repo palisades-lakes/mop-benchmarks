@@ -1,7 +1,10 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Stack;
 import java.util.function.BiFunction;
 
 import mop.java.cmplx.DirectedOneSimplex;
@@ -181,14 +184,36 @@ public interface BWDelaunayBuilder extends DelaunayBuilder {
       digCavity(reverse(e),site); }  }
 
   //--------------------------------------------------------------------
+
+  public TwoSimplex lastFace ();
+  public void lastFace (final TwoSimplex f);
+
+  public Map<TwoSimplex,TriangleR2> predicates ();
+  public default TriangleR2 predicate (final TwoSimplex f) {
+    TriangleR2 p =  predicates().get(f);
+    if (null==p) {
+      p = predicateBuilder().apply(f,embedding());
+      predicates().put(f,p); }
+    return p; }
+
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
    */
 
   public default TwoSimplex locate (final ZeroSimplex site) {
-    // Brute force
-    for (final TwoSimplex f : faces()) {
-      if (Util.inCircle(f, site, embedding())) { return f; } }
+    final Set<TwoSimplex> visited = new HashSet<>();
+    final Stack<TwoSimplex> toVisit = new Stack<>();
+    toVisit.push(lastFace());
+    while (! toVisit.isEmpty()) {
+      final TwoSimplex f = toVisit.pop();
+      if (faces().contains(f) && (! visited.contains(f))) {
+        visited.add(f);
+        final TriangleR2 pred = predicate(f);
+        if (0 < pred.inCircle(embedding(site))) { return f; }
+        for (final DirectedOneSimplex e : faceEdges(f)) {
+          final TwoSimplex rf = edgeFace(reverse(e));
+          if (! ((null == rf) || visited.contains(rf))) {
+            toVisit.push(rf); } } } }
     throw new UnsupportedOperationException(
       site + " -> " + embedding(site) +
         "\noutside all the circumcircles of the mesh:\n"

@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Stack;
 import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
@@ -16,7 +15,6 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
-import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
@@ -66,8 +64,7 @@ import mop.java.geometry.triangle.TriangleR2;
 public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
 
   @Override
-  public final Color color () {
-    return Color.web("#00008888"); }
+  public final Color color () { return Color.web("#00008888"); }
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -158,48 +155,24 @@ public final class CDSBWDelaunayBuilder implements BWDelaunayBuilder {
   BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
     PREDICATE_BUILDER = TriangleD2Eager::from;
 
+  @Override
   public final
   BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
   predicateBuilder () { return PREDICATE_BUILDER; }
 
   // predicate cache
-  private final Map<TwoSimplex,TriangleR2> _predicates = new HashMap<>();
-  private final Map<TwoSimplex,TriangleR2> predicates () {
+  private final Map<TwoSimplex,TriangleR2> _predicates =
+    new HashMap<>();
+  public final Map<TwoSimplex,TriangleR2> predicates () {
     return _predicates; }
-  public final TriangleR2 predicate (final TwoSimplex f) {
-    if (predicates().containsKey(f)) { return predicates().get(f); }
-    final TriangleR2 p = predicateBuilder().apply(f,embedding());
-    predicates().put(f,p);
-    return p; }
 
   //--------------------------------------------------------------------
 
   private TwoSimplex _lastFace;
-  private final TwoSimplex lastFace () {return _lastFace; }
-  private final void lastFace (final TwoSimplex f) { _lastFace = f; }
-
-  /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.
-   */
-
-  public final TwoSimplex locate (final ZeroSimplex site) {
-    final Set<TwoSimplex> visited = new HashSet<>();
-    final Stack<TwoSimplex> toVisit = new Stack<>();
-    toVisit.push(lastFace());
-    while (! toVisit.isEmpty()) {
-      final TwoSimplex f = toVisit.pop();
-      if (faces().contains(f) && (! visited.contains(f))) {
-        visited.add(f);
-        if (Util.inCircle(f, site, embedding())) {
-          return f; }
-        for (final DirectedOneSimplex e : faceEdges(f)) {
-          final TwoSimplex rf = edgeFace(reverse(e));
-          if (! ((null == rf) || visited.contains(rf))) {
-            toVisit.push(rf); } } } }
-    throw new UnsupportedOperationException(
-      site + " -> " + embedding(site) +
-        "\noutside all the circumcircles of the mesh:\n"
-        + this); }
+  @Override
+  public final TwoSimplex lastFace () {return _lastFace; }
+  @Override
+  public final void lastFace (final TwoSimplex f) { _lastFace = f; }
 
   //--------------------------------------------------------------------
 
