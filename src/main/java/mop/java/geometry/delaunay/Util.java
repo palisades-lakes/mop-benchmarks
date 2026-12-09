@@ -19,7 +19,7 @@ import mop.java.util.IFnWrapper;
 
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-09
  */
 
 public final class Util {
@@ -146,6 +146,32 @@ public final class Util {
   // Delaunay frame meshes
   //--------------------------------------------------------------------
 
+  /** Return a new mesh without the faces that contain any excluded
+   * vertices.
+   */
+  public static final SimplicialComplex2D
+  prune (final SimplicialComplex2D c,
+         final Set<ZeroSimplex> exclude) {
+    final Set<TwoSimplex> faces = new HashSet<>(c.faces().size());
+    for (final TwoSimplex f : c.faces()) {
+      if (! (exclude.contains(f.z0())
+        || exclude.contains(f.z1())
+        || exclude.contains(f.z2()))) {
+        faces.add(f); } }
+    return SimplicialComplex2D.make(faces); }
+
+  /** Return a new mesh without the faces that contain any excluded
+   * vertices.
+   */
+  public static final TriangleMesh
+  prune (final TriangleMesh mesh,
+         final Set<ZeroSimplex> exclude) {
+    return TriangleMesh.make(
+      prune((SimplicialComplex2D) mesh.cmplx(),exclude),
+      mesh.embedding()); }
+
+  //--------------------------------------------------------------------
+
   public static final TriangleMesh triangleFrame (final VectorD2 p0,
                                                   final VectorD2 p1,
                                                   final VectorD2 p2) {
@@ -171,8 +197,8 @@ public final class Util {
   public static final TriangleMesh
   triangleFrame (final Iterable<VectorD2> points) {
     return triangleFrame(
-      BoundingBoxD2.bounds(points).nextLarger()); }
-//      BoundingBoxD2.bounds(points).expand(EXPANSION)); }
+//      BoundingBoxD2.bounds(points).nextLarger()); }
+      BoundingBoxD2.bounds(points).expand(0.05)); }
 
   //--------------------------------------------------------------------
   /** Rectangle <code>[xmin,xmax] X [ymin,ymax]</code>

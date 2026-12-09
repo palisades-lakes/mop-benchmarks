@@ -13,7 +13,7 @@
    [java.io File]
    [java.time LocalDateTime]
    [java.time.format DateTimeFormatter]
-   [java.util Collection Map]
+   [java.util Collection Map Set]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay CDSBWDelaunayBuilder  DelaunayBuilder  Util]
@@ -38,7 +38,7 @@
   (Util/rectangleFrame points))
 (defn make-hexagon ^TriangleMesh [^Iterable points]
   (Util/hexagonFrame points))
-(def frame-makers [make-triangle make-rectangle make-hexagon])
+#_(def frame-makers [make-triangle make-rectangle make-hexagon])
 ;;------------------------------------------------------------------------------
 (defn make-jts ^DelaunayBuilder [^TriangleMesh frame]
   (JTSDelaunayBuilder/make frame))
@@ -59,18 +59,26 @@
    make-cdsbw
    make-robust-cdsbw])
 ;;------------------------------------------------------------------------------
+(defn ^String builder-count-string [^DelaunayBuilder builder n]
+  (String/format "%-36s %7d" (to-array [(.name builder) n])))
+;;------------------------------------------------------------------------------
 (defn triangulate ^TriangleMesh [^DelaunayBuilder builder
-                                 ^Map sites]
+                                 ^Map sites
+                                 ^Set exclude]
+  (assert (<= 3 (count sites))) ;; otherwise pruning will remove all faces
   (.prepareSites builder sites)
+  (System/gc)
+  (System/gc)
   (mct/seconds
-    (str (.name builder) " " (count sites) "\n")
+    (builder-count-string builder (count sites))
     (.insertPreparedSites builder))
-  (.emitMesh builder))
+  (let [mesh (Util/prune (.emitMesh builder) exclude)]
+    (println (builder-count-string builder (count (.faces (.cmplx mesh)))))
+    mesh))
 ;;------------------------------------------------------------------------------
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^TriangleMesh mesh
                         ^Collection exclude]
-  (println (.name builder) " " (count (.faces (.cmplx mesh))))
   (JFX/edges
     (Util/edgeCoordinates mesh exclude)
     (.color builder)

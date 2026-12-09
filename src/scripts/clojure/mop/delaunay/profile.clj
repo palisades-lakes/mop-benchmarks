@@ -4,7 +4,7 @@
 (ns mop.delaunay.profile
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-08"}
+   :version "2026-12-09"}
 
   (:require
    [clojure.java.io :as io]
@@ -37,11 +37,12 @@
         nsites (* 1024 1024)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
+        exclude (.vertices (.cmplx frame))
         builders (map (fn [maker] (maker frame)) builder-makers)
         sites (Util/siteMap (into #{} sites))
         children (with-open [w (io/writer file)]
                    (binding [*out* w]
-                     (doall (map #(md/triangulate % sites) builders))))]
+                     (doall (map #(md/triangulate % sites exclude) builders))))]
     (println (slurp file))
     (doseq [child children]
       (println (count (.faces (.cmplx ^TriangleMesh child))))) ))

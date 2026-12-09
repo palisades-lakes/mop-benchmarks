@@ -4,14 +4,13 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-08"}
+   :version "2026-12-09"}
 
   (:require
    [mop.delaunay :as md])
   (:import
    [java.util Collection]
    [javafx.scene Group]
-   [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Util]
    [mop.java.jfx JfxWorld]
@@ -22,10 +21,10 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [md/make-jts
-   ;md/make-hedge
-   ;md/make-qedge
-   ;md/make-gg4
-   ;md/make-robust-cdsbw
+   md/make-hedge
+   md/make-qedge
+   md/make-gg4
+   md/make-robust-cdsbw
    md/make-cdsbw
    ])
    ;;----------------------------------------------------------------
@@ -35,17 +34,16 @@
                          (Doubles/uniformGenerator
                            (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* 4 #_128)
+        nsites (* 64 #_128)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
+        exclude (.vertices (.cmplx frame))
         builders (map (fn [maker] (maker frame)) builder-makers)
-        exclude #{}#_(.vertices (.cmplx frame))
         sites (Util/siteMap (into #{} sites))
-        children (doall (map #(md/triangulate % sites) builders))
+        children (doall (map #(md/triangulate % sites exclude) builders))
+        _ (println)
         nodes (map #(md/jfx-edges %1 %2 exclude) builders children)
         group (Group. ^Collection nodes)]
-    (doseq [child children]
-      (println (count (.faces (.cmplx ^TriangleMesh child)))))
     (.setId group name)
     group))
 ; ;;----------------------------------------------------------------
