@@ -8,6 +8,7 @@
 
   (:require
    [clojure.java.io :as io]
+   [mop.commons.time :as mct]
    [mop.delaunay :as md])
   (:import
    [mop.java.geometry Generators]
@@ -20,22 +21,26 @@
 (def builder-makers
   [
    md/make-jts
-   md/make-hedge
-   md/make-qedge
-   md/make-gg4
+   ;md/make-hedge
+   ;md/make-qedge
+   ;md/make-gg4
    md/make-cdsbw
-   md/make-robust-cdsbw
+   md/make-hppc
+   md/make-cdsbw
+   md/make-hppc
+   ;md/make-robust-cdsbw
    ])
 
 ;;----------------------------------------------------------------
-(defn triangulations []
+(mct/seconds "time"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator
                          (Doubles/uniformGenerator
-                           (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
+                           (PRNG/well44497b
+                             "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* 256 1024)
+        nsites (* 1024 1024)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
         exclude (.vertices (.cmplx frame))
@@ -43,8 +48,7 @@
         sites (Util/siteMap (into #{} sites))
         children (with-open [w (io/writer file)]
                    (binding [*out* w]
-                     (doall (map #(md/triangulate % sites exclude) builders))))]
+                     (mapv #(md/triangulate % sites exclude) builders)))]
     (println (count children))
     (println (slurp file))))
-    ;----------------------------------------------------------------
-(triangulations)
+;;----------------------------------------------------------------

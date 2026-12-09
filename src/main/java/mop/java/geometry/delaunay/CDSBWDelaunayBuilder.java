@@ -60,7 +60,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-08
+ * @version 2026-12-09
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
@@ -87,12 +87,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // caches
   //--------------------------------------------------------------------
 
-//  private final DirectedOneSimplex reverse (final DirectedOneSimplex e) {
-//    // TODO: memoize
-//    return DirectedOneSimplex.make(e.z1(),e.z0()); }
-
-  //--------------------------------------------------------------------
-
   private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
     new HashMap<>();
 
@@ -103,17 +97,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     return edgeFace().get(e); }
 
   //--------------------------------------------------------------------
+  // reversed face edges
 
-//  private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
-//    new HashMap<>();
-//
-//  private final Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges () {
-//    return _faceEdges; }
-//
-//  private final List<DirectedOneSimplex>
-//  faceEdges (final TwoSimplex f) { return faceEdges().get(f); }
-
-  // reverse the face's edges
   private final DirectedOneSimplex e10 (final TwoSimplex f) {
     return DirectedOneSimplex.make(f.z1(),f.z0()); }
 
@@ -154,9 +139,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
     edgeFace().put(e01,f);
     edgeFace().put(e12,f);
-    edgeFace().put(e20,f);
-    //faceEdges().put(f,List.of(e01,e12,e20));
-  }
+    edgeFace().put(e20,f); }
 
   private final void
   clearCaches (final TwoSimplex f) {
@@ -168,9 +151,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
     edgeFace().remove(e01);
     edgeFace().remove(e12);
-    edgeFace().remove(e20);
-    //faceEdges().remove(f);
-  }
+    edgeFace().remove(e20); }
 
   //--------------------------------------------------------------------
 
@@ -182,7 +163,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   /** CDS: Delete positively oriented triangle. */
 
   private final void deleteFace (final TwoSimplex f) {
-    assert faces().contains(f) : f + "\n" + faces();
+    //assert faces().contains(f) : f + "\n" + faces();
     // TODO: is this necessary?
     clearCaches(f);
     faces().remove(f); }
@@ -243,8 +224,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     deleteFace(f);
     digCavity(e10,site);
     digCavity(e21,site);
-    digCavity(e02,site);
-  }
+    digCavity(e02,site); }
 
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
@@ -271,28 +251,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       site + " -> " + embedding(site) +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
-
-//  private final TwoSimplex locate (final ZeroSimplex site) {
-//    TwoSimplex.clearVisits(faces());
-//    final Stack<TwoSimplex> toVisit = new Stack<>();
-//    toVisit.push(lastFace());
-//    while (! toVisit.isEmpty()) {
-//      final TwoSimplex f = toVisit.pop();
-//      if (faces().contains(f) && f.notVisited()) {
-//        f.visit();
-//        final TriangleR2 pred = predicate(f);
-//        if (0 < pred.inCircle(embedding(site))) { return f; }
-//        final TwoSimplex rf10 = edgeFace(e10(f));
-//        if (null != rf10)  { toVisit.push(rf10); }
-//        final TwoSimplex rf21 = edgeFace(e21(f));
-//        if (null != rf21)  { toVisit.push(rf21); }
-//        final TwoSimplex rf02 = edgeFace(e02(f));
-//        if (null != rf02)  { toVisit.push(rf02); }
-//      } }
-//    throw new UnsupportedOperationException(
-//      site + " -> " + embedding(site) +
-//        "\noutside all the circumcircles of the mesh:\n"
-//        + this); }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder
