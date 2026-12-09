@@ -7,8 +7,12 @@
    :version "2026-12-08"}
 
   (:require
+   [clojure.java.io :as io]
    [mop.commons.time :as mct])
   (:import
+   [java.io File]
+   [java.time LocalDateTime]
+   [java.time.format DateTimeFormatter]
    [java.util Collection Map]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
@@ -17,8 +21,16 @@
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
    [mop.java.geometry.delaunay.qedge QLischinskiIncrementalBuilder]
-   [mop.java.jfx JFX]
-   [org.apache.commons.lang3 StringUtils]))
+   [mop.java.jfx JFX]))
+;;------------------------------------------------------------------------------
+;; TODO: should be elsewhere
+(def ^:private ^DateTimeFormatter DTF
+  (DateTimeFormatter/ofPattern "yyyyMMdd-HHmmss"))
+(defn ^String now [] (.format (LocalDateTime/now) DTF))
+(defn ^File output-file [^String folder ^String filename]
+  (let [^File f (File. folder (str filename "-" (now) ".txt"))]
+    (io/make-parents f)
+    f))
 ;;------------------------------------------------------------------------------
 (defn make-triangle ^TriangleMesh [^Iterable points]
   (Util/triangleFrame points))
@@ -47,13 +59,20 @@
    make-cdsbw
    make-robust-cdsbw])
 ;;------------------------------------------------------------------------------
-(defn jfx-edges ^Group [^DelaunayBuilder builder
-                        ^Map sites
-                        ^Collection exclude]
+(defn triangulate ^TriangleMesh [^DelaunayBuilder builder
+                                 ^Map sites]
   (.prepareSites builder sites)
   (mct/seconds
-    (str (StringUtils/rightPad (.name builder) 36) " " (count sites) " ")
+    (str (.name builder) " " (count sites) "\n")
     (.insertPreparedSites builder))
-  (let [edgeCoords (Util/edgeCoordinates (.emitMesh builder) exclude)]
-    (JFX/edges edgeCoords (.color builder) (.name builder))))
+  (.emitMesh builder))
+;;------------------------------------------------------------------------------
+(defn jfx-edges ^Group [^DelaunayBuilder builder
+                        ^TriangleMesh mesh
+                        ^Collection exclude]
+  (println (.name builder) " " (count (.faces (.cmplx mesh))))
+  (JFX/edges
+    (Util/edgeCoordinates mesh exclude)
+    (.color builder)
+    (.name builder)))
 

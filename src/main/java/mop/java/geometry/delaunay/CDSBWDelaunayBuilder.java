@@ -65,8 +65,242 @@ import mop.java.geometry.triangle.TriangleR2;
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
+
+  /** CDS: Add positively oriented triangle.
+   * <br>
+   * Throw an exception if triangle already present.
+   * TODO: Ignore repeated additions of the same triangle?
+   */
+
+  private final void addFace (final TwoSimplex f) {
+    // TODO: check orientation?
+    assert ! faces().contains(f);
+    // TODO: self hash to de-dupe multiple insertions?
+    vertices().add(f.z0());
+    vertices().add(f.z1());
+    vertices().add(f.z2());
+    updateCaches(f);
+    faces().add(f);
+    lastFace(f); }
+
+  //--------------------------------------------------------------------
+  // caches
+  //--------------------------------------------------------------------
+
+//  private final DirectedOneSimplex reverse (final DirectedOneSimplex e) {
+//    // TODO: memoize
+//    return DirectedOneSimplex.make(e.z1(),e.z0()); }
+
+  //--------------------------------------------------------------------
+
+  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
+    new HashMap<>();
+
+  private final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
+    return _edgeFace; }
+
+  private final TwoSimplex edgeFace (final DirectedOneSimplex e) {
+    return edgeFace().get(e); }
+
+  //--------------------------------------------------------------------
+
+//  private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
+//    new HashMap<>();
+//
+//  private final Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges () {
+//    return _faceEdges; }
+//
+//  private final List<DirectedOneSimplex>
+//  faceEdges (final TwoSimplex f) { return faceEdges().get(f); }
+
+  // reverse the face's edges
+  private final DirectedOneSimplex e10 (final TwoSimplex f) {
+    return DirectedOneSimplex.make(f.z1(),f.z0()); }
+
+  private final DirectedOneSimplex e21 (final TwoSimplex f) {
+    return DirectedOneSimplex.make(f.z2(),f.z1()); }
+
+  private final DirectedOneSimplex e02 (final TwoSimplex f) {
+    return DirectedOneSimplex.make(f.z0(),f.z2()); }
+
+  //--------------------------------------------------------------------
+  /** map a directed edge to the other vertex of its face,
+   * if there is one.
+   */
+
+  private final ZeroSimplex
+  oppositeVertex (final TwoSimplex f,
+                  final DirectedOneSimplex e) {
+    // assuming e is one of the edges of f,
+    // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
+    final ZeroSimplex e0 = e.z0();
+    final ZeroSimplex f0 = f.z0();
+    final ZeroSimplex f1 = f.z1();
+    final ZeroSimplex f2 = f.z2();
+    if (e0 == f0) { return f2; }
+    if (e0 == f1) { return f0; }
+    if (e0 == f2) { return f1; }
+    throw new UnsupportedOperationException("shouldn't get here!"); }
+
+  //--------------------------------------------------------------------
+
+  private final void
+  updateCaches (final TwoSimplex f) {
+    final ZeroSimplex z0 = f.z0();
+    final ZeroSimplex z1 = f.z1();
+    final ZeroSimplex z2 = f.z2();
+    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
+    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
+    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
+    edgeFace().put(e01,f);
+    edgeFace().put(e12,f);
+    edgeFace().put(e20,f);
+    //faceEdges().put(f,List.of(e01,e12,e20));
+  }
+
+  private final void
+  clearCaches (final TwoSimplex f) {
+    final ZeroSimplex z0 = f.z0();
+    final ZeroSimplex z1 = f.z1();
+    final ZeroSimplex z2 = f.z2();
+    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
+    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
+    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
+    edgeFace().remove(e01);
+    edgeFace().remove(e12);
+    edgeFace().remove(e20);
+    //faceEdges().remove(f);
+  }
+
+  //--------------------------------------------------------------------
+
+  private TwoSimplex _lastFace;
+  private final TwoSimplex lastFace () {return _lastFace; }
+  private final void lastFace (final TwoSimplex f) { _lastFace = f; }
+
+  //--------------------------------------------------------------------
+  /** CDS: Delete positively oriented triangle. */
+
+  private final void deleteFace (final TwoSimplex f) {
+    assert faces().contains(f) : f + "\n" + faces();
+    // TODO: is this necessary?
+    clearCaches(f);
+    faces().remove(f); }
+
+  //--------------------------------------------------------------------
+  // algorithm
+  //--------------------------------------------------------------------
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    _predicateBuilder;
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+  predicateBuilder () { return _predicateBuilder; }
+
+  // predicate cache
+  private final Map<TwoSimplex,TriangleR2> _predicates =
+    new HashMap<>();
+  private final Map<TwoSimplex,TriangleR2> predicates () {
+    return _predicates; }
+
+  private final TriangleR2 predicate (final TwoSimplex f) {
+    TriangleR2 p =  predicates().get(f);
+    if (null==p) {
+      p = predicateBuilder().apply(f,embedding());
+      predicates().put(f,p); }
+    return p; }
+
+  //--------------------------------------------------------------------
+  // TODO: move to TwoSimplex
+  private static TwoSimplex makeFace (final DirectedOneSimplex re,
+                                      final ZeroSimplex z) {
+    return TwoSimplex.make(re.z0(),z,re.z1()); }
+  //--------------------------------------------------------------------
+
+  private final void digCavity (final DirectedOneSimplex re,
+                               final ZeroSimplex site) {
+    final TwoSimplex rf = edgeFace(re);
+    if (null != rf) {
+      if (Util.inCircle(rf, site, embedding())) {
+        final ZeroSimplex x = oppositeVertex(rf,re);
+        deleteFace(rf);
+        // TODO: are these the edges of the adjacent face?
+        digCavity(DirectedOneSimplex.make(x,re.z1()), site);
+        digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
+      else { addFace(makeFace(re, site)); } }
+    else { addFace(makeFace(re, site)); } }
+
+  //--------------------------------------------------------------------
+  // TODO: reorder args to match (face, site) convention
+
+  private final void insertSite (final TwoSimplex f,
+                                final ZeroSimplex site) {
+    final DirectedOneSimplex e10 = e10(f);
+    final DirectedOneSimplex e21 = e21(f);
+    final DirectedOneSimplex e02 = e02(f);
+    deleteFace(f);
+    digCavity(e10,site);
+    digCavity(e21,site);
+    digCavity(e02,site);
+  }
+
+  /** Find a face whose circumcircle contains the embedding of
+   * <code>z</code>.
+   */
+
+  private final TwoSimplex locate (final ZeroSimplex site) {
+    final Set<TwoSimplex> visited = new HashSet<>();
+    final Stack<TwoSimplex> toVisit = new Stack<>();
+    toVisit.push(lastFace());
+    while (! toVisit.isEmpty()) {
+      final TwoSimplex f = toVisit.pop();
+      if (faces().contains(f) && (! visited.contains(f))) {
+        visited.add(f);
+        final TriangleR2 pred = predicate(f);
+        if (0 < pred.inCircle(embedding(site))) { return f; }
+        final TwoSimplex rf10 = edgeFace(e10(f));
+        if (null != rf10)  { toVisit.push(rf10); }
+        final TwoSimplex rf21 = edgeFace(e21(f));
+        if (null != rf21)  { toVisit.push(rf21); }
+        final TwoSimplex rf02 = edgeFace(e02(f));
+        if (null != rf02)  { toVisit.push(rf02); }
+      } }
+    throw new UnsupportedOperationException(
+      site + " -> " + embedding(site) +
+        "\noutside all the circumcircles of the mesh:\n"
+        + this); }
+
+//  private final TwoSimplex locate (final ZeroSimplex site) {
+//    TwoSimplex.clearVisits(faces());
+//    final Stack<TwoSimplex> toVisit = new Stack<>();
+//    toVisit.push(lastFace());
+//    while (! toVisit.isEmpty()) {
+//      final TwoSimplex f = toVisit.pop();
+//      if (faces().contains(f) && f.notVisited()) {
+//        f.visit();
+//        final TriangleR2 pred = predicate(f);
+//        if (0 < pred.inCircle(embedding(site))) { return f; }
+//        final TwoSimplex rf10 = edgeFace(e10(f));
+//        if (null != rf10)  { toVisit.push(rf10); }
+//        final TwoSimplex rf21 = edgeFace(e21(f));
+//        if (null != rf21)  { toVisit.push(rf21); }
+//        final TwoSimplex rf02 = edgeFace(e02(f));
+//        if (null != rf02)  { toVisit.push(rf02); }
+//      } }
+//    throw new UnsupportedOperationException(
+//      site + " -> " + embedding(site) +
+//        "\noutside all the circumcircles of the mesh:\n"
+//        + this); }
+
+  //--------------------------------------------------------------------
+  // DelaunayBuilder
+  //--------------------------------------------------------------------
+
   @Override
-  public final Color color () { return Color.web("#00008888"); }
+  public final Color color () {
+    return Color.web("#0000FF88"); }
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -79,6 +313,13 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final Set<ZeroSimplex> _vertices = new HashSet<>();
   @Override
   public final Set<ZeroSimplex> vertices () { return _vertices; }
+
+  //--------------------------------------------------------------------
+
+  private final Set<TwoSimplex> _faces = new HashSet<>();
+
+  @Override
+  public final Set<TwoSimplex> faces () { return _faces; }
 
   //--------------------------------------------------------------------
 
@@ -97,11 +338,16 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final Map<ZeroSimplex, VectorD2> preparedSites () {
     return _preparedSites; }
 
+  //--------------------------------------------------------------------
+
   private List<ZeroSimplex> _sortedSiteKeys;
   @Override
   public final List<ZeroSimplex> sortedSiteKeys () {
     return _sortedSiteKeys; }
 
+  //--------------------------------------------------------------------
+
+  @Override
   public final void
   prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
     DelaunayBuilder.super.prepareSites(sites);
@@ -113,197 +359,12 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  private final Set<TwoSimplex> _faces = new HashSet<>();
   @Override
-  public final Set<TwoSimplex> faces () { return _faces; }
-
-  /** CDS: Add positively oriented triangle.
-   * <br>
-   * Throw an exception if triangle already present.
-   * TODO: Ignore repeated additions of the same triangle?
-   */
-
-  public final void addFace (final TwoSimplex f) {
-    // TODO: check orientation?
-    assert ! faces().contains(f);
-    // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(f.z0());
-    vertices().add(f.z1());
-    vertices().add(f.z2());
-    updateCaches(f);
-    faces().add(f);
-    lastFace(f); }
-
-  //--------------------------------------------------------------------
-  // caches
-  //--------------------------------------------------------------------
-
-  public final DirectedOneSimplex reverse (final DirectedOneSimplex e) {
-    // TODO: memoize
-    return DirectedOneSimplex.make(e.z1(),e.z0()); }
-
-  //--------------------------------------------------------------------
-
-  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
-    new HashMap<>();
-
-  public final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
-    return _edgeFace; }
-
-  public final TwoSimplex edgeFace (final DirectedOneSimplex e) {
-    return edgeFace().get(e); }
-
-  //--------------------------------------------------------------------
-
-  private final Map<TwoSimplex, List<DirectedOneSimplex>> _faceEdges =
-    new HashMap<>();
-
-  public final Map<TwoSimplex,List<DirectedOneSimplex>> faceEdges () {
-    return _faceEdges; }
-
-  public final List<DirectedOneSimplex>
-  faceEdges (final TwoSimplex f) { return faceEdges().get(f); }
-
-  //--------------------------------------------------------------------
-  /** map a directed edge to the other vertex of its face,
-   * if there is one.
-   */
-
-  public final ZeroSimplex
-  oppositeVertex (final DirectedOneSimplex e) {
-    final ZeroSimplex e0 = e.z0();
-    final TwoSimplex f = edgeFace(e);
-    final ZeroSimplex f0 = f.z0();
-    final ZeroSimplex f1 = f.z1();
-    final ZeroSimplex f2 = f.z2();
-    // assuming e is one of the edges of f,
-    // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
-    if (e0 == f0) { return f2; }
-    if (e0 == f1) { return f0; }
-    if (e0 == f2) { return f1; }
-    throw new UnsupportedOperationException("shouldn't get here!"); }
-
-  //--------------------------------------------------------------------
-
-  public final void
-  updateCaches (final TwoSimplex f) {
-    final ZeroSimplex z0 = f.z0();
-    final ZeroSimplex z1 = f.z1();
-    final ZeroSimplex z2 = f.z2();
-    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
-    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
-    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    edgeFace().put(e01,f);
-    edgeFace().put(e12,f);
-    edgeFace().put(e20,f);
-    faceEdges().put(f,List.of(e01,e12,e20)); }
-
-  public final void
-  clearCaches (final TwoSimplex f) {
-    for (final DirectedOneSimplex e : faceEdges(f)) {
-      edgeFace().remove(e); }
-    faceEdges().remove(f); }
-
-  //--------------------------------------------------------------------
-
-  private final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-    _predicateBuilder;
-
-  public final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-  predicateBuilder () { return _predicateBuilder; }
-
-  // predicate cache
-  private final Map<TwoSimplex,TriangleR2> _predicates =
-    new HashMap<>();
-  public final Map<TwoSimplex,TriangleR2> predicates () {
-    return _predicates; }
-
-  public final TriangleR2 predicate (final TwoSimplex f) {
-    TriangleR2 p =  predicates().get(f);
-    if (null==p) {
-      p = predicateBuilder().apply(f,embedding());
-      predicates().put(f,p); }
-    return p; }
-
-  //--------------------------------------------------------------------
-
-  private TwoSimplex _lastFace;
-  public final TwoSimplex lastFace () {return _lastFace; }
-  public final void lastFace (final TwoSimplex f) { _lastFace = f; }
-
-  //--------------------------------------------------------------------
-  /** CDS: Delete positively oriented triangle. */
-
-  public final void deleteFace (final TwoSimplex f) {
-    assert faces().contains(f) : f + "\n" + faces();
-    // TODO: is this necessary?
-    clearCaches(f);
-    faces().remove(f); }
-
-  //--------------------------------------------------------------------
-  // TODO: move to TwoSimplex
-  private static TwoSimplex makeFace (final DirectedOneSimplex re,
-                                      final ZeroSimplex z) {
-    return TwoSimplex.make(re.z0(),z,re.z1()); }
-  //--------------------------------------------------------------------
-
-  public final void digCavity (final DirectedOneSimplex re,
-                               final ZeroSimplex site) {
-    final TwoSimplex rf = edgeFace(re);
-    if (null != rf) {
-      if (Util.inCircle(rf, site, embedding())) {
-        final ZeroSimplex x = oppositeVertex(re);
-        deleteFace(rf);
-        // TODO: are these the edges of the adjacent face?
-        digCavity(DirectedOneSimplex.make(x,re.z1()), site);
-        digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
-      else { addFace(makeFace(re, site)); } }
-    else { addFace(makeFace(re, site)); } }
-
-  //--------------------------------------------------------------------
-  // TODO: reorder args to match (face, site) convention
-
-  public final void insertSite (final TwoSimplex f,
-                                final ZeroSimplex site) {
-    final List<DirectedOneSimplex> edges = faceEdges(f);
-    deleteFace(f);
-    for (final DirectedOneSimplex e : edges) {
-      digCavity(reverse(e),site); }  }
-
-  /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.
-   */
-
-  public final TwoSimplex locate (final ZeroSimplex site) {
-    final Set<TwoSimplex> visited = new HashSet<>();
-    final Stack<TwoSimplex> toVisit = new Stack<>();
-    toVisit.push(lastFace());
-    while (! toVisit.isEmpty()) {
-      final TwoSimplex f = toVisit.pop();
-      if (faces().contains(f) && (! visited.contains(f))) {
-        visited.add(f);
-        final TriangleR2 pred = predicate(f);
-        if (0 < pred.inCircle(embedding(site))) { return f; }
-        for (final DirectedOneSimplex e : faceEdges(f)) {
-          final DirectedOneSimplex re = reverse(e);
-          final TwoSimplex rf = edgeFace(re);
-          if (null != rf)  { toVisit.push(rf); } } } }
-    throw new UnsupportedOperationException(
-      site + " -> " + embedding(site) +
-        "\noutside all the circumcircles of the mesh:\n"
-        + this); }
-
-  //--------------------------------------------------------------------
-
   public final void insert (final ZeroSimplex z) {
     if (vertices().contains(z)) { return; }
     final TwoSimplex f = locate(z);
     insertSite(f, z); }
 
-  //--------------------------------------------------------------------
-  // DelaunayBuilder
   //--------------------------------------------------------------------
 
   @Override
@@ -321,10 +382,12 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final String name () {
     final TwoSimplex f = faces().iterator().next();
     return DelaunayBuilder.super.name() + ":" + predicate(f).name(); }
+
   //--------------------------------------------------------------------
   // Object
   //--------------------------------------------------------------------
 
+  @Override
   public String toString () {
     return DelaunayBuilder.toString(this); }
 

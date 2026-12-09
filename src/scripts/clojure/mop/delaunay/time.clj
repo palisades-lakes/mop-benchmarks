@@ -7,14 +7,12 @@
    :version "2026-12-08"}
 
   (:require
-   [mop.commons.time :as mct]
+   [clojure.java.io :as io]
    [mop.delaunay :as md])
   (:import
-   [java.util Collection Map]
-   [javafx.scene Group]
+   [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry Generators]
-   [mop.java.geometry.delaunay DelaunayBuilder Util]
-   [mop.java.jfx JFX JfxWorld]
+   [mop.java.geometry.delaunay Util]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
@@ -28,31 +26,24 @@
    md/make-cdsbw
    md/make-robust-cdsbw
    ])
-(defn jfx-edges ^Group [^DelaunayBuilder builder
-                        ^Map sites
-                        ^Collection exclude]
-  (.prepareSites builder sites)
-  (mct/seconds
-    (str (.name builder) " " (count sites) "\n")
-    (.insertPreparedSites builder))
-  ;;----------------------------------------------------------------
-  (let [edgeCoords (Util/edgeCoordinates (.emitMesh builder) exclude)]
-    (JFX/edges edgeCoords (.color builder) (.name builder))))(defn make-world []
-    (let [pointGenerator (Generators/vectorD2Generator
-                           (Doubles/uniformGenerator
-                             (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
-                             0.0 1.0))
-          nsites (* 512 1024)
-          ^Iterable sites (repeatedly nsites #(.next pointGenerator))
-          frame (Util/triangleFrame sites)
-          builders (map (fn [maker] (maker frame)) builder-makers)
-          exclude (.vertices (.cmplx frame))
-          sites (Util/siteMap (into #{} sites))
-          children (map #(md/jfx-edges % sites exclude) builders)
-          group (Group. ^Collection children)]
-      (.setId group "time-uniform")
-      group))
-; ;;----------------------------------------------------------------
-  (System/setProperty "glass.win.uiScale" "1")
-  (JfxWorld/setWorldBuilder make-world)
-  (JfxWorld/launch JfxWorld (make-array String 0))
+   ;;----------------------------------------------------------------
+(defn triangulations []
+  (let [name "time-uniform"
+        file (md/output-file "output" name)
+        pointGenerator (Generators/vectorD2Generator
+                         (Doubles/uniformGenerator
+                           (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
+                           0.0 1.0))
+        nsites (* 128 1024)
+        sites (repeatedly nsites #(.next pointGenerator))
+        frame (Util/triangleFrame ^Iterable sites)
+        builders (map (fn [maker] (maker frame)) builder-makers)
+        sites (Util/siteMap (into #{} sites))
+        children (with-open [w (io/writer file)]
+                   (binding [*out* w]
+                     (doall (map #(md/triangulate % sites) builders))))]
+    (println (slurp file))
+    (doseq [child children]
+      (println (count (.faces (.cmplx ^TriangleMesh child))))) ))
+    ;----------------------------------------------------------------
+(triangulations)

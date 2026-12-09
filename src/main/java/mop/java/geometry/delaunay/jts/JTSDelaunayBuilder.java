@@ -36,7 +36,7 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 
 	@Override
 	public final Color color () {
-		return Color.web("#22FF2288"); }
+		return Color.web("#FF222288"); }
 
 	//--------------------------------------------------------------------
 
