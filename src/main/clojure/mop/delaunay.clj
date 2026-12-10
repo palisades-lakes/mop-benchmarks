@@ -67,8 +67,8 @@
                                  ^Set exclude]
   (assert (<= 3 (count sites))) ;; otherwise pruning will remove all faces
   (.prepareSites builder sites)
-  (System/gc)
-  (System/gc)
+  ;(System/gc)
+  ;(System/gc)
   (mct/seconds
     (builder-count-string builder (count sites))
     (.insertPreparedSites builder))

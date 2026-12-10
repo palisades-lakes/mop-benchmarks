@@ -57,7 +57,7 @@ import mop.java.geometry.euclidean.VectorD2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-09
+ * @version 2026-12-10
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
@@ -149,10 +149,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final void addFace (final TwoSimplex f) {
     // TODO: check orientation?
     //assert ! faces().contains(f);
-    // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(f.z0());
-    vertices().add(f.z1());
-    vertices().add(f.z2());
+//    vertices().add(f.z0());
+//    vertices().add(f.z1());
+//    vertices().add(f.z2());
     updateCaches(f);
     faces().add(f);
     lastFace(f); }
@@ -186,8 +185,12 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
         // TODO: are these the edges of the adjacent face?
         digCavity(DirectedOneSimplex.make(x,re.z1()), site);
         digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
-      else { addFace(makeFace(re, site)); } }
-    else { addFace(makeFace(re, site)); } }
+      else {
+        vertices().add(site);
+        addFace(makeFace(re, site)); } }
+    else {
+      vertices().add(site);
+      addFace(makeFace(re, site)); } }
 
   //--------------------------------------------------------------------
   // TODO: reorder args to match (face, site) convention
@@ -225,27 +228,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       site + " -> " + embedding(site) +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
-
-//  private final TwoSimplex locate (final ZeroSimplex site) {
-//    final Set<TwoSimplex> visited = new HashSet<>(8);
-//    final Stack<TwoSimplex> toVisit = new Stack<>();
-//    toVisit.ensureCapacity(8);
-//    toVisit.push(lastFace());
-//    while (! toVisit.isEmpty()) {
-//      final TwoSimplex f = toVisit.pop();
-//      if (visited.add(f)) {
-//        if (Util.inCircle(f, site, embedding())) { return f; }
-//        final TwoSimplex rf10 = edgeFace(e10(f));
-//        if (null != rf10)  { toVisit.push(rf10); }
-//        final TwoSimplex rf21 = edgeFace(e21(f));
-//        if (null != rf21)  { toVisit.push(rf21); }
-//        final TwoSimplex rf02 = edgeFace(e02(f));
-//        if (null != rf02)  { toVisit.push(rf02); }
-//      } }
-//    throw new UnsupportedOperationException(
-//      site + " -> " + embedding(site) +
-//        "\noutside all the circumcircles of the mesh:\n"
-//        + this); }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder

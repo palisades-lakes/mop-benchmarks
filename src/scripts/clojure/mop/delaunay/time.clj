@@ -4,7 +4,7 @@
 (ns mop.delaunay.time
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-09"}
+   :version "2026-12-10"}
 
   (:require
    [clojure.java.io :as io]
@@ -16,7 +16,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn -q install && cljfx src\scripts\clojure\mop\delaunay\time.clj
+;; call mvn -q install && clj src\scripts\clojure\mop\delaunay\time.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [
@@ -25,19 +25,22 @@
    ;md/make-qedge
    ;md/make-gg4
    md/make-cdsbw
+   ;md/make-cdsbw
    md/make-eager
-   md/make-robust
+   ;md/make-eager
+   ;make-robust
    ])
 
 ;;----------------------------------------------------------------
-(mct/seconds "time"
+(println)
+(mct/seconds "default xmx"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator
                          (Doubles/uniformGenerator
                            (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* 4 1024 1024)
+        nsites (* #_4 1024 1024)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
         exclude (.vertices (.cmplx frame))
@@ -47,4 +50,5 @@
                (binding [*out* w]
                  (mapv #(md/triangulate % sites exclude) builders)))
     (println (slurp file))))
+(println)
 ;;----------------------------------------------------------------

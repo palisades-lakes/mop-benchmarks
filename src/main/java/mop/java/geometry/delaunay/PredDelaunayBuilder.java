@@ -61,7 +61,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-09
+ * @version 2026-12-10
  */
 
 public final class PredDelaunayBuilder implements DelaunayBuilder {
@@ -132,7 +132,8 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
     if (e0 == f0) { return f2; }
     if (e0 == f1) { return f0; }
     if (e0 == f2) { return f1; }
-    throw new UnsupportedOperationException("shouldn't get here!"); }
+    throw new UnsupportedOperationException(
+      e + " not an edge of " + f); }
 
   //--------------------------------------------------------------------
 
@@ -174,12 +175,6 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
    */
 
   private final void addFace (final TwoSimplex f) {
-    // TODO: check orientation?
-    //assert ! faces().contains(f);
-    // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(f.z0());
-    vertices().add(f.z1());
-    vertices().add(f.z2());
     updateCaches(f);
     faces().add(f);
     lastFace(f); }
@@ -203,40 +198,48 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
     return TwoSimplex.make(re.z0(),z,re.z1()); }
 
   //--------------------------------------------------------------------
-
+  /** Assuming <code>p</code> is the embedding of <code>site</code>. */
   private final void digCavity (final DirectedOneSimplex re,
-                                final ZeroSimplex site) {
+                                final ZeroSimplex site,
+                                final VectorD2 p) {
     final TwoSimplex rf = edgeFace(re);
     if (null != rf) {
-      if (0 < predicate(rf).inCircle(embedding(site))) {
+      if (0 < predicate(rf).inCircle(p)) {
         final ZeroSimplex x = oppositeVertex(rf,re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
-        digCavity(DirectedOneSimplex.make(x,re.z1()), site);
-        digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
-      else { addFace(makeFace(re, site)); } }
-    else { addFace(makeFace(re, site)); } }
+        digCavity(DirectedOneSimplex.make(x,re.z1()), site, p);
+        digCavity(DirectedOneSimplex.make(re.z0(),x), site, p); }
+      else {
+        vertices().add(site);
+        addFace(makeFace(re, site)); } }
+    else {
+      vertices().add(site);
+      addFace(makeFace(re, site)); } }
 
   //--------------------------------------------------------------------
-  // TODO: reorder args to match (face, site) convention
+  /** Assuming <code>p</code> is the embedding of <code>site</code>. */
 
   private final void insertSite (final TwoSimplex f,
-                                 final ZeroSimplex site) {
+                                 final ZeroSimplex site,
+                                 final VectorD2 p) {
     final DirectedOneSimplex e10 = e10(f);
     final DirectedOneSimplex e21 = e21(f);
     final DirectedOneSimplex e02 = e02(f);
     deleteFace(f);
-    digCavity(e10,site);
-    digCavity(e21,site);
-    digCavity(e02,site); }
+    digCavity(e10,site,p);
+    digCavity(e21,site,p);
+    digCavity(e02,site,p); }
 
 //  private final Set<TwoSimplex> visited = new HashSet<>();
 //  private final Stack<TwoSimplex> toVisit = new Stack<>();
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
+   * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
-  private final TwoSimplex locate (final ZeroSimplex site) {
+  private final TwoSimplex locate (final ZeroSimplex site,
+                                   final VectorD2 p) {
 //    visited.clear();
 //    toVisit.clear();
     final Set<TwoSimplex> visited = new HashSet<>(8);
@@ -244,9 +247,8 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
       final TwoSimplex f = toVisit.pop();
-//      if (faces().contains(f) && (! visited.contains(f))) {
       if (visited.add(f)) {
-        if (0 < predicate(f).inCircle(embedding(site))) { return f; }
+        if (0 < predicate(f).inCircle(p)) { return f; }
         final TwoSimplex rf10 = edgeFace(e10(f));
         if (null != rf10) { toVisit.push(rf10); }
         final TwoSimplex rf21 = edgeFace(e21(f));
@@ -255,7 +257,7 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
         if (null != rf02) { toVisit.push(rf02); }
       } }
     throw new UnsupportedOperationException(
-      site + " -> " + embedding(site) +
+      site + " -> " + p +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
 
@@ -325,10 +327,11 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final void insert (final ZeroSimplex z) {
-    if (vertices().contains(z)) { return; }
-    final TwoSimplex f = locate(z);
-    insertSite(f, z); }
+  public final void insert (final ZeroSimplex site) {
+    if (vertices().contains(site)) { return; }
+    final VectorD2 p = embedding(site);
+    final TwoSimplex f = locate(site, p);
+    insertSite(f, site, p); }
 
   //--------------------------------------------------------------------
 
@@ -361,8 +364,7 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   private PredDelaunayBuilder
-    (final
-     BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
        predicateBuilder) {
     _predicateBuilder = predicateBuilder; }
 
