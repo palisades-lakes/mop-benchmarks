@@ -1,6 +1,6 @@
 @echo off
 :: palisades dot lakes at gmail dot com
-:: 2026-11-23
+:: 2026-12-10
 
 
 set TRACE=
@@ -10,7 +10,7 @@ set UNWARN=--enable-native-access=ALL-UNNAMED --enable-native-access=javafx.grap
 
 set XMX=
 ::set XMX=-Xms29g -Xmx29g -Xmn11g
-set XMX=-Xms48g -Xmx48g -Xmn16g
+::set XMX=-Xms48g -Xmx48g -Xmn16g
 
 set OPENS=--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.desktop/javax.imageio=ALL-UNNAMED --add-opens java.desktop/javax.imageio.plugins.tiff=ALL-UNNAMED --add-opens java.desktop/com.sun.imageio.plugins.tiff=ALL-UNNAMED --add-opens java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED
 
