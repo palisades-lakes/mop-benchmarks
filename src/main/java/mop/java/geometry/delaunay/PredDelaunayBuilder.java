@@ -1,12 +1,13 @@
 package mop.java.geometry.delaunay;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Stack;
 import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
@@ -204,7 +205,7 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   private final void digCavity (final DirectedOneSimplex re,
-                               final ZeroSimplex site) {
+                                final ZeroSimplex site) {
     final TwoSimplex rf = edgeFace(re);
     if (null != rf) {
       if (0 < predicate(rf).inCircle(embedding(site))) {
@@ -220,7 +221,7 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   // TODO: reorder args to match (face, site) convention
 
   private final void insertSite (final TwoSimplex f,
-                                final ZeroSimplex site) {
+                                 final ZeroSimplex site) {
     final DirectedOneSimplex e10 = e10(f);
     final DirectedOneSimplex e21 = e21(f);
     final DirectedOneSimplex e02 = e02(f);
@@ -229,25 +230,29 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site);
     digCavity(e02,site); }
 
+//  private final Set<TwoSimplex> visited = new HashSet<>();
+//  private final Stack<TwoSimplex> toVisit = new Stack<>();
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
    */
 
   private final TwoSimplex locate (final ZeroSimplex site) {
-    final Set<TwoSimplex> visited = new HashSet<>();
-    final Stack<TwoSimplex> toVisit = new Stack<>();
+//    visited.clear();
+//    toVisit.clear();
+    final Set<TwoSimplex> visited = new HashSet<>(8);
+    final Deque<TwoSimplex> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
       final TwoSimplex f = toVisit.pop();
-      if (faces().contains(f) && (! visited.contains(f))) {
-        visited.add(f);
+//      if (faces().contains(f) && (! visited.contains(f))) {
+      if (visited.add(f)) {
         if (0 < predicate(f).inCircle(embedding(site))) { return f; }
         final TwoSimplex rf10 = edgeFace(e10(f));
-        if (null != rf10)  { toVisit.push(rf10); }
+        if (null != rf10) { toVisit.push(rf10); }
         final TwoSimplex rf21 = edgeFace(e21(f));
-        if (null != rf21)  { toVisit.push(rf21); }
+        if (null != rf21) { toVisit.push(rf21); }
         final TwoSimplex rf02 = edgeFace(e02(f));
-        if (null != rf02)  { toVisit.push(rf02); }
+        if (null != rf02) { toVisit.push(rf02); }
       } }
     throw new UnsupportedOperationException(
       site + " -> " + embedding(site) +

@@ -7,6 +7,7 @@
    :version "2026-12-09"}
 
   (:require
+   [mop.commons.time :as mct]
    [mop.delaunay :as md])
   (:import
    [java.util Collection]
@@ -17,7 +18,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\check.clj
+;; call mvn -q install && cljfx src\scripts\clojure\mop\delaunay\check.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [
@@ -26,6 +27,7 @@
    ;md/make-qedge
    ;md/make-gg4
    md/make-cdsbw
+   md/make-cdsbw
    md/make-eager
    md/make-robust
    ])
@@ -33,23 +35,24 @@
 ;;----------------------------------------------------------------
 
 (defn make-world []
-  (let [name "check"
-        pointGenerator (Generators/vectorD2Generator
-                         (Doubles/uniformGenerator
-                           (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
-                           0.0 1.0))
-        nsites (* 64 #_128)
-        sites (repeatedly nsites #(.next pointGenerator))
-        frame (Util/triangleFrame ^Iterable sites)
-        exclude (.vertices (.cmplx frame))
-        builders (map (fn [maker] (maker frame)) builder-makers)
-        sites (Util/siteMap (into #{} sites))
-        children (doall (map #(md/triangulate % sites exclude) builders))
-        _ (println)
-        nodes (map #(md/jfx-edges %1 %2 exclude) builders children)
-        group (Group. ^Collection nodes)]
-    (.setId group name)
-    group))
+  (mct/seconds "make-world"
+    (let [name "check"
+          pointGenerator (Generators/vectorD2Generator
+                           (Doubles/uniformGenerator
+                             (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
+                             0.0 1.0))
+          nsites (* 128)
+          sites (repeatedly nsites #(.next pointGenerator))
+          frame (Util/triangleFrame ^Iterable sites)
+          exclude (.vertices (.cmplx frame))
+          builders (map (fn [maker] (maker frame)) builder-makers)
+          sites (Util/siteMap (into #{} sites))
+          children (doall (map #(md/triangulate % sites exclude) builders))
+          _ (println)
+          nodes (map #(md/jfx-edges %1 %2 exclude) builders children)
+          group (Group. ^Collection nodes)]
+      (.setId group name)
+      group)))
 
 ;;----------------------------------------------------------------
 (System/setProperty "glass.win.uiScale" "2")

@@ -16,7 +16,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\time.clj
+;; call mvn -q install && cljfx src\scripts\clojure\mop\delaunay\time.clj
 ;;----------------------------------------------------------------
 (def builder-makers
   [
@@ -35,18 +35,16 @@
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator
                          (Doubles/uniformGenerator
-                           (PRNG/well44497b
-                             "seeds/Well44497b-2019-01-11.txt")
+                           (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* 1024 1024)
+        nsites (* 4 1024 1024)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
         exclude (.vertices (.cmplx frame))
         builders (map (fn [maker] (maker frame)) builder-makers)
-        sites (Util/siteMap (into #{} sites))
-        children (with-open [w (io/writer file)]
-                   (binding [*out* w]
-                     (mapv #(md/triangulate % sites exclude) builders)))]
-    (println (count children))
+        sites (Util/siteMap (into #{} sites))]
+    (with-open [w (io/writer file)]
+               (binding [*out* w]
+                 (mapv #(md/triangulate % sites exclude) builders)))
     (println (slurp file))))
 ;;----------------------------------------------------------------

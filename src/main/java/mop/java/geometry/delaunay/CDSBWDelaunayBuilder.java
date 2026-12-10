@@ -1,12 +1,13 @@
 package mop.java.geometry.delaunay;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Stack;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
@@ -207,12 +208,11 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   private final TwoSimplex locate (final ZeroSimplex site) {
     final Set<TwoSimplex> visited = new HashSet<>();
-    final Stack<TwoSimplex> toVisit = new Stack<>();
+    final Deque<TwoSimplex> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
       final TwoSimplex f = toVisit.pop();
-      if (faces().contains(f) && (! visited.contains(f))) {
-        visited.add(f);
+      if (visited.add(f)) {
         if (Util.inCircle(f, site, embedding())) { return f; }
         final TwoSimplex rf10 = edgeFace(e10(f));
         if (null != rf10)  { toVisit.push(rf10); }
@@ -225,6 +225,27 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       site + " -> " + embedding(site) +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
+
+//  private final TwoSimplex locate (final ZeroSimplex site) {
+//    final Set<TwoSimplex> visited = new HashSet<>(8);
+//    final Stack<TwoSimplex> toVisit = new Stack<>();
+//    toVisit.ensureCapacity(8);
+//    toVisit.push(lastFace());
+//    while (! toVisit.isEmpty()) {
+//      final TwoSimplex f = toVisit.pop();
+//      if (visited.add(f)) {
+//        if (Util.inCircle(f, site, embedding())) { return f; }
+//        final TwoSimplex rf10 = edgeFace(e10(f));
+//        if (null != rf10)  { toVisit.push(rf10); }
+//        final TwoSimplex rf21 = edgeFace(e21(f));
+//        if (null != rf21)  { toVisit.push(rf21); }
+//        final TwoSimplex rf02 = edgeFace(e02(f));
+//        if (null != rf02)  { toVisit.push(rf02); }
+//      } }
+//    throw new UnsupportedOperationException(
+//      site + " -> " + embedding(site) +
+//        "\noutside all the circumcircles of the mesh:\n"
+//        + this); }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder

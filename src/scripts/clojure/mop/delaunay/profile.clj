@@ -15,7 +15,7 @@
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn install && cljy src\scripts\clojure\mop\delaunay\profile.clj
+;; call mvn -q install && cljy src\scripts\clojure\mop\delaunay\profile.clj
 ;;----------------------------------------------------------------
 (let [pointGenerator (Generators/vectorD2Generator
                        (Doubles/uniformGenerator
