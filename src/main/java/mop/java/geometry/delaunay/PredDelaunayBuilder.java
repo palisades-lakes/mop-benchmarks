@@ -6,11 +6,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Stack;
 import java.util.function.BiFunction;
 
-import com.carrotsearch.hppc.ObjectIdentityHashSet;
-import com.carrotsearch.hppc.ObjectSet;
-import com.carrotsearch.hppc.ObjectStack;
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
@@ -18,6 +16,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2BF2;
 import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
 
@@ -64,28 +63,34 @@ import mop.java.geometry.triangle.TriangleR2;
  * @version 2026-12-09
  */
 
-public final class HPPCDelaunayBuilder implements DelaunayBuilder {
+public final class PredDelaunayBuilder implements DelaunayBuilder {
 
-
-  /** CDS: Add positively oriented triangle.
-   * <br>
-   * Throw an exception if triangle already present.
-   * TODO: Ignore repeated additions of the same triangle?
-   */
-
-  private final void addFace (final TwoSimplex f) {
-    // TODO: check orientation?
-    assert ! faces().contains(f);
-    // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(f.z0());
-    vertices().add(f.z1());
-    vertices().add(f.z2());
-    updateCaches(f);
-    faces().add(f);
-    lastFace(f); }
 
   //--------------------------------------------------------------------
   // caches
+  //--------------------------------------------------------------------
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    _predicateBuilder;
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+  predicateBuilder () { return _predicateBuilder; }
+
+  // predicate cache
+  private final Map<TwoSimplex,TriangleR2> _predicates =
+    new HashMap<>();
+  private final Map<TwoSimplex,TriangleR2> predicates () {
+    return _predicates; }
+
+  private final TriangleR2 predicate (final TwoSimplex f) {
+    TriangleR2 p =  predicates().get(f);
+    if (null==p) {
+      p = predicateBuilder().apply(f,embedding());
+      predicates().put(f,p); }
+    return p; }
+
   //--------------------------------------------------------------------
 
   private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
@@ -161,51 +166,48 @@ public final class HPPCDelaunayBuilder implements DelaunayBuilder {
   private final void lastFace (final TwoSimplex f) { _lastFace = f; }
 
   //--------------------------------------------------------------------
+  /** CDS: Add positively oriented triangle.
+   * <br>
+   * Throw an exception if triangle already present.
+   * TODO: Ignore repeated additions of the same triangle?
+   */
+
+  private final void addFace (final TwoSimplex f) {
+    // TODO: check orientation?
+    //assert ! faces().contains(f);
+    // TODO: self hash to de-dupe multiple insertions?
+    vertices().add(f.z0());
+    vertices().add(f.z1());
+    vertices().add(f.z2());
+    updateCaches(f);
+    faces().add(f);
+    lastFace(f); }
+
+  //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
   private final void deleteFace (final TwoSimplex f) {
     //assert faces().contains(f) : f + "\n" + faces();
     // TODO: is this necessary?
     clearCaches(f);
+    predicates().remove(f);
     faces().remove(f); }
 
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-
-  private final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-    _predicateBuilder;
-
-  private final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-  predicateBuilder () { return _predicateBuilder; }
-
-  // predicate cache
-  private final Map<TwoSimplex,TriangleR2> _predicates =
-    new HashMap<>();
-  private final Map<TwoSimplex,TriangleR2> predicates () {
-    return _predicates; }
-
-  private final TriangleR2 predicate (final TwoSimplex f) {
-    TriangleR2 p =  predicates().get(f);
-    if (null==p) {
-      p = predicateBuilder().apply(f,embedding());
-      predicates().put(f,p); }
-    return p; }
-
-  //--------------------------------------------------------------------
   // TODO: move to TwoSimplex
   private static TwoSimplex makeFace (final DirectedOneSimplex re,
                                       final ZeroSimplex z) {
     return TwoSimplex.make(re.z0(),z,re.z1()); }
+
   //--------------------------------------------------------------------
 
   private final void digCavity (final DirectedOneSimplex re,
                                final ZeroSimplex site) {
     final TwoSimplex rf = edgeFace(re);
     if (null != rf) {
-      if (Util.inCircle(rf, site, embedding())) {
+      if (0 < predicate(rf).inCircle(embedding(site))) {
         final ZeroSimplex x = oppositeVertex(rf,re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
@@ -232,17 +234,14 @@ public final class HPPCDelaunayBuilder implements DelaunayBuilder {
    */
 
   private final TwoSimplex locate (final ZeroSimplex site) {
-    final ObjectSet<TwoSimplex> visited
-      = new ObjectIdentityHashSet<>();
-    final ObjectStack<TwoSimplex> toVisit
-      = new ObjectStack<>();
+    final Set<TwoSimplex> visited = new HashSet<>();
+    final Stack<TwoSimplex> toVisit = new Stack<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
       final TwoSimplex f = toVisit.pop();
       if (faces().contains(f) && (! visited.contains(f))) {
         visited.add(f);
-        final TriangleR2 pred = predicate(f);
-        if (0 < pred.inCircle(embedding(site))) { return f; }
+        if (0 < predicate(f).inCircle(embedding(site))) { return f; }
         final TwoSimplex rf10 = edgeFace(e10(f));
         if (null != rf10)  { toVisit.push(rf10); }
         final TwoSimplex rf21 = edgeFace(e21(f));
@@ -261,7 +260,7 @@ public final class HPPCDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public final Color color () {
-    return Color.web("#0000FF88"); }
+    return Color.web("#FF888888"); }
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -356,7 +355,7 @@ public final class HPPCDelaunayBuilder implements DelaunayBuilder {
   // construction
   //--------------------------------------------------------------------
 
-  private HPPCDelaunayBuilder
+  private PredDelaunayBuilder
     (final
      BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
        predicateBuilder) {
@@ -365,10 +364,20 @@ public final class HPPCDelaunayBuilder implements DelaunayBuilder {
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
-  public static final HPPCDelaunayBuilder
+  public static final PredDelaunayBuilder
   eagerD2 (final TriangleMesh mesh) {
-    final HPPCDelaunayBuilder b =
-      new HPPCDelaunayBuilder(TriangleD2Eager::from);
+    final PredDelaunayBuilder b =
+      new PredDelaunayBuilder(TriangleD2Eager::from);
+    b.initialize(mesh);
+    return b; }
+
+  /** Use <code>mesh</code> as the initial frame for the builder.
+   * TODO: check that it's delaunay.
+   */
+  public static final PredDelaunayBuilder
+  robust (final TriangleMesh mesh) {
+    final PredDelaunayBuilder b =
+      new PredDelaunayBuilder(TriangleD2BF2::from);
     b.initialize(mesh);
     return b; }
 

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
-import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
@@ -16,9 +15,6 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.euclidean.VectorD2;
-import mop.java.geometry.triangle.TriangleD2BF2;
-import mop.java.geometry.triangle.TriangleD2Eager;
-import mop.java.geometry.triangle.TriangleR2;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -65,23 +61,6 @@ import mop.java.geometry.triangle.TriangleR2;
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
-
-  /** CDS: Add positively oriented triangle.
-   * <br>
-   * Throw an exception if triangle already present.
-   * TODO: Ignore repeated additions of the same triangle?
-   */
-
-  private final void addFace (final TwoSimplex f) {
-    // TODO: check orientation?
-    assert ! faces().contains(f);
-    // TODO: self hash to de-dupe multiple insertions?
-    vertices().add(f.z0());
-    vertices().add(f.z1());
-    vertices().add(f.z2());
-    updateCaches(f);
-    faces().add(f);
-    lastFace(f); }
 
   //--------------------------------------------------------------------
   // caches
@@ -160,6 +139,24 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final void lastFace (final TwoSimplex f) { _lastFace = f; }
 
   //--------------------------------------------------------------------
+  /** CDS: Add positively oriented triangle.
+   * <br>
+   * Throw an exception if triangle already present.
+   * TODO: Ignore repeated additions of the same triangle?
+   */
+
+  private final void addFace (final TwoSimplex f) {
+    // TODO: check orientation?
+    //assert ! faces().contains(f);
+    // TODO: self hash to de-dupe multiple insertions?
+    vertices().add(f.z0());
+    vertices().add(f.z1());
+    vertices().add(f.z2());
+    updateCaches(f);
+    faces().add(f);
+    lastFace(f); }
+
+  //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
   private final void deleteFace (final TwoSimplex f) {
@@ -171,33 +168,11 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-
-  private final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-    _predicateBuilder;
-
-  private final
-  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-  predicateBuilder () { return _predicateBuilder; }
-
-  // predicate cache
-  private final Map<TwoSimplex,TriangleR2> _predicates =
-    new HashMap<>();
-  private final Map<TwoSimplex,TriangleR2> predicates () {
-    return _predicates; }
-
-  private final TriangleR2 predicate (final TwoSimplex f) {
-    TriangleR2 p =  predicates().get(f);
-    if (null==p) {
-      p = predicateBuilder().apply(f,embedding());
-      predicates().put(f,p); }
-    return p; }
-
-  //--------------------------------------------------------------------
   // TODO: move to TwoSimplex
   private static TwoSimplex makeFace (final DirectedOneSimplex re,
                                       final ZeroSimplex z) {
     return TwoSimplex.make(re.z0(),z,re.z1()); }
+
   //--------------------------------------------------------------------
 
   private final void digCavity (final DirectedOneSimplex re,
@@ -238,8 +213,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       final TwoSimplex f = toVisit.pop();
       if (faces().contains(f) && (! visited.contains(f))) {
         visited.add(f);
-        final TriangleR2 pred = predicate(f);
-        if (0 < pred.inCircle(embedding(site))) { return f; }
+        if (Util.inCircle(f, site, embedding())) { return f; }
         final TwoSimplex rf10 = edgeFace(e10(f));
         if (null != rf10)  { toVisit.push(rf10); }
         final TwoSimplex rf21 = edgeFace(e21(f));
@@ -338,8 +312,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public final String name () {
-    final TwoSimplex f = faces().iterator().next();
-    return DelaunayBuilder.super.name() + ":" + predicate(f).name(); }
+    return DelaunayBuilder.super.name(); }
 
   //--------------------------------------------------------------------
   // Object
@@ -353,29 +326,14 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // construction
   //--------------------------------------------------------------------
 
-  private CDSBWDelaunayBuilder
-    (final
-     BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-       predicateBuilder) {
-    _predicateBuilder = predicateBuilder; }
+  private CDSBWDelaunayBuilder () { }
 
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
   public static final CDSBWDelaunayBuilder
-  eagerD2 (final TriangleMesh mesh) {
-    final CDSBWDelaunayBuilder b =
-      new CDSBWDelaunayBuilder(TriangleD2Eager::from);
-    b.initialize(mesh);
-    return b; }
-
-  /** Use <code>mesh</code> as the initial frame for the builder.
-   * TODO: check that it's delaunay.
-   */
-  public static final CDSBWDelaunayBuilder
-  robust (final TriangleMesh mesh) {
-    final CDSBWDelaunayBuilder b =
-      new CDSBWDelaunayBuilder(TriangleD2BF2::from);
+  make (final TriangleMesh mesh) {
+    final CDSBWDelaunayBuilder b = new CDSBWDelaunayBuilder();
     b.initialize(mesh);
     return b; }
 

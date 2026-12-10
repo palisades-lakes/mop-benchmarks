@@ -10,6 +10,7 @@ import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.Generators;
 import mop.java.geometry.delaunay.CDSBWDelaunayBuilder;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.PredDelaunayBuilder;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.delaunay.gg4.GG4SubdivisionBuilder;
 import mop.java.geometry.delaunay.hedge.HLischinskiIncrementalBuilder;
@@ -128,8 +129,9 @@ public final class BuilderInsertTests {
   private static final List<Function<TriangleMesh, DelaunayBuilder>>
     delaunayMakers =
     List.of(
-      CDSBWDelaunayBuilder::eagerD2,
-      CDSBWDelaunayBuilder::robust,
+      CDSBWDelaunayBuilder::make,
+      PredDelaunayBuilder::eagerD2,
+      PredDelaunayBuilder::robust,
       HLischinskiIncrementalBuilder::make,
       QLischinskiIncrementalBuilder::make,
       GG4SubdivisionBuilder::make,

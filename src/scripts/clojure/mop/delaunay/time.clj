@@ -20,15 +20,13 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [
-   md/make-jts
+   ;md/make-jts
    ;md/make-hedge
    ;md/make-qedge
    ;md/make-gg4
    md/make-cdsbw
-   md/make-hppc
-   md/make-cdsbw
-   md/make-hppc
-   ;md/make-robust-cdsbw
+   md/make-eager
+   md/make-robust
    ])
 
 ;;----------------------------------------------------------------

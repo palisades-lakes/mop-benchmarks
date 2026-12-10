@@ -16,7 +16,7 @@
    [java.util Collection Map Set]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
-   [mop.java.geometry.delaunay CDSBWDelaunayBuilder  DelaunayBuilder  HPPCDelaunayBuilder Util]
+   [mop.java.geometry.delaunay CDSBWDelaunayBuilder DelaunayBuilder PredDelaunayBuilder Util]
    [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
@@ -49,21 +49,19 @@
 (defn make-gg4 ^DelaunayBuilder [^TriangleMesh frame]
   (GG4SubdivisionBuilder/make frame))
 (defn make-cdsbw ^DelaunayBuilder [^TriangleMesh frame]
-  (CDSBWDelaunayBuilder/eagerD2 frame))
-(defn make-hppc ^DelaunayBuilder [^TriangleMesh frame]
-  (HPPCDelaunayBuilder/eagerD2 frame))
-(defn make-robust-cdsbw ^DelaunayBuilder [^TriangleMesh frame]
-  (CDSBWDelaunayBuilder/robust frame))
+  (CDSBWDelaunayBuilder/make frame))
+(defn make-eager ^DelaunayBuilder [^TriangleMesh frame]
+  (PredDelaunayBuilder/eagerD2 frame))
+(defn make-robust ^DelaunayBuilder [^TriangleMesh frame]
+  (PredDelaunayBuilder/robust frame))
 
-(def builder-makers
-  [make-jts
-   make-hedge make-qedge make-gg4
-   make-cdsbw
-   make-robust-cdsbw])
 ;;------------------------------------------------------------------------------
+
 (defn ^String builder-count-string [^DelaunayBuilder builder n]
   (String/format "%-36s %7d" (to-array [(.name builder) n])))
+
 ;;------------------------------------------------------------------------------
+
 (defn triangulate ^TriangleMesh [^DelaunayBuilder builder
                                  ^Map sites
                                  ^Set exclude]
@@ -77,7 +75,9 @@
   (let [mesh (Util/prune (.emitMesh builder) exclude)]
     (println (builder-count-string builder (count (.faces (.cmplx mesh)))))
     mesh))
+
 ;;------------------------------------------------------------------------------
+
 (defn jfx-edges ^Group [^DelaunayBuilder builder
                         ^TriangleMesh mesh
                         ^Collection exclude]

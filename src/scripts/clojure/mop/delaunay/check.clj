@@ -20,14 +20,18 @@
 ;; call mvn install && cljfx src\scripts\clojure\mop\delaunay\check.clj
 ;;----------------------------------------------------------------
 (def builder-makers
-  [md/make-jts
-   md/make-hedge
-   md/make-qedge
-   md/make-gg4
-   md/make-robust-cdsbw
+  [
+   ;md/make-jts
+   ;md/make-hedge
+   ;md/make-qedge
+   ;md/make-gg4
    md/make-cdsbw
+   md/make-eager
+   md/make-robust
    ])
-   ;;----------------------------------------------------------------
+
+;;----------------------------------------------------------------
+
 (defn make-world []
   (let [name "check"
         pointGenerator (Generators/vectorD2Generator
@@ -46,7 +50,8 @@
         group (Group. ^Collection nodes)]
     (.setId group name)
     group))
-; ;;----------------------------------------------------------------
+
+;;----------------------------------------------------------------
 (System/setProperty "glass.win.uiScale" "2")
 (JfxWorld/setWorldBuilder make-world)
 (JfxWorld/launch JfxWorld (make-array String 0))
