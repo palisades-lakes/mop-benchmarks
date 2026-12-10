@@ -4,7 +4,7 @@
 (ns mop.delaunay.profile
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-09"}
+   :version "2026-12-10"}
 
   (:require
    [mop.delaunay :as md])
@@ -25,7 +25,7 @@
       sites (repeatedly nsites #(.next pointGenerator))
       frame (Util/triangleFrame ^Iterable sites)
       exclude (.vertices (.cmplx frame))
-      builder (md/make-robust frame)
+      builder (md/face-eager frame)
       sites (Util/siteMap (into #{} sites))
       mesh (md/triangulate builder sites exclude)]
   (println (count (.faces ^TriangleMesh mesh))))

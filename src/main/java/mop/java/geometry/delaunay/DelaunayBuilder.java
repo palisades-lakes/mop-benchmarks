@@ -32,10 +32,10 @@ public interface DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  public default Set<ZeroSimplex> vertices () {
+  public default Set<ZeroSimplex> zeroSimplexes () {
     throw new UnsupportedOperationException(); }
 
-  public default Set<TwoSimplex> faces () {
+  public default Set<TwoSimplex> twoSimplexes () {
     throw new UnsupportedOperationException(); }
 
   //public default int nFaces () { return faces().size(); }
@@ -193,7 +193,8 @@ public interface DelaunayBuilder {
    */
 
   public default TriangleMesh emitMesh () {
-    final SimplicialComplex2D cmplx = SimplicialComplex2D.make(faces());
+    final SimplicialComplex2D cmplx = SimplicialComplex2D.make(
+      twoSimplexes());
     final IFn z2p = IFnWrapper.make(embedding());
     return TriangleMesh.make(cmplx,z2p); }
 
@@ -207,8 +208,8 @@ public interface DelaunayBuilder {
   public static String toString (final DelaunayBuilder builder) {
     return
       builder.name() + ":\n"
-        + "faces: " + builder.faces() + "\n"
-        + "vertices: " + builder.vertices() + "\n"
+        + "faces: " + builder.twoSimplexes() + "\n"
+        + "vertices: " + builder.zeroSimplexes() + "\n"
         + "embedding:" + builder.embedding(); }
 
   //--------------------------------------------------------------------

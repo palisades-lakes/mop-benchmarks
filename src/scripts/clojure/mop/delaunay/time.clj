@@ -25,15 +25,18 @@
    ;md/make-qedge
    ;md/make-gg4
    md/make-cdsbw
+   md/face-eager
+   md/face-robust
+   md/make-cdsbw
    ;md/make-cdsbw
-   md/make-eager
+   ;md/make-eager
    ;md/make-eager
    ;make-robust
    ])
 
 ;;----------------------------------------------------------------
 (println)
-(mct/seconds "default xmx"
+(mct/seconds "CDSBW uses Face"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator

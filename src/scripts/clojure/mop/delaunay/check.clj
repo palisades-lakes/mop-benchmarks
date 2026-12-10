@@ -22,11 +22,12 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [
+   md/face-eager
+   md/face-robust
    ;md/make-jts
    ;md/make-hedge
    ;md/make-qedge
    ;md/make-gg4
-   md/make-cdsbw
    md/make-cdsbw
    md/make-eager
    md/make-robust

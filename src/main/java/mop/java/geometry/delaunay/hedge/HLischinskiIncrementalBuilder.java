@@ -69,11 +69,11 @@ public final class HLischinskiIncrementalBuilder
   //--------------------------------------------------------------------
 
   @Override
-  public final Set<ZeroSimplex> vertices () {
+  public final Set<ZeroSimplex> zeroSimplexes () {
     return startingEdge().zeroSimplexes(); }
 
   @Override
-  public final Set<TwoSimplex> faces () {
+  public final Set<TwoSimplex> twoSimplexes () {
     return startingEdge().twoSimplexes(); }
 
   //--------------------------------------------------------------------
@@ -269,7 +269,8 @@ public final class HLischinskiIncrementalBuilder
 
   public final TriangleMesh emitMesh () {
     //startingEdge().validateMesh();
-    final SimplicialComplex2D cmplx = SimplicialComplex2D.make(faces());
+    final SimplicialComplex2D cmplx = SimplicialComplex2D.make(
+      twoSimplexes());
     //System.out.println(cmplx);
     final IFn z2p = IFnWrapper.make(embedding());
     return TriangleMesh.make(cmplx, z2p); }

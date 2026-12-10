@@ -87,7 +87,7 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 		dtb.initialize(mesh);
 		return dtb; }
 
-	public final Set<TwoSimplex> faces () {
+	public final Set<TwoSimplex> twoSimplexes () {
 		qes.z2v().putAll(z2v());
 		return qes.twoSimplexes(); }
 

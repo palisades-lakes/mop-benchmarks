@@ -62,11 +62,11 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final Set<ZeroSimplex> vertices () {
+  public final Set<ZeroSimplex> zeroSimplexes () {
     return startingEdge().zeroSimplexes(); }
 
   @Override
-  public final Set<TwoSimplex> faces () {
+  public final Set<TwoSimplex> twoSimplexes () {
     return startingEdge().twoSimplexes(); }
 
   //--------------------------------------------------------------------

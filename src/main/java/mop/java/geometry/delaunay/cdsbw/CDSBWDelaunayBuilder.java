@@ -1,4 +1,4 @@
-package mop.java.geometry.delaunay;
+package mop.java.geometry.delaunay.cdsbw;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -15,6 +15,8 @@ import mop.java.cmplx.SimplicialComplex2D;
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
+import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
 
 /** Delaunay triangulation, after
@@ -67,34 +69,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // caches
   //--------------------------------------------------------------------
 
-  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
+  private final Map<DirectedOneSimplex,Face> _edgeFace =
     new HashMap<>();
 
-  private final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
+  private final Map<DirectedOneSimplex,Face> edgeFace () {
     return _edgeFace; }
 
-  private final TwoSimplex edgeFace (final DirectedOneSimplex e) {
+  private final Face edgeFace (final DirectedOneSimplex e) {
     return edgeFace().get(e); }
-
-  //--------------------------------------------------------------------
-  // reversed face edges
-
-  private final DirectedOneSimplex e10 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z1(),f.z0()); }
-
-  private final DirectedOneSimplex e21 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z2(),f.z1()); }
-
-  private final DirectedOneSimplex e02 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z0(),f.z2()); }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
    * if there is one.
    */
 
-  private final ZeroSimplex
-  oppositeVertex (final TwoSimplex f,
+  private static final ZeroSimplex
+  oppositeVertex (final Face f,
                   final DirectedOneSimplex e) {
     // assuming e is one of the edges of f,
     // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
@@ -105,39 +95,28 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     if (e0 == f0) { return f2; }
     if (e0 == f1) { return f0; }
     if (e0 == f2) { return f1; }
-    throw new UnsupportedOperationException("shouldn't get here!"); }
+    throw new UnsupportedOperationException(
+      e + " not an edge of " + f); }
 
   //--------------------------------------------------------------------
 
   private final void
-  updateCaches (final TwoSimplex f) {
-    final ZeroSimplex z0 = f.z0();
-    final ZeroSimplex z1 = f.z1();
-    final ZeroSimplex z2 = f.z2();
-    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
-    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
-    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    edgeFace().put(e01,f);
-    edgeFace().put(e12,f);
-    edgeFace().put(e20,f); }
+  updateCaches (final Face f) {
+    edgeFace().put(f.e01(),f);
+    edgeFace().put(f.e12(),f);
+    edgeFace().put(f.e20(),f); }
 
   private final void
-  clearCaches (final TwoSimplex f) {
-    final ZeroSimplex z0 = f.z0();
-    final ZeroSimplex z1 = f.z1();
-    final ZeroSimplex z2 = f.z2();
-    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
-    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
-    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    edgeFace().remove(e01);
-    edgeFace().remove(e12);
-    edgeFace().remove(e20); }
+  clearCaches (final Face f) {
+    edgeFace().remove(f.e01());
+    edgeFace().remove(f.e12());
+    edgeFace().remove(f.e20()); }
 
   //--------------------------------------------------------------------
 
-  private TwoSimplex _lastFace;
-  private final TwoSimplex lastFace () {return _lastFace; }
-  private final void lastFace (final TwoSimplex f) { _lastFace = f; }
+  private Face _lastFace;
+  private final Face lastFace () {return _lastFace; }
+  private final void lastFace (final Face f) { _lastFace = f; }
 
   //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
@@ -146,12 +125,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
    * TODO: Ignore repeated additions of the same triangle?
    */
 
-  private final void addFace (final TwoSimplex f) {
-    // TODO: check orientation?
-    //assert ! faces().contains(f);
-//    vertices().add(f.z0());
-//    vertices().add(f.z1());
-//    vertices().add(f.z2());
+  private final void addFace (final Face f) {
     updateCaches(f);
     faces().add(f);
     lastFace(f); }
@@ -159,7 +133,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
-  private final void deleteFace (final TwoSimplex f) {
+  private final void deleteFace (final Face f) {
     //assert faces().contains(f) : f + "\n" + faces();
     // TODO: is this necessary?
     clearCaches(f);
@@ -168,38 +142,39 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-  // TODO: move to TwoSimplex
-  private static TwoSimplex makeFace (final DirectedOneSimplex re,
+  // TODO: move to Face
+  private static Face makeFace (final DirectedOneSimplex re,
                                       final ZeroSimplex z) {
-    return TwoSimplex.make(re.z0(),z,re.z1()); }
+    return Face.make(TwoSimplex.make(re.z0(),z,re.z1())); }
 
   //--------------------------------------------------------------------
 
   private final void digCavity (final DirectedOneSimplex re,
                                final ZeroSimplex site) {
-    final TwoSimplex rf = edgeFace(re);
+
+    final Face rf = edgeFace(re);
     if (null != rf) {
-      if (Util.inCircle(rf, site, embedding())) {
+      if (Util.inCircle(rf.simplex(), site, embedding())) {
         final ZeroSimplex x = oppositeVertex(rf,re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
         digCavity(DirectedOneSimplex.make(x,re.z1()), site);
         digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
       else {
-        vertices().add(site);
+        zeroSimplexes().add(site);
         addFace(makeFace(re, site)); } }
     else {
-      vertices().add(site);
+      zeroSimplexes().add(site);
       addFace(makeFace(re, site)); } }
 
   //--------------------------------------------------------------------
   // TODO: reorder args to match (face, site) convention
 
-  private final void insertSite (final TwoSimplex f,
+  private final void insertSite (final Face f,
                                 final ZeroSimplex site) {
-    final DirectedOneSimplex e10 = e10(f);
-    final DirectedOneSimplex e21 = e21(f);
-    final DirectedOneSimplex e02 = e02(f);
+    final DirectedOneSimplex e10 = f.e10();
+    final DirectedOneSimplex e21 = f.e21();
+    final DirectedOneSimplex e02 = f.e02();
     deleteFace(f);
     digCavity(e10,site);
     digCavity(e21,site);
@@ -209,19 +184,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
    * <code>z</code>.
    */
 
-  private final TwoSimplex locate (final ZeroSimplex site) {
-    final Set<TwoSimplex> visited = new HashSet<>();
-    final Deque<TwoSimplex> toVisit = new ArrayDeque<>();
+  private final Face locate (final ZeroSimplex site) {
+//    visited.clear();
+//    toVisit.clear();
+    final Set<Face> visited = new HashSet<>(8);
+    final Deque<Face> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
-      final TwoSimplex f = toVisit.pop();
+      final Face f = toVisit.pop();
       if (visited.add(f)) {
-        if (Util.inCircle(f, site, embedding())) { return f; }
-        final TwoSimplex rf10 = edgeFace(e10(f));
+        if (Util.inCircle(f.simplex(), site, embedding())) { return f; }
+
+        final Face rf10 = edgeFace(f.e10());
         if (null != rf10)  { toVisit.push(rf10); }
-        final TwoSimplex rf21 = edgeFace(e21(f));
+        final Face rf21 = edgeFace(f.e21());
         if (null != rf21)  { toVisit.push(rf21); }
-        final TwoSimplex rf02 = edgeFace(e02(f));
+        final Face rf02 = edgeFace(f.e02());
         if (null != rf02)  { toVisit.push(rf02); }
       } }
     throw new UnsupportedOperationException(
@@ -245,16 +223,21 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // TODO: use sets/maps with soft references?
   // TODO: extract embedding keys when needed?
 
-  private final Set<ZeroSimplex> _vertices = new HashSet<>();
+  private final Set<ZeroSimplex> _zeroSimplexes = new HashSet<>();
   @Override
-  public final Set<ZeroSimplex> vertices () { return _vertices; }
+  public final Set<ZeroSimplex> zeroSimplexes () { return _zeroSimplexes; }
 
   //--------------------------------------------------------------------
 
-  private final Set<TwoSimplex> _faces = new HashSet<>();
+  private final Set<Face> _faces = new HashSet<>();
+
+  public final Set<Face> faces () { return _faces; }
 
   @Override
-  public final Set<TwoSimplex> faces () { return _faces; }
+  public final Set<TwoSimplex> twoSimplexes () {
+    final Set<TwoSimplex> s2 = new HashSet<>(faces().size());
+    for (final Face f : faces()) { s2.add(f.simplex()); }
+    return s2; }
 
   //--------------------------------------------------------------------
 
@@ -295,10 +278,10 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final void insert (final ZeroSimplex z) {
-    if (vertices().contains(z)) { return; }
-    final TwoSimplex f = locate(z);
-    insertSite(f, z); }
+  public final void insert (final ZeroSimplex site) {
+    if (zeroSimplexes().contains(site)) { return; }
+    final Face f = locate(site);
+    insertSite(f, site); }
 
   //--------------------------------------------------------------------
 
@@ -306,12 +289,13 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final void initialize (final TriangleMesh mesh) {
     // check for any previous initialization
     assert embedding().isEmpty();
-    assert vertices().isEmpty();
-    assert faces().isEmpty();
+    assert zeroSimplexes().isEmpty();
+    assert twoSimplexes().isEmpty();
     embed(mesh);
     final var c = (SimplicialComplex2D) mesh.cmplx();
-    vertices().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) { addFace(f); } }
+    zeroSimplexes().addAll(c.vertices());
+    for (final TwoSimplex f : c.faces()) {
+      addFace(Face.make(f)); } }
 
   @Override
   public final String name () {
