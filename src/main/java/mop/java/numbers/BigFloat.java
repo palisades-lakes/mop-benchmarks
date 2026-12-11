@@ -1,7 +1,8 @@
 package mop.java.numbers;
 
-import mop.java.Exceptions;
 import java.util.Objects;
+
+import mop.java.Exceptions;
 
 //----------------------------------------------------------------------
 /** A sign times a {@link BoundedNatural} significand times 2 to a
@@ -555,7 +556,6 @@ public final class BigFloat implements Ringlike<BigFloat> {
     if (isPositiveInfinity()) { return POSITIVE_INFINITY; }
 
     throw new UnsupportedOperationException("shouldn't get here"); }
-
 
   public final BigFloat
   add2All (final double[] z) {

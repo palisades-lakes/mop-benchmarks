@@ -24,21 +24,20 @@
    ;md/make-hedge
    ;md/make-qedge
    ;md/make-gg4
-   md/make-cdsbw
    md/make-eager
    md/make-robust
    ])
 
 ;;----------------------------------------------------------------
 (println)
-(mct/seconds "record Face predicate"
+(mct/seconds "eager D2BF2"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator
                          (Doubles/uniformGenerator
                            (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                            0.0 1.0))
-        nsites (* #_4 1024 1024)
+        nsites (* 2 1024 1024)
         sites (repeatedly nsites #(.next pointGenerator))
         frame (Util/triangleFrame ^Iterable sites)
         exclude (.vertices (.cmplx frame))

@@ -16,10 +16,11 @@ package mop.java.numbers;
  * only if f is monotone in both arguments over [min,max].
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-09-12
+ * @version 2026-12-10
  */
 
-public record RelaxedInterval (double min, double max)
+@SuppressWarnings("unused")
+public final record RelaxedInterval (double min, double max)
   implements DoubleInterval {
 
   //--------------------------------------------------------------

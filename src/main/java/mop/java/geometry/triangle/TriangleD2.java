@@ -1,10 +1,10 @@
 package mop.java.geometry.triangle;
 
+import java.util.Map;
+
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geometry.euclidean.VectorD2;
-
-import java.util.Map;
 
 /** Minimal triangle with VectorD2 vertices, nothing cached.
  *
@@ -19,17 +19,17 @@ public class TriangleD2 implements TriangleR2 {
   private final VectorD2 p2;
 
   @Override
-  public final VectorD2 getP0 () { return p0; }
+  public final VectorD2 p0 () { return p0; }
   @Override
-  public final VectorD2 getP1 () { return p1; }
+  public final VectorD2 p1 () { return p1; }
   @Override
-  public final VectorD2 getP2 () { return p2; }
+  public final VectorD2 p2 () { return p2; }
 
-  public VectorD2 getV10 () { return getP1().subtract(getP0()); }
-  public double getV10Norm2 () { return getV10().l2norm2(); }
-  public VectorD2 getV20 () { return getP1().subtract(getP0()); }
-  public double getV20Norm2 () { return getV20().l2norm2(); }
-  public double getV20xV10 () {  return getV20().wedge(getV10()); }
+  public VectorD2 v10 () { return p1().subtract(p0()); }
+  public double v10Norm2 () { return v10().l2norm2(); }
+  public VectorD2 v20 () { return p1().subtract(p0()); }
+  public double v20Norm2 () { return v20().l2norm2(); }
+  public double v20Xv10 () {  return v20().wedge(v10()); }
 
   public static final double EPSILON = 0x1.0p-53;
 
@@ -50,8 +50,8 @@ public class TriangleD2 implements TriangleR2 {
 
   /** Shewchuk error bound A for twiceSignedArea. */
   public double twiceSignedAreaBound () {
-    final double xy21 = Math.abs(getV10().x() * getV20().getY());
-    final double xy12 = Math.abs(getV20().x() * getV10().getY());
+    final double xy21 = Math.abs(v10().x() * v20().getY());
+    final double xy12 = Math.abs(v20().x() * v10().getY());
     return AREA_FACTOR * (xy21 + xy12); }
 
   //--------------------------------------------------------------------
@@ -63,7 +63,7 @@ public class TriangleD2 implements TriangleR2 {
 
   @Override
   public double twiceSignedArea () {
-    return triArea(getP0(),getP1(),getP2()); }
+    return triArea(p0(), p1(), p2()); }
 
   //--------------------------------------------------------------------
   // inCircle
@@ -74,18 +74,18 @@ public class TriangleD2 implements TriangleR2 {
 
   public final double inCircleBound (final VectorD2 p) {
 
-    final VectorD2 p0 = p.subtract(getP0());
+    final VectorD2 p0 = p.subtract(p0());
 
     final double p2 = p0.l2norm2();
-    final double b2 = getV10Norm2();
-    final double c2 = getV20Norm2();
+    final double b2 = v10Norm2();
+    final double c2 = v20Norm2();
 
-    final double xy21 = Math.abs(getV10().x() * getV20().y());
-    final double xy12 = Math.abs(getV20().x() * getV10().y());
-    final double xyp2 = Math.abs(p0.x() * getV20().y());
-    final double xy2p = Math.abs(getV20().x() * p0.y());
-    final double xy1p = Math.abs(getV10().x() * p0.y());
-    final double xyp1 = Math.abs(p0.x() * getV10().y());
+    final double xy21 = Math.abs(v10().x() * v20().y());
+    final double xy12 = Math.abs(v20().x() * v10().y());
+    final double xyp2 = Math.abs(p0.x() * v20().y());
+    final double xy2p = Math.abs(v20().x() * p0.y());
+    final double xy1p = Math.abs(v10().x() * p0.y());
+    final double xyp1 = Math.abs(p0.x() * v10().y());
     return INCIRCLE_FACTOR *
       ((p2 * (xy21+xy12)) + (b2 * (xyp2+xy2p)) + (c2 * (xy1p+xyp1))); }
 
@@ -95,9 +95,9 @@ public class TriangleD2 implements TriangleR2 {
   @Override
   public double inCircleDistance (final VectorD2 p) {
 
-    final VectorD2 a = getP0();
-    final VectorD2 b = getP1();
-    final VectorD2 c = getP2();
+    final VectorD2 a = p0();
+    final VectorD2 b = p1();
+    final VectorD2 c = p2();
 
     return
       a.l2norm2()*triArea(b,c,p) - b.l2norm2()*triArea(a,c,p)
@@ -142,7 +142,7 @@ public class TriangleD2 implements TriangleR2 {
   /** Convert other triangle classes. */
 
   public static TriangleR2 from (final TriangleR2 t) {
-    return of(t.getP0(), t.getP1(), t.getP2()); }
+    return of(t.p0(), t.p1(), t.p2()); }
 
   public static TriangleR2 from (final TwoSimplex f,
                                        final Map<ZeroSimplex,VectorD2> e) {

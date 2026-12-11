@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
@@ -16,8 +17,10 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
-import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2BF2;
+import mop.java.geometry.triangle.TriangleD2Eager;
+import mop.java.geometry.triangle.TriangleR2;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -64,9 +67,18 @@ import mop.java.geometry.euclidean.VectorD2;
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
-
   //--------------------------------------------------------------------
   // caches
+  //--------------------------------------------------------------------
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+    _predicateBuilder;
+
+  private final
+  BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+  predicateBuilder () { return _predicateBuilder; }
+
   //--------------------------------------------------------------------
 
   private final Map<DirectedOneSimplex,Face> _edgeFace =
@@ -143,23 +155,27 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // algorithm
   //--------------------------------------------------------------------
   // TODO: move to Face
-  private static Face makeFace (final DirectedOneSimplex re,
-                                final ZeroSimplex z) {
-    return Face.make(TwoSimplex.make(re.z0(),z,re.z1())); }
+  private Face makeFace (final DirectedOneSimplex re,
+                         final ZeroSimplex z) {
+    return Face.make(TwoSimplex.make(re.z0(),z,re.z1()),
+                     predicateBuilder(),
+                     embedding()); }
 
   //--------------------------------------------------------------------
-
+  /** Assuming <code>p</code> is the embedding of <code>site</code>. */
   private final void digCavity (final DirectedOneSimplex re,
-                                final ZeroSimplex site) {
+                                final ZeroSimplex site,
+                                final VectorD2 p) {
 
     final Face rf = edgeFace(re);
     if (null != rf) {
-      if (Util.inCircle(rf.simplex(), site, embedding())) {
+      final TriangleR2 pr = rf.predicate();
+      if (0 < pr.inCircle(p)) {
         final ZeroSimplex x = oppositeVertex(rf,re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
-        digCavity(DirectedOneSimplex.make(x,re.z1()), site);
-        digCavity(DirectedOneSimplex.make(re.z0(),x), site); }
+        digCavity(DirectedOneSimplex.make(x,re.z1()), site, p);
+        digCavity(DirectedOneSimplex.make(re.z0(),x), site, p); }
       else {
         zeroSimplexes().add(site);
         addFace(makeFace(re, site)); } }
@@ -168,40 +184,49 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       addFace(makeFace(re, site)); } }
 
   //--------------------------------------------------------------------
-  // TODO: reorder args to match (face, site) convention
+  /** Assuming <code>p</code> is the embedding of <code>site</code>. */
 
   private final void insertSite (final Face f,
-                                 final ZeroSimplex site) {
+                                 final ZeroSimplex site,
+                                 final VectorD2 p) {
     final DirectedOneSimplex e10 = f.e10();
     final DirectedOneSimplex e21 = f.e21();
     final DirectedOneSimplex e02 = f.e02();
     deleteFace(f);
-    digCavity(e10,site);
-    digCavity(e21,site);
-    digCavity(e02,site); }
+    digCavity(e10,site,p);
+    digCavity(e21,site,p);
+    digCavity(e02,site,p); }
+
+//  private final Set<Face> visited = new HashSet<>();
+//  private final Stack<Face> toVisit = new Stack<>();
 
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
+   * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
-  private final Face locate (final ZeroSimplex site) {
+  private final Face locate (final ZeroSimplex site,
+                             final VectorD2 p) {
+//    visited.clear();
+//    toVisit.clear();
     final Set<Face> visited = new HashSet<>(8);
     final Deque<Face> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
       final Face f = toVisit.pop();
       if (visited.add(f)) {
-        if (Util.inCircle(f.simplex(), site, embedding())) { return f; }
+        final TriangleR2 pr = f.predicate();
+        if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = edgeFace(f.e10());
-        if (null != rf10)  { toVisit.push(rf10); }
+        if (null != rf10) { toVisit.push(rf10); }
         final Face rf21 = edgeFace(f.e21());
-        if (null != rf21)  { toVisit.push(rf21); }
+        if (null != rf21) { toVisit.push(rf21); }
         final Face rf02 = edgeFace(f.e02());
-        if (null != rf02)  { toVisit.push(rf02); }
+        if (null != rf02) { toVisit.push(rf02); }
       } }
     throw new UnsupportedOperationException(
-      site + " -> " + embedding(site) +
+      site + " -> " + p +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
 
@@ -211,7 +236,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public final Color color () {
-    return Color.web("#0000FF88"); }
+    return Color.web("#FF888888"); }
 
   //--------------------------------------------------------------------
   // The current mesh
@@ -278,8 +303,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   @Override
   public final void insert (final ZeroSimplex site) {
     if (zeroSimplexes().contains(site)) { return; }
-    final Face f = locate(site);
-    insertSite(f, site); }
+    final VectorD2 p = embedding(site);
+    final Face f = locate(site, p);
+    insertSite(f, site, p); }
 
   //--------------------------------------------------------------------
 
@@ -293,11 +319,13 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     final var c = (SimplicialComplex2D) mesh.cmplx();
     zeroSimplexes().addAll(c.vertices());
     for (final TwoSimplex f : c.faces()) {
-      addFace(Face.make(f)); } }
+      addFace(Face.make(f,predicateBuilder(),embedding())); } }
 
   @Override
   public final String name () {
-    return DelaunayBuilder.super.name(); }
+    final Face f = faces().iterator().next();
+    final TriangleR2 p = f.predicate();
+    return DelaunayBuilder.super.name() + ":" + p.name(); }
 
   //--------------------------------------------------------------------
   // Object
@@ -311,14 +339,28 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // construction
   //--------------------------------------------------------------------
 
-  private CDSBWDelaunayBuilder () { }
+  private CDSBWDelaunayBuilder
+    (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+       predicateBuilder) {
+    _predicateBuilder = predicateBuilder; }
 
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
   public static final CDSBWDelaunayBuilder
-  make (final TriangleMesh mesh) {
-    final CDSBWDelaunayBuilder b = new CDSBWDelaunayBuilder();
+  eagerD2 (final TriangleMesh mesh) {
+    final CDSBWDelaunayBuilder b =
+      new CDSBWDelaunayBuilder(TriangleD2Eager::from);
+    b.initialize(mesh);
+    return b; }
+
+  /** Use <code>mesh</code> as the initial frame for the builder.
+   * TODO: check that it's delaunay.
+   */
+  public static final CDSBWDelaunayBuilder
+  robust (final TriangleMesh mesh) {
+    final CDSBWDelaunayBuilder b =
+      new CDSBWDelaunayBuilder(TriangleD2BF2::from);
     b.initialize(mesh);
     return b; }
 

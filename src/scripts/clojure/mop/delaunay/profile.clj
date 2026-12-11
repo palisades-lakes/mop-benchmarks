@@ -25,7 +25,7 @@
       sites (repeatedly nsites #(.next pointGenerator))
       frame (Util/triangleFrame ^Iterable sites)
       exclude (.vertices (.cmplx frame))
-      builder (md/make-eager frame)
+      builder (md/make-robust frame)
       sites (Util/siteMap (into #{} sites))
       mesh (md/triangulate builder sites exclude)]
   (println (count (.faces ^TriangleMesh mesh))))

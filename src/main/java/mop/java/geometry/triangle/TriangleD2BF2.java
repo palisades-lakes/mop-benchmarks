@@ -1,28 +1,28 @@
 package mop.java.geometry.triangle;
 
+import java.util.Map;
+
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geometry.euclidean.VectorD2;
-
-import java.util.Map;
 
 /** Two delegate triangles, one fast and approximate,
  * one slow and exact.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-14
+ * @version 2026-12-10
  */
 
 public final class TriangleD2BF2 implements TriangleR2 {
 
   // eager
-  private final TriangleD2Lazy _triangleD2;
+  private final TriangleD2Eager _triangleD2;
   // fast and approximate
-  private final TriangleD2Lazy getTriangleD2 () { return _triangleD2; }
+  private final TriangleD2Eager getTriangleD2 () { return _triangleD2; }
 
-  public final VectorD2 getP0 () { return _triangleD2.getP0(); }
-  public final VectorD2 getP1 () { return _triangleD2.getP1(); }
-  public final VectorD2 getP2 () { return _triangleD2.getP2(); }
+  public final VectorD2 p0 () { return _triangleD2.p0(); }
+  public final VectorD2 p1 () { return _triangleD2.p1(); }
+  public final VectorD2 p2 () { return _triangleD2.p2(); }
 
   // lazy
   private TriangleBF2 _triangleBF2 = null;
@@ -59,7 +59,7 @@ public final class TriangleD2BF2 implements TriangleR2 {
                         final VectorD2 b,
                         final VectorD2 c)  {
     super();
-   _triangleD2 = (TriangleD2Lazy) TriangleD2Lazy.of(a,b,c); }
+   _triangleD2 = (TriangleD2Eager) TriangleD2Eager.of(a,b,c); }
 
   public static final TriangleR2 of (final VectorD2 a,
                                      final VectorD2 b,
@@ -69,7 +69,7 @@ public final class TriangleD2BF2 implements TriangleR2 {
   /** Convert other triangle classes. */
 
   public static final TriangleR2 from (final TriangleR2 t) {
-    return of(t.getP0(), t.getP1(), t.getP2()); }
+    return of(t.p0(), t.p1(), t.p2()); }
 
   public static final TriangleR2 from (final TwoSimplex f,
                                        final Map<ZeroSimplex,VectorD2> e) {

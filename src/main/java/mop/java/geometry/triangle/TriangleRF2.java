@@ -1,12 +1,12 @@
 package mop.java.geometry.triangle;
 
+import java.util.Map;
+
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.euclidean.VectorRF2;
 import mop.java.numbers.RationalFloat;
-
-import java.util.Map;
 
 /** Standard calculations implemented in RationalFloat.
  * Should be exact, up to RationalFloat resolution.
@@ -23,11 +23,11 @@ public final class TriangleRF2 implements TriangleR2 {
   private final VectorD2 p2;
 
   @Override
-  public final VectorD2 getP0 () { return p0; }
+  public final VectorD2 p0 () { return p0; }
   @Override
-  public final VectorD2 getP1 () { return p1; }
+  public final VectorD2 p1 () { return p1; }
   @Override
-  public final VectorD2 getP2 () { return p2; }
+  public final VectorD2 p2 () { return p2; }
 
   // cache vector result of translating p0 to origin,
   // and related quantities
@@ -35,7 +35,7 @@ public final class TriangleRF2 implements TriangleR2 {
   private VectorRF2 _v10;
   public final VectorRF2 getV10 () {
     if (null == _v10) {
-      _v10 = VectorRF2.dif(getP1(),getP0()); }
+      _v10 = VectorRF2.dif(p1(), p0()); }
     return _v10; }
 
   private RationalFloat _v10Norm2;
@@ -46,7 +46,7 @@ public final class TriangleRF2 implements TriangleR2 {
   private VectorRF2 _v20;
   public final VectorRF2 getV20 () {
     if (null == _v20) {
-      _v20 = VectorRF2.dif(getP2(),getP0()); }
+      _v20 = VectorRF2.dif(p2(), p0()); }
     return _v20; }
 
   private RationalFloat _v20Norm2;
@@ -96,7 +96,7 @@ public final class TriangleRF2 implements TriangleR2 {
 
   public final RationalFloat inCircleDistanceRF (final VectorD2 p) {
 
-    final VectorRF2 p0 = VectorRF2.dif(p, getP0());
+    final VectorRF2 p0 = VectorRF2.dif(p, p0());
 
     final RationalFloat bxp = getV10().wedge(p0);
     final RationalFloat bxc = getV20xV10();
@@ -151,7 +151,7 @@ public final class TriangleRF2 implements TriangleR2 {
   /** Convert other triangle classes. */
 
   public static final TriangleR2 from (final TriangleR2 t) {
-    return of(t.getP0(), t.getP1(), t.getP2()); }
+    return of(t.p0(), t.p1(), t.p2()); }
 
   public static final TriangleR2 from (final TwoSimplex f,
                                        final Map<ZeroSimplex,VectorD2> e) {

@@ -1,18 +1,20 @@
 package mop.java.geometry.triangle;
 
+import java.util.Map;
+
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geometry.euclidean.VectorD2;
 
-import java.util.Map;
-
 /** Triangle with VectorD2 vertices, precomputing reusable values.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-14
+ * @version 2026-12-10
  */
 
 public final record TriangleD2Eager (VectorD2 p0,
+                                     VectorD2 p1,
+                                     VectorD2 p2,
                                      // precomputed vector result
                                      // of translating vertices to origin,
                                      // and related quantities
@@ -23,12 +25,17 @@ public final record TriangleD2Eager (VectorD2 p0,
                                      double v20Xv10)
   implements TriangleR2 {
 
-  @Override
-  public final VectorD2 getP0 () { return p0; }
-  @Override
-  public final VectorD2 getP1 () { return null; }
-  @Override
-  public final VectorD2 getP2 () { return null; }
+  //--------------------------------------------------------------------
+  private static final double EPSILON = 0x1.0p-53;
+
+  private static final double AREA_FACTOR =
+    16 * 8 * (EPSILON * (3.0 + 16.0 * EPSILON));
+
+  /** Shewchuk error bound A for twiceSignedArea. */
+  public double twiceSignedAreaBound () {
+    final double xy21 = Math.abs(v10().x() * v20().getY());
+    final double xy12 = Math.abs(v20().x() * v10().getY());
+    return AREA_FACTOR * (xy21 + xy12); }
 
   //--------------------------------------------------------------------
 
@@ -37,6 +44,9 @@ public final record TriangleD2Eager (VectorD2 p0,
 
   @Override
   public final double twiceSignedArea () { return -v20Xv10; }
+
+  public final boolean isOrientationRobust () {
+    return Math.abs(twiceSignedArea()) > twiceSignedAreaBound(); }
 
   //--------------------------------------------------------------------
 
@@ -47,6 +57,33 @@ public final record TriangleD2Eager (VectorD2 p0,
                                    final double y1,
                                    final double z1) {
     return x0*x1 + y0*y1 + z0*z1; }
+
+  //--------------------------------------------------------------------
+  // inCircle
+  //--------------------------------------------------------------------
+
+  public static final double INCIRCLE_FACTOR =
+    (10.0 + 96.0 * EPSILON) * EPSILON;
+
+  public final double inCircleBound (final VectorD2 p) {
+
+    final VectorD2 p0 = p.subtract(p0());
+
+    final double p2 = p0.l2norm2();
+    final double b2 = v10Norm2();
+    final double c2 = v20Norm2();
+
+    final double xy21 = Math.abs(v10().x() * v20().y());
+    final double xy12 = Math.abs(v20().x() * v10().y());
+    final double xyp2 = Math.abs(p0.x() * v20().y());
+    final double xy2p = Math.abs(v20().x() * p0.y());
+    final double xy1p = Math.abs(v10().x() * p0.y());
+    final double xyp1 = Math.abs(p0.x() * v10().y());
+    return INCIRCLE_FACTOR *
+      ((p2 * (xy21+xy12)) + (b2 * (xyp2+xy2p)) + (c2 * (xy1p+xyp1))); }
+
+  public final boolean inCircleRobust (final VectorD2 p) {
+    return Math.abs(inCircleDistance(p)) > inCircleBound(p); }
 
   //--------------------------------------------------------------------
 
@@ -71,13 +108,13 @@ public final record TriangleD2Eager (VectorD2 p0,
     final VectorD2 v10 = p1.subtract(p0);
     final VectorD2 v20 = p2.subtract(p0);
     return new TriangleD2Eager(
-      p0, v10, v20,
+      p0, p1, p2, v10, v20,
       v10.dL2norm2(), v20.dL2norm2(), v20.wedge(v10)); }
 
   /** Convert other triangle classes. */
 
   public static final TriangleR2 from (final TriangleR2 t) {
-    return of(t.getP0(), t.getP1(), t.getP2()); }
+    return of(t.p0(), t.p1(), t.p2()); }
 
   public static final TriangleR2 from (final TwoSimplex f,
                                        final Map<ZeroSimplex,VectorD2> e) {

@@ -7,16 +7,16 @@ import mop.java.geometry.euclidean.VectorD2;
 /** Triangles "embedded" in <code>R<sup>2</sup></code>>.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-09-29
+ * @version 2026-12-10
  */
 
 public interface TriangleR2 {
 
   // TODO: replace with simplex and embedding map
   //  only cache the points if actually used
-  public VectorD2 getP0 ();
-  public VectorD2 getP1 ();
-  public VectorD2 getP2 ();
+  public VectorD2 p0 ();
+  public VectorD2 p1 ();
+  public VectorD2 p2 ();
 
   //--------------------------------------------------------------------
   // orientation and related methods
@@ -130,9 +130,9 @@ public interface TriangleR2 {
   public default String name () { return getClass().getSimpleName();}
   public default String toHexString () {
     return  name() + "[" +
-      getP0().toHexString() + ", " +
-      getP1().toHexString() + ", " +
-      getP2().toHexString() + "]"; }
+      p0().toHexString() + ", " +
+      p1().toHexString() + ", " +
+      p2().toHexString() + "]"; }
 
   public default String description () { return toString(); }
 
@@ -143,18 +143,17 @@ public interface TriangleR2 {
   public static TriangleR2 truth (final TriangleR2 t) {
     return TriangleBF2.from(t); }
 
-  /** conversions from any SegmentD2 to other Triangle classes. */
+  /** conversions from any TriangleD2 to other Triangle classes. */
 
   public static TriangleR2 convertTriangle (final TriangleR2 t,
                                             final String dest) {
     // TODO: lookup method object rather than switch (String)
     return switch (dest) {
-      case "SegmentD2" ->  TriangleD2.from(t);
-      case "SegmentD2Eager" ->  TriangleD2Eager.from(t);
-      case "SegmentD2Lazy" -> TriangleD2Lazy.from(t);
-      case "SegmentD2BF2" -> TriangleD2BF2.from(t);
-      case "SegmentBF2" ->  TriangleBF2.from(t);
-      case "TriangleBF2X" ->  TriangleBF2X.from(t);
+      case "TriangleD2" ->  TriangleD2.from(t);
+      case "TriangleD2Eager" ->  TriangleD2Eager.from(t);
+      case "TriangleD2Lazy" -> TriangleD2Lazy.from(t);
+      case "TriangleD2BF2" -> TriangleD2BF2.from(t);
+      case "TriangleBF2" ->  TriangleBF2.from(t);
       case "TriangleRF2" ->  TriangleRF2.from(t);
       default -> throw new UnsupportedOperationException(); }; }
 

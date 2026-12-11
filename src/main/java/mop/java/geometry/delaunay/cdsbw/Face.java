@@ -16,14 +16,14 @@ import mop.java.geometry.triangle.TriangleR2;
  * @version 2026-12-10
  */
 
-public record Face (TwoSimplex simplex,
-                    DirectedOneSimplex e01,
-                    DirectedOneSimplex e12,
-                    DirectedOneSimplex e20,
-                    DirectedOneSimplex e10,
-                    DirectedOneSimplex e21,
-                    DirectedOneSimplex e02,
-                    TriangleR2 predicate) {
+public final record Face (TwoSimplex simplex,
+                          DirectedOneSimplex e01,
+                          DirectedOneSimplex e12,
+                          DirectedOneSimplex e20,
+                          DirectedOneSimplex e10,
+                          DirectedOneSimplex e21,
+                          DirectedOneSimplex e02,
+                          TriangleR2 predicate) {
 
   public final ZeroSimplex z0 () { return simplex.z0(); }
   public final ZeroSimplex z1 () { return simplex.z1(); }
