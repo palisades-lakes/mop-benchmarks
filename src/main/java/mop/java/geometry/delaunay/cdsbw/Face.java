@@ -16,60 +16,65 @@ import mop.java.geometry.triangle.TriangleR2;
  * @version 2026-12-10
  */
 
-public final class Face {
+public record Face (TwoSimplex simplex,
+                    DirectedOneSimplex e01,
+                    DirectedOneSimplex e12,
+                    DirectedOneSimplex e20,
+                    DirectedOneSimplex e10,
+                    DirectedOneSimplex e21,
+                    DirectedOneSimplex e02,
+                    TriangleR2 predicate) {
 
-  private final TwoSimplex _simplex;
-  public final TwoSimplex simplex () { return _simplex; }
+  public final ZeroSimplex z0 () { return simplex.z0(); }
+  public final ZeroSimplex z1 () { return simplex.z1(); }
+  public final ZeroSimplex z2 () { return simplex.z2(); }
 
-  public final ZeroSimplex z0 () { return simplex().z0(); }
-  public final ZeroSimplex z1 () { return simplex().z1(); }
-  public final ZeroSimplex z2 () { return simplex().z2(); }
+  //--------------------------------------------------------------------
+  // Object
+  //--------------------------------------------------------------------
 
-  // edges
-  private final DirectedOneSimplex _e01;
-  public final DirectedOneSimplex e01 () { return _e01; }
-  private final DirectedOneSimplex _e12;
-  public final DirectedOneSimplex e12 () { return _e12; }
-  private final DirectedOneSimplex _e20;
-  public final DirectedOneSimplex e20 () { return _e20; }
+  @Override
+  public final String toString () { return simplex().toString(); }
 
-  // reversed edges
-  private final DirectedOneSimplex _e10;
-  public final DirectedOneSimplex e10 () { return _e10; }
-  private final DirectedOneSimplex _e21;
-  public final DirectedOneSimplex e21 () { return _e21; }
-  private final DirectedOneSimplex _e02;
-  public final DirectedOneSimplex e02 () { return _e02; }
+  @Override
+  public final int hashCode () { return simplex().hashCode(); }
 
-  // lazy slot
-  private TriangleR2 _predicate;
-  public final TriangleR2 predicate (
-    final BiFunction<TwoSimplex, Map<ZeroSimplex, VectorD2>, TriangleR2>
-      builder,
-    final Map<ZeroSimplex, VectorD2> embedding) {
-    if (null == _predicate) {
-      _predicate = builder.apply(simplex(),embedding); }
-    return _predicate; }
+  public final boolean equals (final Face that) {
+    return (this == that) || (simplex().equals(that.simplex())); }
+
+  @Override
+  public final boolean equals (final Object that) {
+    return (this == that)
+      || ((that instanceof Face)
+      &&
+      simplex().equals(((Face) that).simplex())); }
 
   //--------------------------------------------------------------------
   // construction
   //--------------------------------------------------------------------
 
-  private Face (final TwoSimplex simplex) {
-    _simplex = simplex;
+  public static final Face make (final TwoSimplex simplex,
+                                 final TriangleR2 predicate) {
     final ZeroSimplex z0 = simplex.z0();
     final ZeroSimplex z1 = simplex.z1();
     final ZeroSimplex z2 = simplex.z2();
-    _e01 = DirectedOneSimplex.make(z0,z1);
-    _e12 = DirectedOneSimplex.make(z1,z2);
-    _e20 = DirectedOneSimplex.make(z2,z0);
-    _e10 = DirectedOneSimplex.make(z1,z0);
-    _e21 = DirectedOneSimplex.make(z2,z1);
-    _e02 = DirectedOneSimplex.make(z0,z2);
-  }
+    return new Face(simplex,
+                    DirectedOneSimplex.make(z0,z1),
+                    DirectedOneSimplex.make(z1,z2),
+                    DirectedOneSimplex.make(z2,z0),
+                    DirectedOneSimplex.make(z1,z0),
+                    DirectedOneSimplex.make(z2,z1),
+                    DirectedOneSimplex.make(z0,z2),
+                    predicate); }
+
+  public static final Face make (final TwoSimplex simplex,
+                                 final BiFunction<TwoSimplex, Map<ZeroSimplex, VectorD2>,TriangleR2> builder,
+                                 final Map<ZeroSimplex, VectorD2> embedding) {
+    final TriangleR2 predicate = builder.apply(simplex, embedding);
+    return make(simplex,predicate); }
 
   public static final Face make (final TwoSimplex simplex) {
-    return new Face(simplex); }
+    return make(simplex,null); }
 
 //--------------------------------------------------------------------
 } // end class

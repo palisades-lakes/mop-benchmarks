@@ -144,13 +144,13 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   // TODO: move to Face
   private static Face makeFace (final DirectedOneSimplex re,
-                                      final ZeroSimplex z) {
+                                final ZeroSimplex z) {
     return Face.make(TwoSimplex.make(re.z0(),z,re.z1())); }
 
   //--------------------------------------------------------------------
 
   private final void digCavity (final DirectedOneSimplex re,
-                               final ZeroSimplex site) {
+                                final ZeroSimplex site) {
 
     final Face rf = edgeFace(re);
     if (null != rf) {
@@ -171,7 +171,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // TODO: reorder args to match (face, site) convention
 
   private final void insertSite (final Face f,
-                                final ZeroSimplex site) {
+                                 final ZeroSimplex site) {
     final DirectedOneSimplex e10 = f.e10();
     final DirectedOneSimplex e21 = f.e21();
     final DirectedOneSimplex e02 = f.e02();
@@ -185,8 +185,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
    */
 
   private final Face locate (final ZeroSimplex site) {
-//    visited.clear();
-//    toVisit.clear();
     final Set<Face> visited = new HashSet<>(8);
     final Deque<Face> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());

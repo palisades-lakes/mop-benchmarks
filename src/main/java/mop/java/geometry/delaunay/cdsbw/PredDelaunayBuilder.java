@@ -67,7 +67,6 @@ import mop.java.geometry.triangle.TriangleR2;
 
 public final class PredDelaunayBuilder implements DelaunayBuilder {
 
-
   //--------------------------------------------------------------------
   // caches
   //--------------------------------------------------------------------
@@ -80,49 +79,24 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
   predicateBuilder () { return _predicateBuilder; }
 
-  // predicate cache
-  private final Map<TwoSimplex,TriangleR2> _predicates =
-    new HashMap<>();
-  private final Map<TwoSimplex,TriangleR2> predicates () {
-    return _predicates; }
-
-  private final TriangleR2 predicate (final TwoSimplex f) {
-    TriangleR2 p =  predicates().get(f);
-    if (null==p) {
-      p = predicateBuilder().apply(f,embedding());
-      predicates().put(f,p); }
-    return p; }
-
   //--------------------------------------------------------------------
 
-  private final Map<DirectedOneSimplex,TwoSimplex> _edgeFace =
+  private final Map<DirectedOneSimplex,Face> _edgeFace =
     new HashMap<>();
 
-  private final Map<DirectedOneSimplex,TwoSimplex> edgeFace () {
+  private final Map<DirectedOneSimplex,Face> edgeFace () {
     return _edgeFace; }
 
-  private final TwoSimplex edgeFace (final DirectedOneSimplex e) {
+  private final Face edgeFace (final DirectedOneSimplex e) {
     return edgeFace().get(e); }
-
-  //--------------------------------------------------------------------
-  // reversed face edges
-
-  private final DirectedOneSimplex e10 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z1(),f.z0()); }
-
-  private final DirectedOneSimplex e21 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z2(),f.z1()); }
-
-  private final DirectedOneSimplex e02 (final TwoSimplex f) {
-    return DirectedOneSimplex.make(f.z0(),f.z2()); }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
    * if there is one.
    */
 
-  private final ZeroSimplex
-  oppositeVertex (final TwoSimplex f,
+  private static final ZeroSimplex
+  oppositeVertex (final Face f,
                   final DirectedOneSimplex e) {
     // assuming e is one of the edges of f,
     // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
@@ -139,34 +113,22 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   private final void
-  updateCaches (final TwoSimplex f) {
-    final ZeroSimplex z0 = f.z0();
-    final ZeroSimplex z1 = f.z1();
-    final ZeroSimplex z2 = f.z2();
-    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
-    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
-    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    edgeFace().put(e01,f);
-    edgeFace().put(e12,f);
-    edgeFace().put(e20,f); }
+  updateCaches (final Face f) {
+    edgeFace().put(f.e01(),f);
+    edgeFace().put(f.e12(),f);
+    edgeFace().put(f.e20(),f); }
 
   private final void
-  clearCaches (final TwoSimplex f) {
-    final ZeroSimplex z0 = f.z0();
-    final ZeroSimplex z1 = f.z1();
-    final ZeroSimplex z2 = f.z2();
-    final DirectedOneSimplex e01 = DirectedOneSimplex.make(z0,z1);
-    final DirectedOneSimplex e12 = DirectedOneSimplex.make(z1,z2);
-    final DirectedOneSimplex e20 = DirectedOneSimplex.make(z2,z0);
-    edgeFace().remove(e01);
-    edgeFace().remove(e12);
-    edgeFace().remove(e20); }
+  clearCaches (final Face f) {
+    edgeFace().remove(f.e01());
+    edgeFace().remove(f.e12());
+    edgeFace().remove(f.e20()); }
 
   //--------------------------------------------------------------------
 
-  private TwoSimplex _lastFace;
-  private final TwoSimplex lastFace () {return _lastFace; }
-  private final void lastFace (final TwoSimplex f) { _lastFace = f; }
+  private Face _lastFace;
+  private final Face lastFace () {return _lastFace; }
+  private final void lastFace (final Face f) { _lastFace = f; }
 
   //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
@@ -175,37 +137,40 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
    * TODO: Ignore repeated additions of the same triangle?
    */
 
-  private final void addFace (final TwoSimplex f) {
+  private final void addFace (final Face f) {
     updateCaches(f);
-    twoSimplexes().add(f);
+    faces().add(f);
     lastFace(f); }
 
   //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
-  private final void deleteFace (final TwoSimplex f) {
+  private final void deleteFace (final Face f) {
     //assert faces().contains(f) : f + "\n" + faces();
     // TODO: is this necessary?
     clearCaches(f);
-    predicates().remove(f);
-    twoSimplexes().remove(f); }
+    faces().remove(f); }
 
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-  // TODO: move to TwoSimplex
-  private static TwoSimplex makeFace (final DirectedOneSimplex re,
-                                      final ZeroSimplex z) {
-    return TwoSimplex.make(re.z0(),z,re.z1()); }
+  // TODO: move to Face
+  private Face makeFace (final DirectedOneSimplex re,
+                         final ZeroSimplex z) {
+    return Face.make(TwoSimplex.make(re.z0(),z,re.z1()),
+                     predicateBuilder(),
+                     embedding()); }
 
   //--------------------------------------------------------------------
   /** Assuming <code>p</code> is the embedding of <code>site</code>. */
   private final void digCavity (final DirectedOneSimplex re,
                                 final ZeroSimplex site,
                                 final VectorD2 p) {
-    final TwoSimplex rf = edgeFace(re);
+
+    final Face rf = edgeFace(re);
     if (null != rf) {
-      if (0 < predicate(rf).inCircle(p)) {
+      final TriangleR2 pr = rf.predicate();
+      if (0 < pr.inCircle(p)) {
         final ZeroSimplex x = oppositeVertex(rf,re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
@@ -221,40 +186,43 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   /** Assuming <code>p</code> is the embedding of <code>site</code>. */
 
-  private final void insertSite (final TwoSimplex f,
+  private final void insertSite (final Face f,
                                  final ZeroSimplex site,
                                  final VectorD2 p) {
-    final DirectedOneSimplex e10 = e10(f);
-    final DirectedOneSimplex e21 = e21(f);
-    final DirectedOneSimplex e02 = e02(f);
+    final DirectedOneSimplex e10 = f.e10();
+    final DirectedOneSimplex e21 = f.e21();
+    final DirectedOneSimplex e02 = f.e02();
     deleteFace(f);
     digCavity(e10,site,p);
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-//  private final Set<TwoSimplex> visited = new HashSet<>();
-//  private final Stack<TwoSimplex> toVisit = new Stack<>();
+//  private final Set<Face> visited = new HashSet<>();
+//  private final Stack<Face> toVisit = new Stack<>();
+
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.
    * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
-  private final TwoSimplex locate (final ZeroSimplex site,
-                                   final VectorD2 p) {
+  private final Face locate (final ZeroSimplex site,
+                             final VectorD2 p) {
 //    visited.clear();
 //    toVisit.clear();
-    final Set<TwoSimplex> visited = new HashSet<>(8);
-    final Deque<TwoSimplex> toVisit = new ArrayDeque<>();
+    final Set<Face> visited = new HashSet<>(8);
+    final Deque<Face> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
     while (! toVisit.isEmpty()) {
-      final TwoSimplex f = toVisit.pop();
+      final Face f = toVisit.pop();
       if (visited.add(f)) {
-        if (0 < predicate(f).inCircle(p)) { return f; }
-        final TwoSimplex rf10 = edgeFace(e10(f));
+        final TriangleR2 pr = f.predicate();
+        if (0 < pr.inCircle(p)) { return f; }
+
+        final Face rf10 = edgeFace(f.e10());
         if (null != rf10) { toVisit.push(rf10); }
-        final TwoSimplex rf21 = edgeFace(e21(f));
+        final Face rf21 = edgeFace(f.e21());
         if (null != rf21) { toVisit.push(rf21); }
-        final TwoSimplex rf02 = edgeFace(e02(f));
+        final Face rf02 = edgeFace(f.e02());
         if (null != rf02) { toVisit.push(rf02); }
       } }
     throw new UnsupportedOperationException(
@@ -278,16 +246,21 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   // TODO: use sets/maps with soft references?
   // TODO: extract embedding keys when needed?
 
-  private final Set<ZeroSimplex> _vertices = new HashSet<>();
+  private final Set<ZeroSimplex> _zeroSimplexes = new HashSet<>();
   @Override
-  public final Set<ZeroSimplex> zeroSimplexes () { return _vertices; }
+  public final Set<ZeroSimplex> zeroSimplexes () { return _zeroSimplexes; }
 
   //--------------------------------------------------------------------
 
-  private final Set<TwoSimplex> _faces = new HashSet<>();
+  private final Set<Face> _faces = new HashSet<>();
+
+  public final Set<Face> faces () { return _faces; }
 
   @Override
-  public final Set<TwoSimplex> twoSimplexes () { return _faces; }
+  public final Set<TwoSimplex> twoSimplexes () {
+    final Set<TwoSimplex> s2 = new HashSet<>(faces().size());
+    for (final Face f : faces()) { s2.add(f.simplex()); }
+    return s2; }
 
   //--------------------------------------------------------------------
 
@@ -331,7 +304,7 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
   public final void insert (final ZeroSimplex site) {
     if (zeroSimplexes().contains(site)) { return; }
     final VectorD2 p = embedding(site);
-    final TwoSimplex f = locate(site, p);
+    final Face f = locate(site, p);
     insertSite(f, site, p); }
 
   //--------------------------------------------------------------------
@@ -345,12 +318,14 @@ public final class PredDelaunayBuilder implements DelaunayBuilder {
     embed(mesh);
     final var c = (SimplicialComplex2D) mesh.cmplx();
     zeroSimplexes().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) { addFace(f); } }
+    for (final TwoSimplex f : c.faces()) {
+      addFace(Face.make(f,predicateBuilder(),embedding())); } }
 
   @Override
   public final String name () {
-    final TwoSimplex f = twoSimplexes().iterator().next();
-    return DelaunayBuilder.super.name() + ":" + predicate(f).name(); }
+    final Face f = faces().iterator().next();
+    final TriangleR2 p = f.predicate();
+    return DelaunayBuilder.super.name() + ":" + p.name(); }
 
   //--------------------------------------------------------------------
   // Object

@@ -25,18 +25,13 @@
    ;md/make-qedge
    ;md/make-gg4
    md/make-cdsbw
-   md/face-eager
-   md/face-robust
-   md/make-cdsbw
-   ;md/make-cdsbw
-   ;md/make-eager
-   ;md/make-eager
-   ;make-robust
+   md/make-eager
+   md/make-robust
    ])
 
 ;;----------------------------------------------------------------
 (println)
-(mct/seconds "CDSBW uses Face"
+(mct/seconds "record Face predicate"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator

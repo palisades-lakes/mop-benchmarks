@@ -21,11 +21,11 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* 1024 1024)
+      nsites (* 4 1024 1024)
       sites (repeatedly nsites #(.next pointGenerator))
       frame (Util/triangleFrame ^Iterable sites)
       exclude (.vertices (.cmplx frame))
-      builder (md/face-eager frame)
+      builder (md/make-eager frame)
       sites (Util/siteMap (into #{} sites))
       mesh (md/triangulate builder sites exclude)]
   (println (count (.faces ^TriangleMesh mesh))))

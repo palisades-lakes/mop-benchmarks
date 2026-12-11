@@ -17,7 +17,7 @@
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay DelaunayBuilder Util]
-   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder FaceDelaunayBuilder PredDelaunayBuilder]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder PredDelaunayBuilder PredDelaunayBuilder]
    [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
@@ -55,10 +55,6 @@
   (PredDelaunayBuilder/eagerD2 frame))
 (defn make-robust ^DelaunayBuilder [^TriangleMesh frame]
   (PredDelaunayBuilder/robust frame))
-(defn face-eager ^DelaunayBuilder [^TriangleMesh frame]
-  (FaceDelaunayBuilder/eagerD2 frame))
-(defn face-robust ^DelaunayBuilder [^TriangleMesh frame]
-  (FaceDelaunayBuilder/robust frame))
 
 ;;------------------------------------------------------------------------------
 

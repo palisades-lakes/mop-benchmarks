@@ -22,8 +22,6 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [
-   md/face-eager
-   md/face-robust
    ;md/make-jts
    ;md/make-hedge
    ;md/make-qedge
