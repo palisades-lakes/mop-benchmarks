@@ -4,7 +4,7 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-10"}
+   :version "2026-12-11"}
 
   (:require
    [clojure.java.io :as io]
@@ -17,7 +17,8 @@
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay DelaunayBuilder Util]
-   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
+   [mop.java.geometry.delaunay.cdsbw
+    CDSBWDelaunayBuilder LFBFDelaunayBuilder LFDFDelaunayBuilder]
    [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
@@ -53,6 +54,10 @@
   (CDSBWDelaunayBuilder/eagerD2 frame))
 (defn make-robust ^DelaunayBuilder [^TriangleMesh frame]
   (CDSBWDelaunayBuilder/robust frame))
+(defn make-lfdf ^DelaunayBuilder [^TriangleMesh frame]
+  (LFDFDelaunayBuilder/robust frame))
+(defn make-lfbf ^DelaunayBuilder [^TriangleMesh frame]
+  (LFBFDelaunayBuilder/robust frame))
 
 ;;------------------------------------------------------------------------------
 

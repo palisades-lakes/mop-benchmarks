@@ -24,8 +24,10 @@
    ;md/make-hedge
    ;md/make-qedge
    ;md/make-gg4
-   md/make-eager
+   ;md/make-eager
    md/make-robust
+   md/make-lfdf
+   md/make-lfbf
    ])
 
 ;;----------------------------------------------------------------

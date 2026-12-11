@@ -22,9 +22,16 @@ import mop.java.geometry.euclidean.VectorD2;
 
 public final class JFX {
 
+  private static final int NCOLORS = 9;
+  // TODO: immutable List instead of array?
+  private static final String[] SPECS =
+    ColorBrewer.specs("Set1", NCOLORS);
+  public static final Color colorbrewer (final int i) {
+    return Color.web(SPECS[i],0.5); }
+
   @SuppressWarnings("unused")
   public static final Color FRAME_COLOR = Color.web("#AA0000FF");
-  public static final Color MESH_COLOR = Color.web("#0000AAFF");
+
 
   //--------------------------------------------------------------------
   /** JFX edge as a Line */

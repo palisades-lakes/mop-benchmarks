@@ -13,7 +13,6 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.euclidean.VectorD2;
-import mop.java.jfx.JFX;
 import mop.java.util.IFnWrapper;
 
 /** A minimal Delaunay triangulation interface,
@@ -28,7 +27,7 @@ public interface DelaunayBuilder {
 
   /** Color to distinguish implementations when displayed together.
    */
-  public default Color color () { return JFX.MESH_COLOR; }
+  public Color color ();
 
   //--------------------------------------------------------------------
 

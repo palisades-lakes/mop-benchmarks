@@ -18,9 +18,11 @@ import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
 import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
+import mop.java.jfx.JFX;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -62,7 +64,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-10
+ * @version 2026-12-11
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
@@ -236,7 +238,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public final Color color () {
-    return Color.web("#FF888888"); }
+    final TriangleR2 pred = faces().iterator().next().predicate();
+    return JFX.colorbrewer((pred instanceof TriangleD2) ? 3 : 4); }
 
   //--------------------------------------------------------------------
   // The current mesh

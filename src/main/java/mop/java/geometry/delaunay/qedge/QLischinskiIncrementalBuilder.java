@@ -13,6 +13,7 @@ import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.jfx.JFX;
 import mop.java.util.IFnWrapper;
 
 /** Algorithm for Delaunay triangulation, after
@@ -31,8 +32,7 @@ public final class QLischinskiIncrementalBuilder
   implements DelaunayBuilder {
 
   @Override
-  public final Color color () {
-    return Color.web("#88008888"); }
+  public final Color color () { return JFX.colorbrewer(1); }
 
   //--------------------------------------------------------------------
 

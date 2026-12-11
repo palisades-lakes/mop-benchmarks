@@ -4,7 +4,7 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-09"}
+   :version "2026-12-11"}
 
   (:require
    [mop.commons.time :as mct]
@@ -22,13 +22,14 @@
 ;;----------------------------------------------------------------
 (def builder-makers
   [
-   ;md/make-jts
-   ;md/make-hedge
-   ;md/make-qedge
-   ;md/make-gg4
-   md/make-cdsbw
+   md/make-jts
+   md/make-hedge
+   md/make-qedge
+   md/make-gg4
    md/make-eager
    md/make-robust
+   md/make-lfdf
+   md/make-lfbf
    ])
 
 ;;----------------------------------------------------------------
@@ -54,6 +55,6 @@
       group)))
 
 ;;----------------------------------------------------------------
-(System/setProperty "glass.win.uiScale" "2")
+(System/setProperty "glass.win.uiScale" "4")
 (JfxWorld/setWorldBuilder make-world)
 (JfxWorld/launch JfxWorld (make-array String 0))

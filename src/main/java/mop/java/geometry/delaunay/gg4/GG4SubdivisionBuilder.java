@@ -10,6 +10,7 @@ import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.jfx.JFX;
 
 /** Delaunay triangulation, after
  * <a href="https://www.researchgate.net/publication/262235495_Incremental_Delaunay_Triangulation">
@@ -18,14 +19,13 @@ import mop.java.geometry.euclidean.VectorD2;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-11
  */
 
 public final class GG4SubdivisionBuilder implements DelaunayBuilder {
 
   @Override
-  public final Color color () {
-    return Color.web("#88000088"); }
+  public final Color color () { return JFX.colorbrewer(0); }
 
   //--------------------------------------------------------------------
 

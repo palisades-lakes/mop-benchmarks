@@ -11,6 +11,8 @@ import mop.java.geometry.Generators;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.delaunay.cdsbw.CDSBWDelaunayBuilder;
+import mop.java.geometry.delaunay.cdsbw.LFBFDelaunayBuilder;
+import mop.java.geometry.delaunay.cdsbw.LFDFDelaunayBuilder;
 import mop.java.geometry.delaunay.gg4.GG4SubdivisionBuilder;
 import mop.java.geometry.delaunay.hedge.HLischinskiIncrementalBuilder;
 import mop.java.geometry.delaunay.jts.JTSDelaunayBuilder;
@@ -27,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-10
+ * @version 202-12-11
  */
 
 public final class BuilderInsertTests {
@@ -130,6 +132,10 @@ public final class BuilderInsertTests {
     List.of(
       CDSBWDelaunayBuilder::eagerD2,
       CDSBWDelaunayBuilder::robust,
+      LFDFDelaunayBuilder::eagerD2,
+      LFDFDelaunayBuilder::robust,
+      LFBFDelaunayBuilder::eagerD2,
+      LFBFDelaunayBuilder::robust,
       HLischinskiIncrementalBuilder::make,
       QLischinskiIncrementalBuilder::make,
       GG4SubdivisionBuilder::make,

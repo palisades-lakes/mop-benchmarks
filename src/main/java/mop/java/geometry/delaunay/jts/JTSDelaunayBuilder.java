@@ -20,6 +20,9 @@ import org.locationtech.jts.triangulate.quadedge.Vertex;
  * <a href="https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/triangulate/DelaunayTriangulationBuilder.java">
  * JTSDelaunayBuilder</a>
  * for mop test framework, etc.
+ *
+ * @author palisades dot lakes at gmail dot com
+ * @version 2026-12-11
  */
 public final class JTSDelaunayBuilder implements DelaunayBuilder {
 
@@ -35,8 +38,7 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 	//--------------------------------------------------------------------
 
 	@Override
-	public final Color color () {
-		return Color.web("#FF222288"); }
+	public final Color color () { return Color.web("#88888888"); }
 
 	//--------------------------------------------------------------------
 
