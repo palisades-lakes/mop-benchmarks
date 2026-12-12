@@ -13,7 +13,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * <code>Map<TwoSimplex,X</code> caches.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-10
+ * @version 2026-12-11
  */
 
 public final record Face (TwoSimplex simplex,
@@ -40,14 +40,11 @@ public final record Face (TwoSimplex simplex,
   public final int hashCode () { return simplex().hashCode(); }
 
   public final boolean equals (final Face that) {
-    return (this == that) || (simplex().equals(that.simplex())); }
+    return (this == that) || (simplex==that.simplex); }
 
   @Override
   public final boolean equals (final Object that) {
-    return (this == that)
-      || ((that instanceof Face)
-      &&
-      simplex().equals(((Face) that).simplex())); }
+    return equals((Face) that); }
 
   //--------------------------------------------------------------------
   // construction

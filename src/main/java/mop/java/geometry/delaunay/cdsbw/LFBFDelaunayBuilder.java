@@ -199,35 +199,31 @@ public final class LFBFDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-//  private final Set<Face> visited = new HashSet<>();
-//  private final Stack<Face> toVisit = new Stack<>();
-
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.<br>
-   * Last face, breadth first search.<br>
+   * Last face, iterative breadth first search.<br>
    * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
   private final Face locate (final ZeroSimplex site,
                              final VectorD2 p) {
-//    visited.clear();
-//    toVisit.clear();
     final Set<Face> visited = new HashSet<>(8);
-    final Deque<Face> toVisit = new ArrayDeque<>();
-    toVisit.push(lastFace());
+    final Deque<Face> toVisit = new ArrayDeque<>(8);
+    toVisit.addLast(lastFace());
     while (! toVisit.isEmpty()) {
-      final Face f = toVisit.pop();
+      final Face f = toVisit.removeLast();
       if (visited.add(f)) {
         final TriangleR2 pr = f.predicate();
         if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = edgeFace(f.e10());
-        if (null != rf10) { toVisit.push(rf10); }
+        if (null != rf10) { toVisit.addLast(rf10); }
         final Face rf21 = edgeFace(f.e21());
-        if (null != rf21) { toVisit.push(rf21); }
+        if (null != rf21) { toVisit.addLast(rf21); }
         final Face rf02 = edgeFace(f.e02());
-        if (null != rf02) { toVisit.push(rf02); }
+        if (null != rf02) { toVisit.addLast(rf02); }
       } }
+
     throw new UnsupportedOperationException(
       site + " -> " + p +
         "\noutside all the circumcircles of the mesh:\n"
@@ -371,4 +367,3 @@ public final class LFBFDelaunayBuilder implements DelaunayBuilder {
 //--------------------------------------------------------------------
 } // end class
 //--------------------------------------------------------------------
-

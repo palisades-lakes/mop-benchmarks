@@ -199,9 +199,6 @@ public final class LFDFDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-//  private final Set<Face> visited = new HashSet<>();
-//  private final Stack<Face> toVisit = new Stack<>();
-
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.<br>
    * Last face, depth first search.<br>
@@ -210,8 +207,6 @@ public final class LFDFDelaunayBuilder implements DelaunayBuilder {
 
   private final Face locate (final ZeroSimplex site,
                              final VectorD2 p) {
-//    visited.clear();
-//    toVisit.clear();
     final Set<Face> visited = new HashSet<>(8);
     final Deque<Face> toVisit = new ArrayDeque<>();
     toVisit.push(lastFace());
@@ -371,4 +366,3 @@ public final class LFDFDelaunayBuilder implements DelaunayBuilder {
 //--------------------------------------------------------------------
 } // end class
 //--------------------------------------------------------------------
-

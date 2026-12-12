@@ -4,7 +4,7 @@
 (ns mop.delaunay.time
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-10"}
+   :version "2026-12-11"}
 
   (:require
    [clojure.java.io :as io]
@@ -25,6 +25,7 @@
    ;md/make-qedge
    ;md/make-gg4
    ;md/make-eager
+   md/make-lfbf
    md/make-robust
    md/make-lfdf
    md/make-lfbf
@@ -32,7 +33,7 @@
 
 ;;----------------------------------------------------------------
 (println)
-(mct/seconds "eager D2BF2"
+(mct/seconds "iterative breadth first"
   (let [name "time-uniform"
         file (md/output-file "output" name)
         pointGenerator (Generators/vectorD2Generator
