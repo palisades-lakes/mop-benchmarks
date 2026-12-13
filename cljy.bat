@@ -1,12 +1,14 @@
 @echo off
 :: palisades dot lakes at gmail dot com
-:: 2026-12-10
+:: 2026-12-13
 
 set UNWARN=--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
 
-set XMX=
+::set XMX=
 ::set XMX=-Xms29g -Xmx29g -Xmn11g
-::set XMX=-Xms48g -Xmx48g -Xmn16g
+::set XMX=-Xms32g -Xmx32g
+::set XMX=-Xms48g -Xmx48g
+set XMX=-Xms52g -Xmx52g
 
 set OPENS=--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.desktop/javax.imageio=ALL-UNNAMED --add-opens java.desktop/javax.imageio.plugins.tiff=ALL-UNNAMED --add-opens java.desktop/com.sun.imageio.plugins.tiff=ALL-UNNAMED --add-opens java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED
 
@@ -26,4 +28,3 @@ set CMD=%JAVA% %UNWARN% -ea %PROF% %XMX% %SERIALIZED_FNS% %OPENS% %CP% %CLJOPTS%
 
 ::echo %CMD%
 %CMD%
-

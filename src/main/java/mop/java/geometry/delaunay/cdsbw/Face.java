@@ -40,7 +40,7 @@ public final record Face (TwoSimplex simplex,
   public final int hashCode () { return simplex().hashCode(); }
 
   public final boolean equals (final Face that) {
-    return (this == that) || (simplex==that.simplex); }
+    return (this == that) || (simplex == that.simplex); }
 
   @Override
   public final boolean equals (final Object that) {

@@ -1,10 +1,10 @@
 package mop.java.geometry.delaunay.cdsbw;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,7 +64,7 @@ import mop.java.jfx.JFX;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-11
+ * @version 2026-12-12
  */
 
 public final class LFBFDelaunayBuilder implements DelaunayBuilder {
@@ -199,16 +199,16 @@ public final class LFBFDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-  /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.<br>
+/** Find a face whose circumcircle contains the embedding of
+ * <code>z</code>.<br>
    * Last face, iterative breadth first search.<br>
-   * Assuming <code>p</code> is the embedding of <code>site</code>.
-   */
+ * Assuming <code>p</code> is the embedding of <code>site</code>.
+ */
 
-  private final Face locate (final ZeroSimplex site,
-                             final VectorD2 p) {
+private final Face locate (final ZeroSimplex site,
+                           final VectorD2 p) {
     final Set<Face> visited = new HashSet<>(8);
-    final Deque<Face> toVisit = new ArrayDeque<>(8);
+    final Deque<Face> toVisit = new LinkedList<>();
     toVisit.addLast(lastFace());
     while (! toVisit.isEmpty()) {
       final Face f = toVisit.removeLast();
@@ -217,152 +217,155 @@ public final class LFBFDelaunayBuilder implements DelaunayBuilder {
         if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = edgeFace(f.e10());
-        if (null != rf10) { toVisit.addLast(rf10); }
+        if (! ((null == rf10) || visited.contains(rf10))) {
+          toVisit.addLast(rf10); }
         final Face rf21 = edgeFace(f.e21());
-        if (null != rf21) { toVisit.addLast(rf21); }
+        if (! (null == rf21) || visited.contains(rf21)) {
+          toVisit.addLast(rf21); }
         final Face rf02 = edgeFace(f.e02());
-        if (null != rf02) { toVisit.addLast(rf02); }
+        if (! ((null == rf02) || visited.contains(rf02))) {
+          toVisit.addLast(rf02); }
       } }
 
-    throw new UnsupportedOperationException(
-      site + " -> " + p +
-        "\noutside all the circumcircles of the mesh:\n"
-        + this); }
+  throw new UnsupportedOperationException(
+    site + " -> " + p +
+      "\noutside all the circumcircles of the mesh:\n"
+      + this); }
 
-  //--------------------------------------------------------------------
-  // DelaunayBuilder
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
+// DelaunayBuilder
+//--------------------------------------------------------------------
 
-  @Override
-  public final Color color () {
-    final TriangleR2 pred = faces().iterator().next().predicate();
-    return JFX.colorbrewer((pred instanceof TriangleD2) ? 5 : 6); }
+@Override
+public final Color color () {
+  final TriangleR2 pred = faces().iterator().next().predicate();
+  return JFX.colorbrewer((pred instanceof TriangleD2) ? 5 : 6); }
 
-  //--------------------------------------------------------------------
-  // The current mesh
-  //--------------------------------------------------------------------
-  // TODO: Is Set/Map a good idea?
-  //  Begin with that to enable some simple tests.
-  // TODO: use sets/maps with soft references?
-  // TODO: extract embedding keys when needed?
+//--------------------------------------------------------------------
+// The current mesh
+//--------------------------------------------------------------------
+// TODO: Is Set/Map a good idea?
+//  Begin with that to enable some simple tests.
+// TODO: use sets/maps with soft references?
+// TODO: extract embedding keys when needed?
 
-  private final Set<ZeroSimplex> _zeroSimplexes = new HashSet<>();
-  @Override
-  public final Set<ZeroSimplex> zeroSimplexes () { return _zeroSimplexes; }
+private final Set<ZeroSimplex> _zeroSimplexes = new HashSet<>();
+@Override
+public final Set<ZeroSimplex> zeroSimplexes () { return _zeroSimplexes; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  private final Set<Face> _faces = new HashSet<>();
+private final Set<Face> _faces = new HashSet<>();
 
-  public final Set<Face> faces () { return _faces; }
+public final Set<Face> faces () { return _faces; }
 
-  @Override
-  public final Set<TwoSimplex> twoSimplexes () {
-    final Set<TwoSimplex> s2 = new HashSet<>(faces().size());
-    for (final Face f : faces()) { s2.add(f.simplex()); }
-    return s2; }
+@Override
+public final Set<TwoSimplex> twoSimplexes () {
+  final Set<TwoSimplex> s2 = new HashSet<>(faces().size());
+  for (final Face f : faces()) { s2.add(f.simplex()); }
+  return s2; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _embedding
-    = new HashMap<>();
-  @Override
-  public final Map<ZeroSimplex, VectorD2> embedding () {
-    return _embedding; }
+private final Map<ZeroSimplex, VectorD2> _embedding
+  = new HashMap<>();
+@Override
+public final Map<ZeroSimplex, VectorD2> embedding () {
+  return _embedding; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _preparedSites
-    = new HashMap<>();
-  // TODO: returning mutable map!!!!
-  @Override
-  public final Map<ZeroSimplex, VectorD2> preparedSites () {
-    return _preparedSites; }
+private final Map<ZeroSimplex, VectorD2> _preparedSites
+  = new HashMap<>();
+// TODO: returning mutable map!!!!
+@Override
+public final Map<ZeroSimplex, VectorD2> preparedSites () {
+  return _preparedSites; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  private List<ZeroSimplex> _sortedSiteKeys;
-  @Override
-  public final List<ZeroSimplex> sortedSiteKeys () {
-    return _sortedSiteKeys; }
+private List<ZeroSimplex> _sortedSiteKeys;
+@Override
+public final List<ZeroSimplex> sortedSiteKeys () {
+  return _sortedSiteKeys; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  @Override
-  public final void
-  prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
-    DelaunayBuilder.super.prepareSites(sites);
-    final List<ZeroSimplex> keys =
-      new ArrayList<>(preparedSites().keySet());
-    keys.sort(
-      (z0, z1) -> embedding(z0).compareTo(embedding(z1)));
-    _sortedSiteKeys = keys; }
+@Override
+public final void
+prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
+  DelaunayBuilder.super.prepareSites(sites);
+  final List<ZeroSimplex> keys =
+    new ArrayList<>(preparedSites().keySet());
+  keys.sort(
+    (z0, z1) -> embedding(z0).compareTo(embedding(z1)));
+  _sortedSiteKeys = keys; }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  @Override
-  public final void insert (final ZeroSimplex site) {
-    if (zeroSimplexes().contains(site)) { return; }
-    final VectorD2 p = embedding(site);
-    final Face f = locate(site, p);
-    insertSite(f, site, p); }
+@Override
+public final void insert (final ZeroSimplex site) {
+  if (zeroSimplexes().contains(site)) { return; }
+  final VectorD2 p = embedding(site);
+  final Face f = locate(site, p);
+  insertSite(f, site, p); }
 
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
 
-  @Override
-  public final void initialize (final TriangleMesh mesh) {
-    // check for any previous initialization
-    assert embedding().isEmpty();
-    assert zeroSimplexes().isEmpty();
-    assert twoSimplexes().isEmpty();
-    embed(mesh);
-    final var c = (SimplicialComplex2D) mesh.cmplx();
-    zeroSimplexes().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) {
-      addFace(Face.make(f,predicateBuilder(),embedding())); } }
+@Override
+public final void initialize (final TriangleMesh mesh) {
+  // check for any previous initialization
+  assert embedding().isEmpty();
+  assert zeroSimplexes().isEmpty();
+  assert twoSimplexes().isEmpty();
+  embed(mesh);
+  final var c = (SimplicialComplex2D) mesh.cmplx();
+  zeroSimplexes().addAll(c.vertices());
+  for (final TwoSimplex f : c.faces()) {
+    addFace(Face.make(f,predicateBuilder(),embedding())); } }
 
-  @Override
-  public final String name () {
-    final Face f = faces().iterator().next();
-    final TriangleR2 p = f.predicate();
-    return DelaunayBuilder.super.name() + ":" + p.name(); }
+@Override
+public final String name () {
+  final Face f = faces().iterator().next();
+  final TriangleR2 p = f.predicate();
+  return DelaunayBuilder.super.name() + ":" + p.name(); }
 
-  //--------------------------------------------------------------------
-  // Object
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
+// Object
+//--------------------------------------------------------------------
 
-  @Override
-  public String toString () {
-    return DelaunayBuilder.toString(this); }
+@Override
+public String toString () {
+  return DelaunayBuilder.toString(this); }
 
-  //--------------------------------------------------------------------
-  // construction
-  //--------------------------------------------------------------------
+//--------------------------------------------------------------------
+// construction
+//--------------------------------------------------------------------
 
-  private LFBFDelaunayBuilder
-    (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-       predicateBuilder) {
-    _predicateBuilder = predicateBuilder; }
+private LFBFDelaunayBuilder
+  (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
+     predicateBuilder) {
+  _predicateBuilder = predicateBuilder; }
 
-  /** Use <code>mesh</code> as the initial frame for the builder.
-   * TODO: check that it's delaunay.
-   */
-  public static final LFBFDelaunayBuilder
-  eagerD2 (final TriangleMesh mesh) {
-    final LFBFDelaunayBuilder b =
-      new LFBFDelaunayBuilder(TriangleD2Eager::from);
-    b.initialize(mesh);
-    return b; }
+/** Use <code>mesh</code> as the initial frame for the builder.
+ * TODO: check that it's delaunay.
+ */
+public static final LFBFDelaunayBuilder
+eagerD2 (final TriangleMesh mesh) {
+  final LFBFDelaunayBuilder b =
+    new LFBFDelaunayBuilder(TriangleD2Eager::from);
+  b.initialize(mesh);
+  return b; }
 
-  /** Use <code>mesh</code> as the initial frame for the builder.
-   * TODO: check that it's delaunay.
-   */
-  public static final LFBFDelaunayBuilder
-  robust (final TriangleMesh mesh) {
-    final LFBFDelaunayBuilder b =
-      new LFBFDelaunayBuilder(TriangleD2BF2::from);
-    b.initialize(mesh);
-    return b; }
+/** Use <code>mesh</code> as the initial frame for the builder.
+ * TODO: check that it's delaunay.
+ */
+public static final LFBFDelaunayBuilder
+robust (final TriangleMesh mesh) {
+  final LFBFDelaunayBuilder b =
+    new LFBFDelaunayBuilder(TriangleD2BF2::from);
+  b.initialize(mesh);
+  return b; }
 
 //--------------------------------------------------------------------
 } // end class

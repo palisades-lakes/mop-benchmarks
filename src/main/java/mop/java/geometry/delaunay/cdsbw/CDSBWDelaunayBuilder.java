@@ -1,6 +1,8 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -62,7 +64,7 @@ import mop.java.jfx.JFX;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-11
+ * @version 2026-12-13
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
@@ -197,37 +199,64 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-  private final Face locate (final VectorD2 p,
-                             final Set<Face> visited,
-                             final Face f) {
-    if (null == f) { return null; }
-    if (visited.add(f)) {
-      final TriangleR2 pr = f.predicate();
-      if (0 < pr.inCircle(p)) { return f; }
-      final Face f10 = locate(p,visited,edgeFace(f.e10()));
-      if (null != f10) { return f10; }
-      final Face f21 = locate(p,visited,edgeFace(f.e21()));
-      if (null != f21) { return f21; }
-      return locate(p, visited, edgeFace(f.e02())); }
-    return null; }
-
   /** Find a face whose circumcircle contains the embedding of
    * <code>z</code>.<br>
-   * Last face, recursive breadth first search.<br>
+   * Last face, iterative breadth first search.<br>
    * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
   private final Face locate (final ZeroSimplex site,
                              final VectorD2 p) {
-    final Set<Face> visited = new HashSet<>();
-    final Face f = locate(p,visited,lastFace());
-    if (null != f) { return f; }
+    final Set<Face> visited = new HashSet<>(8);
+    final Deque<Face> toVisit = new ArrayDeque<>(8);
+    toVisit.addLast(lastFace());
+    while (! toVisit.isEmpty()) {
+      final Face f = toVisit.removeLast();
+      if (visited.add(f)) {
+        final TriangleR2 pr = f.predicate();
+        if (0 < pr.inCircle(p)) { return f; }
+
+        final Face rf10 = edgeFace(f.e10());
+        if (! ((null == rf10) || visited.contains(rf10))) {
+          toVisit.addLast(rf10); }
+        final Face rf21 = edgeFace(f.e21());
+        if (! (null == rf21) || visited.contains(rf21)) {
+          toVisit.addLast(rf21); }
+        final Face rf02 = edgeFace(f.e02());
+        if (! ((null == rf02) || visited.contains(rf02))) {
+          toVisit.addLast(rf02); }
+      } }
+
     throw new UnsupportedOperationException(
       site + " -> " + p +
         "\noutside all the circumcircles of the mesh:\n"
         + this); }
 
 
+//  private final Face locate (final ZeroSimplex site,
+//                             final VectorD2 p) {
+//    final Set<Face> visited = new HashSet<>(8);
+//    final Deque<Face> toVisit = new ArrayDeque<>(8);
+//    toVisit.addLast(lastFace());
+//    while (! toVisit.isEmpty()) {
+//      final Face f = toVisit.removeLast();
+//      if (visited.add(f)) {
+//        final TriangleR2 pr = f.predicate();
+//        if (0 < pr.inCircle(p)) { return f; }
+//
+//        final Face rf10 = edgeFace(f.e10());
+//        if (null != rf10) { toVisit.addLast(rf10); }
+//        final Face rf21 = edgeFace(f.e21());
+//        if (null != rf21) { toVisit.addLast(rf21); }
+//        final Face rf02 = edgeFace(f.e02());
+//        if (null != rf02) { toVisit.addLast(rf02); }
+//      } }
+//
+//    throw new UnsupportedOperationException(
+//      site + " -> " + p +
+//        "\noutside all the circumcircles of the mesh:\n"
+//        + this); }
+//
   //--------------------------------------------------------------------
   // DelaunayBuilder
   //--------------------------------------------------------------------
