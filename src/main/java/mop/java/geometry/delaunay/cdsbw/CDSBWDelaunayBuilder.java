@@ -1,14 +1,13 @@
 package mop.java.geometry.delaunay.cdsbw;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
@@ -20,7 +19,6 @@ import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
-import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
 import mop.java.jfx.JFX;
 
@@ -64,10 +62,17 @@ import mop.java.jfx.JFX;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-13
+ * @version 2026-12-15
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
+
+  // not final to make construction easier....
+  // also makes it possible to change strategies partway
+  private Locator _locator;
+  private final void locator (final Locator locator) {
+     _locator = locator; }
+  private final Locator locator () { return _locator; }
 
   //--------------------------------------------------------------------
   // caches
@@ -89,28 +94,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final Map<DirectedOneSimplex,Face> edgeFace () {
     return _edgeFace; }
 
-  private final Face edgeFace (final DirectedOneSimplex e) {
+  final Face edgeFace (final DirectedOneSimplex e) {
     return edgeFace().get(e); }
-
-  //--------------------------------------------------------------------
-  /** map a directed edge to the other vertex of its face,
-   * if there is one.
-   */
-
-  private static final ZeroSimplex
-  oppositeVertex (final Face f,
-                  final DirectedOneSimplex e) {
-    // assuming e is one of the edges of f,
-    // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
-    final ZeroSimplex e0 = e.z0();
-    final ZeroSimplex f0 = f.z0();
-    final ZeroSimplex f1 = f.z1();
-    final ZeroSimplex f2 = f.z2();
-    if (e0 == f0) { return f2; }
-    if (e0 == f1) { return f0; }
-    if (e0 == f2) { return f1; }
-    throw new UnsupportedOperationException(
-      e + " not an edge of " + f); }
 
   //--------------------------------------------------------------------
 
@@ -127,29 +112,21 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     edgeFace().remove(f.e20()); }
 
   //--------------------------------------------------------------------
-
-  private Face _lastFace;
-  private final Face lastFace () {return _lastFace; }
-  private final void lastFace (final Face f) { _lastFace = f; }
-
-  //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
    * <br>
    * Throw an exception if triangle already present.
-   * TODO: Ignore repeated additions of the same triangle?
    */
 
   private final void addFace (final Face f) {
     updateCaches(f);
     faces().add(f);
-    lastFace(f); }
+    locator().addFace(f); }
 
   //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
 
   private final void deleteFace (final Face f) {
-    //assert faces().contains(f) : f + "\n" + faces();
-    // TODO: is this necessary?
+    locator().deleteFace(f);
     clearCaches(f);
     faces().remove(f); }
 
@@ -173,7 +150,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     if (null != rf) {
       final TriangleR2 pr = rf.predicate();
       if (0 < pr.inCircle(p)) {
-        final ZeroSimplex x = oppositeVertex(rf,re);
+        final ZeroSimplex x = rf.oppositeVertex(re);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
         digCavity(DirectedOneSimplex.make(x,re.z1()), site, p);
@@ -199,64 +176,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     digCavity(e21,site,p);
     digCavity(e02,site,p); }
 
-  /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.<br>
-   * Last face, iterative breadth first search.<br>
-   * Assuming <code>p</code> is the embedding of <code>site</code>.
-   */
-
-  private final Face locate (final ZeroSimplex site,
-                             final VectorD2 p) {
-    final Set<Face> visited = new HashSet<>(8);
-    final Deque<Face> toVisit = new ArrayDeque<>(8);
-    toVisit.addLast(lastFace());
-    while (! toVisit.isEmpty()) {
-      final Face f = toVisit.removeLast();
-      if (visited.add(f)) {
-        final TriangleR2 pr = f.predicate();
-        if (0 < pr.inCircle(p)) { return f; }
-
-        final Face rf10 = edgeFace(f.e10());
-        if (! ((null == rf10) || visited.contains(rf10))) {
-          toVisit.addLast(rf10); }
-        final Face rf21 = edgeFace(f.e21());
-        if (! (null == rf21) || visited.contains(rf21)) {
-          toVisit.addLast(rf21); }
-        final Face rf02 = edgeFace(f.e02());
-        if (! ((null == rf02) || visited.contains(rf02))) {
-          toVisit.addLast(rf02); }
-      } }
-
-    throw new UnsupportedOperationException(
-      site + " -> " + p +
-        "\noutside all the circumcircles of the mesh:\n"
-        + this); }
-
-
-//  private final Face locate (final ZeroSimplex site,
-//                             final VectorD2 p) {
-//    final Set<Face> visited = new HashSet<>(8);
-//    final Deque<Face> toVisit = new ArrayDeque<>(8);
-//    toVisit.addLast(lastFace());
-//    while (! toVisit.isEmpty()) {
-//      final Face f = toVisit.removeLast();
-//      if (visited.add(f)) {
-//        final TriangleR2 pr = f.predicate();
-//        if (0 < pr.inCircle(p)) { return f; }
-//
-//        final Face rf10 = edgeFace(f.e10());
-//        if (null != rf10) { toVisit.addLast(rf10); }
-//        final Face rf21 = edgeFace(f.e21());
-//        if (null != rf21) { toVisit.addLast(rf21); }
-//        final Face rf02 = edgeFace(f.e02());
-//        if (null != rf02) { toVisit.addLast(rf02); }
-//      } }
-//
-//    throw new UnsupportedOperationException(
-//      site + " -> " + p +
-//        "\noutside all the circumcircles of the mesh:\n"
-//        + this); }
-//
   //--------------------------------------------------------------------
   // DelaunayBuilder
   //--------------------------------------------------------------------
@@ -332,7 +251,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final void insert (final ZeroSimplex site) {
     if (zeroSimplexes().contains(site)) { return; }
     final VectorD2 p = embedding(site);
-    final Face f = locate(site, p);
+    final Face f = locator().locate(p);
     insertSite(f, site, p); }
 
   //--------------------------------------------------------------------
@@ -353,7 +272,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public final String name () {
     final Face f = faces().iterator().next();
     final TriangleR2 p = f.predicate();
-    return DelaunayBuilder.super.name() + ":" + p.name(); }
+    return DelaunayBuilder.super.name()
+      + ":" + p.name()
+      + ":" + locator().name(); }
 
   //--------------------------------------------------------------------
   // Object
@@ -368,29 +289,32 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   private CDSBWDelaunayBuilder
-    (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
-       predicateBuilder) {
-    _predicateBuilder = predicateBuilder; }
+    (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>predicateBuilder) {
+    _predicateBuilder = predicateBuilder;  }
 
   /** Use <code>mesh</code> as the initial frame for the builder.
    * TODO: check that it's delaunay.
    */
   public static final CDSBWDelaunayBuilder
-  eagerD2 (final TriangleMesh mesh) {
+  make (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
+        final Function<CDSBWDelaunayBuilder,Locator> locatorBuilder) {
     final CDSBWDelaunayBuilder b =
-      new CDSBWDelaunayBuilder(TriangleD2Eager::from);
-    b.initialize(mesh);
+      new CDSBWDelaunayBuilder(predicateBuilder);
+    b.locator(locatorBuilder.apply(b));
     return b; }
 
-  /** Use <code>mesh</code> as the initial frame for the builder.
-   * TODO: check that it's delaunay.
-   */
-  public static final CDSBWDelaunayBuilder
-  robust (final TriangleMesh mesh) {
-    final CDSBWDelaunayBuilder b =
-      new CDSBWDelaunayBuilder(TriangleD2BF2::from);
-    b.initialize(mesh);
-    return b; }
+  public static final List<BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>>
+  PREDICATE_BUILDERS = List.of(
+    // TriangleD2Eager::from,
+    //TriangleBF2::from,
+    TriangleD2BF2::from);
+
+  public static final List<Function<CDSBWDelaunayBuilder,Locator>>
+  LOCATOR_BUILDERS = List.of(
+    LFDSLocator::make,
+    LFRDSLocator::make,
+    LFDQLocator::make,
+    LFRDQLocator::make);
 
 //--------------------------------------------------------------------
 } // end class

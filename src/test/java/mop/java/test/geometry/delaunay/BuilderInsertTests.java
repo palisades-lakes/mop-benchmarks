@@ -10,9 +10,6 @@ import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.Generators;
 import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Util;
-import mop.java.geometry.delaunay.cdsbw.CDSBWDelaunayBuilder;
-import mop.java.geometry.delaunay.cdsbw.LFBFDelaunayBuilder;
-import mop.java.geometry.delaunay.cdsbw.LFDFDelaunayBuilder;
 import mop.java.geometry.delaunay.gg4.GG4SubdivisionBuilder;
 import mop.java.geometry.delaunay.hedge.HLischinskiIncrementalBuilder;
 import mop.java.geometry.delaunay.jts.JTSDelaunayBuilder;
@@ -29,7 +26,7 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-11
+ * @version 202-12-15
  */
 
 public final class BuilderInsertTests {
@@ -130,12 +127,6 @@ public final class BuilderInsertTests {
   private static final List<Function<TriangleMesh, DelaunayBuilder>>
     delaunayMakers =
     List.of(
-      CDSBWDelaunayBuilder::eagerD2,
-      CDSBWDelaunayBuilder::robust,
-      LFDFDelaunayBuilder::eagerD2,
-      LFDFDelaunayBuilder::robust,
-      LFBFDelaunayBuilder::eagerD2,
-      LFBFDelaunayBuilder::robust,
       HLischinskiIncrementalBuilder::make,
       QLischinskiIncrementalBuilder::make,
       GG4SubdivisionBuilder::make,
@@ -144,10 +135,10 @@ public final class BuilderInsertTests {
 
   @Test
   public final void runTests () {
-    for (final Function<TriangleMesh,DelaunayBuilder> maker :
+    for (final Function<TriangleMesh,DelaunayBuilder> delaunayMaker :
       delaunayMakers) {
-      onePoint(maker);
-      uniform01(maker); } }
+      onePoint(delaunayMaker);
+      uniform01(delaunayMaker); } }
 
   //--------------------------------------------------------------------
 }

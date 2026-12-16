@@ -4,7 +4,7 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-11"}
+   :version "2026-12-15"}
 
   (:require
    [mop.commons.time :as mct]
@@ -20,17 +20,9 @@
 ;;----------------------------------------------------------------
 ;; call mvn -q install && cljfx src\scripts\clojure\mop\delaunay\check.clj
 ;;----------------------------------------------------------------
+
 (def builder-makers
-  [
-   ;md/make-jts
-   ;md/make-hedge
-   ;md/make-qedge
-   ;md/make-gg4
-   ;md/make-eager
-   md/make-robust
-   md/make-lfdf
-   md/make-lfbf
-   ])
+  (concat (md/cdsbw-builders) md/edge-builders))
 
 ;;----------------------------------------------------------------
 
@@ -46,6 +38,7 @@
           frame (Util/triangleFrame ^Iterable sites)
           exclude (.vertices (.cmplx frame))
           builders (map (fn [maker] (maker frame)) builder-makers)
+          _(println builders)
           sites (Util/siteMap (into #{} sites))
           children (doall (map #(md/triangulate % sites exclude) builders))
           _ (println)

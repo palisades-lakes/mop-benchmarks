@@ -4,7 +4,7 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-11"}
+   :version "2026-12-15"}
 
   (:require
    [clojure.java.io :as io]
@@ -17,8 +17,7 @@
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay DelaunayBuilder Util]
-   [mop.java.geometry.delaunay.cdsbw
-    CDSBWDelaunayBuilder LFBFDelaunayBuilder LFDFDelaunayBuilder]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
    [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
    [mop.java.geometry.delaunay.jts JTSDelaunayBuilder]
@@ -50,19 +49,25 @@
   (QLischinskiIncrementalBuilder/make frame))
 (defn make-gg4 ^DelaunayBuilder [^TriangleMesh frame]
   (GG4SubdivisionBuilder/make frame))
-(defn make-eager ^DelaunayBuilder [^TriangleMesh frame]
-  (CDSBWDelaunayBuilder/eagerD2 frame))
-(defn make-robust ^DelaunayBuilder [^TriangleMesh frame]
-  (CDSBWDelaunayBuilder/robust frame))
-(defn make-lfdf ^DelaunayBuilder [^TriangleMesh frame]
-  (LFDFDelaunayBuilder/robust frame))
-(defn make-lfbf ^DelaunayBuilder [^TriangleMesh frame]
-  (LFBFDelaunayBuilder/robust frame))
+(def edge-builders [make-jts make-hedge make-qedge make-gg4])
+
+(defn cdsbw-builders []
+  (flatten
+    (mapv
+    (fn [p]
+      (mapv
+        (fn [l]
+          (fn [frame]
+            (let [b (CDSBWDelaunayBuilder/make p l)]
+              (.initialize b frame)
+              b)))
+        CDSBWDelaunayBuilder/LOCATOR_BUILDERS))
+    CDSBWDelaunayBuilder/PREDICATE_BUILDERS)))
 
 ;;------------------------------------------------------------------------------
 
 (defn ^String builder-count-string [^DelaunayBuilder builder n]
-  (String/format "%-36s %7d" (to-array [(.name builder) n])))
+  (String/format "%-50s %7d" (to-array [(.name builder) n])))
 
 ;;------------------------------------------------------------------------------
 
@@ -89,4 +94,3 @@
     (Util/edgeCoordinates mesh exclude)
     (.color builder)
     (.name builder)))
-

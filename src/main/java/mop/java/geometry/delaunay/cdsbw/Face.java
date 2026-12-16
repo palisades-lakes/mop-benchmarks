@@ -30,6 +30,27 @@ public final record Face (TwoSimplex simplex,
   public final ZeroSimplex z2 () { return simplex.z2(); }
 
   //--------------------------------------------------------------------
+  /** map a directed edge to the other vertex of its face,
+   * if there is one.
+   * <br>
+   * could be in TwoSimplex.
+   */
+
+  public  final ZeroSimplex
+  oppositeVertex (final DirectedOneSimplex e) {
+    // assuming e is one of the edges of f,
+    // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
+    final ZeroSimplex e0 = e.z0();
+    final ZeroSimplex f0 = z0();
+    final ZeroSimplex f1 = z1();
+    final ZeroSimplex f2 = z2();
+    if (e0 == f0) { return f2; }
+    if (e0 == f1) { return f0; }
+    if (e0 == f2) { return f1; }
+    throw new UnsupportedOperationException(
+      e + " not an edge of " + this); }
+
+  //--------------------------------------------------------------------
   // Object
   //--------------------------------------------------------------------
 
