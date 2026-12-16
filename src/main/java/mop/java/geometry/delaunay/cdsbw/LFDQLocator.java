@@ -49,7 +49,6 @@ public final class LFDQLocator implements Locator {
   public final Face locate (final VectorD2 p) {
     final Set<Face> visited = new HashSet<>(16);
     final Queue<Face> toVisit = new ArrayDeque<>(32);
-    // reverse stack
     toVisit.add(lastFace());
     while (! toVisit.isEmpty()) {
       final Face f = toVisit.remove();
@@ -58,12 +57,12 @@ public final class LFDQLocator implements Locator {
         if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = builder().edgeFace(f.e10());
+        final Face rf21 = builder().edgeFace(f.e21());
+        final Face rf02 = builder().edgeFace(f.e02());
         if (! ((null == rf10) || visited.contains(rf10))) {
           toVisit.add(rf10); }
-        final Face rf21 = builder().edgeFace(f.e21());
         if (! (null == rf21) || visited.contains(rf21)) {
           toVisit.add(rf21); }
-        final Face rf02 = builder().edgeFace(f.e02());
         if (! ((null == rf02) || visited.contains(rf02))) {
           toVisit.add(rf02); }
       } }

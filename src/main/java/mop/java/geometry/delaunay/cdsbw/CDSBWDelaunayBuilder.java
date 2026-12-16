@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+import clojure.lang.IFn;
 import javafx.scene.paint.Color;
 import mop.java.cmplx.DirectedOneSimplex;
 import mop.java.cmplx.SimplicialComplex2D;
@@ -21,6 +22,7 @@ import mop.java.geometry.triangle.TriangleD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
 import mop.java.geometry.triangle.TriangleR2;
 import mop.java.jfx.JFX;
+import mop.java.util.IFnBiFunction;
 
 /** Delaunay triangulation, after
  * Cheng, Dey, Shewchuk discussion of Boyer-Watson, <br>
@@ -301,6 +303,19 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     final CDSBWDelaunayBuilder b =
       new CDSBWDelaunayBuilder(predicateBuilder);
     b.locator(locatorBuilder.apply(b));
+    return b; }
+
+  /** Use <code>mesh</code> as the initial frame for the builder.
+   * TODO: check that it's delaunay.
+   */
+  @SuppressWarnings("unchecked")
+  public static final CDSBWDelaunayBuilder
+  make (final IFn predicateBuilder,
+        final IFn locatorBuilder) {
+    // TODO: replace java functions by IFn?
+    final CDSBWDelaunayBuilder b =
+      new CDSBWDelaunayBuilder(IFnBiFunction.wrap(predicateBuilder));
+    b.locator((Locator) locatorBuilder.invoke(b));
     return b; }
 
   public static final List<BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>>

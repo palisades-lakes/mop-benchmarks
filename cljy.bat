@@ -22,7 +22,7 @@ set CLJOPTS=-Dclojure.main.report=stderr
 
 set JAVA="%JAVA_HOME%\bin\java"
 
-set PROF=-agentpath:"C:\Program Files\YourKit Java Profiler 2026.9.167\bin\windows-x86-64\yjpagent.dll=_no_java_version_check"
+set PROF=-agentpath:"C:\Program Files\YourKit Java Profiler 2026.12.87\bin\windows-x86-64\yjpagent.dll=_no_java_version_check"
 
 set CMD=%JAVA% %UNWARN% -ea %PROF% %XMX% %SERIALIZED_FNS% %OPENS% %CP% %CLJOPTS% clojure.main %*
 
