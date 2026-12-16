@@ -33,7 +33,7 @@
                            (Doubles/uniformGenerator
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
-          nsites (* 128)
+          nsites (* 512)
           sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame ^Iterable sites)
           exclude (.vertices (.cmplx frame))

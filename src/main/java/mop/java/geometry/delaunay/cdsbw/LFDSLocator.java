@@ -12,10 +12,10 @@ import mop.java.geometry.triangle.TriangleR2;
  * <br>
  * This starts from the last face added to the triangulation and
  * does a depth first search, using an <code>ArraytDeque</code>
- * as a <code>Stack</code>
+ * as a stack.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-15
+ * @version 2026-12-16
  */
 
 public final class LFDSLocator implements Locator {
@@ -40,37 +40,51 @@ public final class LFDSLocator implements Locator {
   public final void deleteFace (final Face f) { }
 
   //--------------------------------------------------------------------
+
+  private int _maxVisited = 0;
+  @Override
+  public final int maxVisited () { return _maxVisited; }
+  private final void maxVisited (final int n) {
+    _maxVisited = Math.max(n,_maxVisited); }
+
+  private int _maxToVisit = 0;
+  @Override
+  public final int maxToVisit () { return _maxToVisit; }
+  private final void maxToVisit (final int n) {
+    _maxToVisit = Math.max(n,_maxToVisit); }
+
   /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.<br>
-   * Last face, iterative breadth first search.<br>
-   * Assuming <code>p</code> is the embedding of <code>site</code>.
+   * <code>p</code>.<br>
+   * Last face, iterative depth first search.<br>
    */
 
   public final Face locate (final VectorD2 p) {
-    final Set<Face> visited = new HashSet<>(16);
-    final Deque<Face> toVisit = new ArrayDeque<>(32);
-    // reverse stack
-    toVisit.push(lastFace());
+    final Set<Face> visited = new HashSet<>(128);
+    final Deque<Face> toVisit = new ArrayDeque<>(128);
+    toVisit.addFirst(lastFace());
     while (! toVisit.isEmpty()) {
-      final Face f = toVisit.pop();
+      maxToVisit(toVisit.size());
+      final Face f = toVisit.removeFirst();
       if (visited.add(f)) {
+        maxVisited(visited.size());
+
         final TriangleR2 pr = f.predicate();
         if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = builder().edgeFace(f.e10());
-        if (! ((null == rf10) || visited.contains(rf10))) {
-          toVisit.push(rf10); }
         final Face rf21 = builder().edgeFace(f.e21());
-        if (! (null == rf21) || visited.contains(rf21)) {
-          toVisit.push(rf21); }
         final Face rf02 = builder().edgeFace(f.e02());
+
+        if (! ((null == rf10) || visited.contains(rf10))) {
+          toVisit.addFirst(rf10); }
+        if (! ((null == rf21) || visited.contains(rf21))) {
+          toVisit.addFirst(rf21); }
         if (! ((null == rf02) || visited.contains(rf02))) {
-          toVisit.push(rf02); }
+          toVisit.addFirst(rf02); }
       } }
 
     throw new UnsupportedOperationException(
-      p + " outside all the circumcircles of the mesh:\n"
-        + this); }
+      p + " outside all the circumcircles of the mesh:\n" + this); }
 
   //--------------------------------------------------------------------
   // Object

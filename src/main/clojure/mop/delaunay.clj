@@ -4,7 +4,7 @@
 (ns mop.delaunay
   {:doc     "Utils related to delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-15"}
+   :version "2026-12-16"}
 
   (:require
    [clojure.java.io :as io]
@@ -14,6 +14,7 @@
    [java.time LocalDateTime]
    [java.time.format DateTimeFormatter]
    [java.util Collection Map Set]
+   [java.util.function BiFunction Function]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay DelaunayBuilder Util]
@@ -54,9 +55,9 @@
 (defn cdsbw-builders []
   (flatten
     (mapv
-    (fn [p]
+    (fn [^ BiFunction p]
       (mapv
-        (fn [l]
+        (fn [^Function l]
           (fn [frame]
             (let [b (CDSBWDelaunayBuilder/make p l)]
               (.initialize b frame)

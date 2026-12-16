@@ -238,6 +238,20 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
+  public final void initialize (final TriangleMesh mesh) {
+    // check for any previous initialization
+    assert embedding().isEmpty();
+    assert zeroSimplexes().isEmpty();
+    assert twoSimplexes().isEmpty();
+    embed(mesh);
+    final var c = (SimplicialComplex2D) mesh.cmplx();
+    zeroSimplexes().addAll(c.vertices());
+    for (final TwoSimplex f : c.faces()) {
+      addFace(Face.make(f,predicateBuilder(),embedding())); } }
+
+  //--------------------------------------------------------------------
+
+  @Override
   public final void
   prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
     DelaunayBuilder.super.prepareSites(sites);
@@ -259,16 +273,14 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final void initialize (final TriangleMesh mesh) {
-    // check for any previous initialization
-    assert embedding().isEmpty();
-    assert zeroSimplexes().isEmpty();
-    assert twoSimplexes().isEmpty();
-    embed(mesh);
-    final var c = (SimplicialComplex2D) mesh.cmplx();
-    zeroSimplexes().addAll(c.vertices());
-    for (final TwoSimplex f : c.faces()) {
-      addFace(Face.make(f,predicateBuilder(),embedding())); } }
+  public final void insertPreparedSites () {
+    DelaunayBuilder.super.insertPreparedSites();
+    System.out.println(locator() + " maxVisited=" + locator().maxVisited());
+    System.out.println(locator() + " maxToVisit=" + locator().maxToVisit());
+    System.out.println();
+  }
+
+  //--------------------------------------------------------------------
 
   @Override
   public final String name () {
@@ -284,7 +296,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public String toString () {
-    return DelaunayBuilder.toString(this); }
+    return name(); }
+    //return DelaunayBuilder.toString(this); }
 
   //--------------------------------------------------------------------
   // construction
@@ -325,11 +338,15 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     TriangleD2BF2::from);
 
   public static final List<Function<CDSBWDelaunayBuilder,Locator>>
-  LOCATOR_BUILDERS = List.of(
-    LFDSLocator::make,
-    LFRDSLocator::make,
-    LFDQLocator::make,
-    LFRDQLocator::make);
+  LOCATOR_BUILDERS =
+    List.of(
+      StackLocator::make
+    ,LFDSLocator::make
+    //,LFDQLocator::make
+    // reverse deque locators are slightly slower
+    // ,LFRDSLocator::make
+    // ,LFRDQLocator::make
+                            );
 
 //--------------------------------------------------------------------
 } // end class

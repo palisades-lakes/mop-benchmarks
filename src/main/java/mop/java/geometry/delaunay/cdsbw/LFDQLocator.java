@@ -1,8 +1,8 @@
 package mop.java.geometry.delaunay.cdsbw;
 
 import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
-import java.util.Queue;
 import java.util.Set;
 
 import mop.java.geometry.euclidean.VectorD2;
@@ -12,10 +12,10 @@ import mop.java.geometry.triangle.TriangleR2;
  * <br>
  * This starts from the last face added to the triangulation and
  * does a breadth first search, using an <code>ArraytDeque</code>
- * as a <code>Queue</code>
+ * as a queue.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-15
+ * @version 2026-12-16
  */
 
 public final class LFDQLocator implements Locator {
@@ -40,36 +40,51 @@ public final class LFDQLocator implements Locator {
   public final void deleteFace (final Face f) { }
 
   //--------------------------------------------------------------------
+
+  private int _maxVisited = 0;
+  @Override
+  public final int maxVisited () { return _maxVisited; }
+  private final void maxVisited (final int n) {
+    _maxVisited = Math.max(n,_maxVisited); }
+
+  private int _maxToVisit = 0;
+  @Override
+  public final int maxToVisit () { return _maxToVisit; }
+  private final void maxToVisit (final int n) {
+    _maxToVisit = Math.max(n,_maxToVisit); }
+
   /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.<br>
+   * <code>p</code>.<br>
    * Last face, iterative breadth first search.<br>
-   * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
   public final Face locate (final VectorD2 p) {
-    final Set<Face> visited = new HashSet<>(16);
-    final Queue<Face> toVisit = new ArrayDeque<>(32);
-    toVisit.add(lastFace());
+    final Set<Face> visited = new HashSet<>(128);
+    final Deque<Face> toVisit = new ArrayDeque<>(128);
+    toVisit.addLast(lastFace());
     while (! toVisit.isEmpty()) {
-      final Face f = toVisit.remove();
+      maxToVisit(toVisit.size());
+      final Face f = toVisit.removeFirst();
       if (visited.add(f)) {
+        maxVisited(visited.size());
+
         final TriangleR2 pr = f.predicate();
         if (0 < pr.inCircle(p)) { return f; }
 
         final Face rf10 = builder().edgeFace(f.e10());
         final Face rf21 = builder().edgeFace(f.e21());
         final Face rf02 = builder().edgeFace(f.e02());
+
         if (! ((null == rf10) || visited.contains(rf10))) {
-          toVisit.add(rf10); }
-        if (! (null == rf21) || visited.contains(rf21)) {
-          toVisit.add(rf21); }
+          toVisit.addLast(rf10); }
+        if (! ((null == rf21) || visited.contains(rf21))) {
+          toVisit.addLast(rf21); }
         if (! ((null == rf02) || visited.contains(rf02))) {
-          toVisit.add(rf02); }
+          toVisit.addLast(rf02); }
       } }
 
     throw new UnsupportedOperationException(
-      p + " outside all the circumcircles of the mesh:\n"
-        + this); }
+      p + " outside all the circumcircles of the mesh:\n" + this); }
 
   //--------------------------------------------------------------------
   // Object

@@ -32,6 +32,13 @@ public interface Locator {
    */
 
   public Face locate (final VectorD2 p);
+
+  //--------------------------------------------------------------------
+  // temp for debugging
+
+  public default int maxVisited () { return 0; }
+  public default int maxToVisit () { return 0; }
+
   //--------------------------------------------------------------------
   // Object
   //--------------------------------------------------------------------
