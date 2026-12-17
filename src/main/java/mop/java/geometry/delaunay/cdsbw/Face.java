@@ -92,26 +92,16 @@ public final class Face {
 
   public final void removeNeighbor (final Face f) {
     if (null != f) {
-      final ZeroSimplex f0 = f.z0();
-      final ZeroSimplex f1 = f.z1();
-      final ZeroSimplex f2 = f.z2();
-      final ZeroSimplex z0 = z0();
-      final ZeroSimplex z1 = z1();
-      final ZeroSimplex z2 = z2();
-      // TODO: assert f10 == f, etc
-      if (((z0==f1) && (z1 == f0))
-        || ((z0==f2) && (z1 == f1))
-        || ((z0==f0) && (z1 == f2))) { f10 = null; return; }
-      if (((z1==f1) && (z2 == f0))
-        || ((z1==f2) && (z2 == f1))
-        || ((z1==f0) && (z2 == f2))) { f21 = null; return; }
-      if (((z2==f1) && (z0 == f0))
-        || ((z2==f2) && (z0 == f1))
-        || ((z2==f0) && (z0 == f2))) { f02 = null; return; }
-
+      if (f==f10) { f10 = null; return; }
+      if (f==f21) { f21 = null; return; }
+      if (f==f02) { f02 = null; return; }
       throw new UnsupportedOperationException(
         f + " is not a neighbor of " + this); } }
 
+  public final void removeFromNeighbors () {
+      if (null!=f10) { f10.removeNeighbor(this); }
+      if (null!=f21) { f21.removeNeighbor(this); }
+      if (null!=f02) { f02.removeNeighbor(this); } }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,

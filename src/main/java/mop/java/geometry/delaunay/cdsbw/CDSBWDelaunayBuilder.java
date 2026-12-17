@@ -120,12 +120,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   private final void deleteFace (final Face f) {
     locator().deleteFace(f);
-    final Face f10 = f.f10();
-    if (null != f10) { f10.removeNeighbor(f); }
-    final Face f21 = f.f21();
-    if (null != f21) { f21.removeNeighbor(f); }
-    final Face f02 = f.f02();
-    if (null != f02) { f02.removeNeighbor(f); }
+    f.removeFromNeighbors();
     edgeFace().remove(f.e01());
     edgeFace().remove(f.e12());
     edgeFace().remove(f.e20());
@@ -143,6 +138,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
   /** Assuming <code>p</code> is the embedding of <code>site</code>. */
+  //TODO: pass 2 zeo simplexes rather than edge
   private final void digCavity (final DirectedOneSimplex re,
                                 final ZeroSimplex site,
                                 final VectorD2 p) {
