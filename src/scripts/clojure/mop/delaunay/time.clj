@@ -28,7 +28,7 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* 8 1024 1024)
+      nsites (* 4 1024 1024)
       name (str "time-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]

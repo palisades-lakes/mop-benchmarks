@@ -73,7 +73,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   // also makes it possible to change strategies partway
   private Locator _locator;
   private final void locator (final Locator locator) {
-     _locator = locator; }
+    _locator = locator; }
   private final Locator locator () { return _locator; }
 
   //--------------------------------------------------------------------
@@ -100,27 +100,24 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     return edgeFace().get(e); }
 
   //--------------------------------------------------------------------
-
-  private final void
-  updateCaches (final Face f) {
-    edgeFace().put(f.e01(),f);
-    edgeFace().put(f.e12(),f);
-    edgeFace().put(f.e20(),f); }
-
-  private final void
-  clearCaches (final Face f) {
-    edgeFace().remove(f.e01());
-    edgeFace().remove(f.e12());
-    edgeFace().remove(f.e20()); }
-
-  //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
    * <br>
    * Throw an exception if triangle already present.
    */
 
   private final void addFace (final Face f) {
-    updateCaches(f);
+    edgeFace().put(f.e01(),f);
+    edgeFace().put(f.e12(),f);
+    edgeFace().put(f.e20(),f);
+    final Face f10 = edgeFace(f.e10());
+    f.f10(f10);
+    if (null != f10) { f10.addNeighbor(f); }
+    final Face f21 = edgeFace(f.e21());
+    f.f21(f21);
+    if (null != f21) { f21.addNeighbor(f); }
+    final Face f02 = edgeFace(f.e02());
+    f.f02(f02);
+    if (null != f02) { f02.addNeighbor(f); }
     faces().add(f);
     locator().addFace(f); }
 
@@ -129,13 +126,24 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   private final void deleteFace (final Face f) {
     locator().deleteFace(f);
-    clearCaches(f);
+    f.f10(null); // not necessary
+    f.f21(null);
+    f.f02(null);
+    final Face f10 = edgeFace(f.e10());
+    if (null != f10) { f10.removeNeighbor(f); }
+    final Face f21 = edgeFace(f.e21());
+    if (null != f21) { f21.removeNeighbor(f); }
+    final Face f02 = edgeFace(f.e02());
+    if (null != f02) { f02.removeNeighbor(f); }
+    edgeFace().remove(f.e01());
+    edgeFace().remove(f.e12());
+    edgeFace().remove(f.e20());
     faces().remove(f); }
 
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-  // TODO: move to Face
+  // TODO: move to Face?
   private Face makeFace (final DirectedOneSimplex re,
                          final ZeroSimplex z) {
     return Face.make(TwoSimplex.make(re.z0(),z,re.z1()),
@@ -297,7 +305,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   @Override
   public String toString () {
     return name(); }
-    //return DelaunayBuilder.toString(this); }
+  //return DelaunayBuilder.toString(this); }
 
   //--------------------------------------------------------------------
   // construction
@@ -332,21 +340,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     return b; }
 
   public static final List<BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>>
-  PREDICATE_BUILDERS = List.of(
+    PREDICATE_BUILDERS = List.of(
     // TriangleD2Eager::from,
     //TriangleBF2::from,
     TriangleD2BF2::from);
 
   public static final List<Function<CDSBWDelaunayBuilder,Locator>>
-  LOCATOR_BUILDERS =
+    LOCATOR_BUILDERS =
     List.of(
       StackLocator::make
-    ,LFDSLocator::make
-    //,LFDQLocator::make
-    // reverse deque locators are slightly slower
-    // ,LFRDSLocator::make
-    // ,LFRDQLocator::make
-                            );
+      ,LFDSLocator::make
+      ,LFDSFLocator::make
+      //,LFDQLocator::make
+      // reverse deque locators are slightly slower
+      // ,LFRDSLocator::make
+      // ,LFRDQLocator::make
+           );
 
 //--------------------------------------------------------------------
 } // end class

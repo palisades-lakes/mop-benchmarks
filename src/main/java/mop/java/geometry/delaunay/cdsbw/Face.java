@@ -13,21 +13,91 @@ import mop.java.geometry.triangle.TriangleR2;
  * <code>Map<TwoSimplex,X</code> caches.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-11
+ * @version 2026-12-16
  */
 
-public final record Face (TwoSimplex simplex,
-                          DirectedOneSimplex e01,
-                          DirectedOneSimplex e12,
-                          DirectedOneSimplex e20,
-                          DirectedOneSimplex e10,
-                          DirectedOneSimplex e21,
-                          DirectedOneSimplex e02,
-                          TriangleR2 predicate) {
+public final class Face {
+
+  private final TwoSimplex simplex;
+  public final TwoSimplex simplex () { return simplex; }
 
   public final ZeroSimplex z0 () { return simplex.z0(); }
   public final ZeroSimplex z1 () { return simplex.z1(); }
   public final ZeroSimplex z2 () { return simplex.z2(); }
+
+  private final TriangleR2 predicate;
+  public final TriangleR2 predicate () { return predicate; }
+
+  private final DirectedOneSimplex e01;
+  public final DirectedOneSimplex e01 () { return e01; }
+
+  private final DirectedOneSimplex e12;
+  public final DirectedOneSimplex e12 () { return e12; }
+
+  private final DirectedOneSimplex e20;
+  public final DirectedOneSimplex e20 () { return e20; }
+
+  private final DirectedOneSimplex e10;
+  public final DirectedOneSimplex e10 () { return e10; }
+
+  private final DirectedOneSimplex e21;
+  public final DirectedOneSimplex e21 () { return e21; }
+
+  private final DirectedOneSimplex e02;
+  public final DirectedOneSimplex e02 () { return e02; }
+
+  private Face f10;
+  public final Face f10 () { return f10; }
+  public final void f10 (final Face f) { f10 = f; }
+  private Face f21;
+  public final Face f21 () { return f21; }
+  public final void f21 (final Face f) { f21 = f; }
+  private Face f02;
+  public final Face f02 () { return f02; }
+  public final void f02 (final Face f) { f02 = f; }
+
+  public final void addNeighbor (final Face f) {
+    if (null != f) {
+      final ZeroSimplex f0 = f.z0();
+      final ZeroSimplex f1 = f.z1();
+      final ZeroSimplex f2 = f.z2();
+      final ZeroSimplex z0 = z0();
+      final ZeroSimplex z1 = z1();
+      final ZeroSimplex z2 = z2();
+      // TODO: assert null==f10,etc.
+      if ((z0==f1) && (z1 == f0)) { f10 = f; return; }
+      if ((z0==f2) && (z1 == f1)) { f10 = f; return; }
+      if ((z0==f0) && (z1 == f2)) { f10 = f; return; }
+      if ((z1==f1) && (z2 == f0)) { f21 = f; return; }
+      if ((z1==f2) && (z2 == f1)) { f21 = f; return; }
+      if ((z1==f0) && (z2 == f2)) { f21 = f; return; }
+      if ((z2==f1) && (z0 == f0)) { f02 = f; return; }
+      if ((z2==f2) && (z0 == f1)) { f02 = f; return; }
+      if ((z2==f0) && (z0 == f2)) { f02 = f; return; }
+      throw new UnsupportedOperationException(
+        f + " is not a neighbor of " + this); } }
+
+  public final void removeNeighbor (final Face f) {
+    if (null != f) {
+      final ZeroSimplex f0 = f.z0();
+      final ZeroSimplex f1 = f.z1();
+      final ZeroSimplex f2 = f.z2();
+      final ZeroSimplex z0 = z0();
+      final ZeroSimplex z1 = z1();
+      final ZeroSimplex z2 = z2();
+      // TODO: assert f10 == f, etc
+      if ((z0==f1) && (z1 == f0)) { f10 = null; return; }
+      if ((z0==f2) && (z1 == f1)) { f10 = null; return; }
+      if ((z0==f0) && (z1 == f2)) { f10 = null; return; }
+      if ((z1==f1) && (z2 == f0)) { f21 = null; return; }
+      if ((z1==f2) && (z2 == f1)) { f21 = null; return; }
+      if ((z1==f0) && (z2 == f2)) { f21 = null; return; }
+      if ((z2==f1) && (z0 == f0)) { f02 = null; return; }
+      if ((z2==f2) && (z0 == f1)) { f02 = null; return; }
+      if ((z2==f0) && (z0 == f2)) { f02 = null; return; }
+      throw new UnsupportedOperationException(
+        f + " is not a neighbor of " + this); } }
+
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
@@ -71,28 +141,33 @@ public final record Face (TwoSimplex simplex,
   // construction
   //--------------------------------------------------------------------
 
-  public static final Face make (final TwoSimplex simplex,
-                                 final TriangleR2 predicate) {
+  private Face (final TwoSimplex simplex,
+                final TriangleR2 predicate) {
+    this.simplex = simplex;
+    this.predicate = predicate;
     final ZeroSimplex z0 = simplex.z0();
     final ZeroSimplex z1 = simplex.z1();
     final ZeroSimplex z2 = simplex.z2();
-    return new Face(simplex,
-                    DirectedOneSimplex.make(z0,z1),
-                    DirectedOneSimplex.make(z1,z2),
-                    DirectedOneSimplex.make(z2,z0),
-                    DirectedOneSimplex.make(z1,z0),
-                    DirectedOneSimplex.make(z2,z1),
-                    DirectedOneSimplex.make(z0,z2),
-                    predicate); }
+    this.e01 = DirectedOneSimplex.make(z0,z1);
+    this.e12 = DirectedOneSimplex.make(z1,z2);
+    this.e20 = DirectedOneSimplex.make(z2,z0);
+    this.e10 = DirectedOneSimplex.make(z1,z0);
+    this.e21 = DirectedOneSimplex.make(z2,z1);
+    this.e02 = DirectedOneSimplex.make(z0,z2);
+  }
 
   public static final Face make (final TwoSimplex simplex,
-                                 final BiFunction<TwoSimplex, Map<ZeroSimplex, VectorD2>,TriangleR2> builder,
-                                 final Map<ZeroSimplex, VectorD2> embedding) {
-    final TriangleR2 predicate = builder.apply(simplex, embedding);
-    return make(simplex,predicate); }
+                                 final TriangleR2 predicate) {
+    return new Face(simplex,predicate); }
 
-  public static final Face make (final TwoSimplex simplex) {
-    return make(simplex,null); }
+  public static final Face
+  make (final TwoSimplex simplex,
+        final BiFunction<TwoSimplex, Map<ZeroSimplex, VectorD2>,TriangleR2>
+          predicateBuilder,
+        final Map<ZeroSimplex, VectorD2> embedding) {
+    final TriangleR2 predicate =
+      predicateBuilder.apply(simplex, embedding);
+    return make(simplex,predicate); }
 
 //--------------------------------------------------------------------
 } // end class

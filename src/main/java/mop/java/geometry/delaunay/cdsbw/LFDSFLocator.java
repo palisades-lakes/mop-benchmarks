@@ -11,15 +11,14 @@ import mop.java.geometry.triangle.TriangleR2;
 /** Find a face whose circumcircle contains a site.
  * <br>
  * This starts from the last face added to the triangulation and
- * does a breadth first search, using an <code>ArraytDeque</code>
- * as a <code>Stack</code>, but reversed
- * (<code>add=addFirst,remove=removeLast</code>
+ * does a depth first search, using an <code>ArraytDeque</code>
+ * as a stack.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-15
+ * @version 2026-12-16
  */
 
-public final class LFRDQLocator implements Locator {
+public final class LFDSFLocator implements Locator {
 
   //--------------------------------------------------------------------
 
@@ -41,37 +40,51 @@ public final class LFRDQLocator implements Locator {
   public final void deleteFace (final Face f) { }
 
   //--------------------------------------------------------------------
+
+  private int _maxVisited = 0;
+  @Override
+  public final int maxVisited () { return _maxVisited; }
+  private final void maxVisited (final int n) {
+    _maxVisited = Math.max(n,_maxVisited); }
+
+  private int _maxToVisit = 0;
+  @Override
+  public final int maxToVisit () { return _maxToVisit; }
+  private final void maxToVisit (final int n) {
+    _maxToVisit = Math.max(n,_maxToVisit); }
+
   /** Find a face whose circumcircle contains the embedding of
-   * <code>z</code>.<br>
-   * Last face, iterative breadth first search.<br>
-   * Assuming <code>p</code> is the embedding of <code>site</code>.
+   * <code>p</code>.<br>
+   * Last face, iterative depth first search.<br>
    */
 
   public final Face locate (final VectorD2 p) {
-    final Set<Face> visited = new HashSet<>(16);
-    final Deque<Face> toVisit = new ArrayDeque<>(32);
-    // reverse stack
+    final Set<Face> visited = new HashSet<>(128);
+    final Deque<Face> toVisit = new ArrayDeque<>(128);
     toVisit.addFirst(lastFace());
     while (! toVisit.isEmpty()) {
-      final Face f = toVisit.removeLast();
+      maxToVisit(toVisit.size());
+      final Face f = toVisit.removeFirst();
       if (visited.add(f)) {
+        maxVisited(visited.size());
+
         final TriangleR2 pr = f.predicate();
         if (0 < pr.inCircle(p)) { return f; }
 
-        final Face rf10 = builder().edgeFace(f.e10());
+        final Face rf10 = f.f10();
+        final Face rf21 = f.f21();
+        final Face rf02 = f.f02();
+
         if (! ((null == rf10) || visited.contains(rf10))) {
           toVisit.addFirst(rf10); }
-        final Face rf21 = builder().edgeFace(f.e21());
-        if (! (null == rf21) || visited.contains(rf21)) {
+        if (! ((null == rf21) || visited.contains(rf21))) {
           toVisit.addFirst(rf21); }
-        final Face rf02 = builder().edgeFace(f.e02());
         if (! ((null == rf02) || visited.contains(rf02))) {
           toVisit.addFirst(rf02); }
       } }
 
     throw new UnsupportedOperationException(
-      p + " outside all the circumcircles of the mesh:\n"
-        + this); }
+      p + " outside all the circumcircles of the mesh:\n" + this); }
 
   //--------------------------------------------------------------------
   // Object
@@ -84,12 +97,12 @@ public final class LFRDQLocator implements Locator {
   // construction
   //--------------------------------------------------------------------
 
-  private LFRDQLocator (final CDSBWDelaunayBuilder builder) {
+  private LFDSFLocator (final CDSBWDelaunayBuilder builder) {
     _builder = builder; }
 
-  public static final LFRDQLocator
+  public static final LFDSFLocator
   make (final CDSBWDelaunayBuilder builder) {
-    return new LFRDQLocator(builder); }
+    return new LFDSFLocator(builder); }
 
 
 //--------------------------------------------------------------------

@@ -38,10 +38,8 @@
           frame (Util/triangleFrame ^Iterable sites)
           exclude (.vertices (.cmplx frame))
           builders (map (fn [maker] (maker frame)) builder-makers)
-          _(println builders)
           sites (Util/siteMap (into #{} sites))
           children (doall (map #(md/triangulate % sites exclude) builders))
-          _ (println)
           nodes (map #(md/jfx-edges %1 %2 exclude) builders children)
           group (Group. ^Collection nodes)]
       (.setId group name)
