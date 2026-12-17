@@ -3,8 +3,10 @@ package mop.java.geometry.delaunay.cdsbw;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import javafx.scene.paint.Color;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleR2;
+import mop.java.jfx.JFX;
 
 /** Find a face whose circumcircle contains a site.
  * <br>
@@ -20,9 +22,6 @@ public final class StackLocator implements Locator {
 
   //--------------------------------------------------------------------
 
-  private final CDSBWDelaunayBuilder _builder;
-  private final CDSBWDelaunayBuilder builder () { return _builder; }
-
   private final Deque<Face> _faceStack = new ArrayDeque<>(128);
   private final Deque<Face> faceStack () { return _faceStack; }
 
@@ -37,17 +36,8 @@ public final class StackLocator implements Locator {
 
   //--------------------------------------------------------------------
 
-  private int _maxVisited = 0;
   @Override
-  public final int maxVisited () { return _maxVisited; }
-  private final void maxVisited (final int n) {
-    _maxVisited = Math.max(n,_maxVisited); }
-
-  private int _maxToVisit = 0;
-  @Override
-  public final int maxToVisit () { return _maxToVisit; }
-  private final void maxToVisit (final int n) {
-    _maxToVisit = Math.max(n,_maxToVisit); }
+  public final Color color () { return JFX.colorbrewer(5); }
 
   /** Find a face whose circumcircle contains the embedding of
    * <code>p</code>.<br>
@@ -55,10 +45,7 @@ public final class StackLocator implements Locator {
    */
 
   public final Face locate (final VectorD2 p) {
-    maxToVisit(faceStack().size());
-    int n = 0;
     for (final Face f : faceStack())  {
-      maxVisited(++n);
       final TriangleR2 pr = f.predicate();
       if (0 < pr.inCircle(p)) { return f; } }
 
@@ -76,12 +63,10 @@ public final class StackLocator implements Locator {
   // construction
   //--------------------------------------------------------------------
 
-  private StackLocator (final CDSBWDelaunayBuilder builder) {
-    _builder = builder; }
+  private StackLocator () { }
 
   public static final StackLocator
-  make (final CDSBWDelaunayBuilder builder) {
-    return new StackLocator(builder); }
+  make () { return new StackLocator(); }
 
 
 //--------------------------------------------------------------------

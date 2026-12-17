@@ -3,7 +3,7 @@ package mop.java.test.geometry.delaunay;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
@@ -33,7 +33,7 @@ public final class CDSBWInsertTests {
 
   private final void triangleFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-     final Function<CDSBWDelaunayBuilder, Locator> locatorBuilder,
+     final Supplier<Locator> locatorBuilder,
      final Map<ZeroSimplex,VectorD2> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
@@ -47,7 +47,7 @@ public final class CDSBWInsertTests {
 
   private final void rectangleFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-     final Function<CDSBWDelaunayBuilder, Locator> locatorBuilder,
+     final Supplier<Locator> locatorBuilder,
      final Map<ZeroSimplex,VectorD2> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
@@ -61,7 +61,7 @@ public final class CDSBWInsertTests {
 
   private final void hexagonFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-     final Function<CDSBWDelaunayBuilder, Locator> locatorBuilder,
+     final Supplier<Locator> locatorBuilder,
      final Map<ZeroSimplex,VectorD2> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
@@ -75,7 +75,7 @@ public final class CDSBWInsertTests {
 
   private final void onePoint
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-     final Function<CDSBWDelaunayBuilder, Locator> locatorBuilder) {
+     final Supplier<Locator> locatorBuilder) {
 
     final ZeroSimplex z = ZeroSimplex.make("s");
     final VectorD2 p = new VectorD2(0.5, 0.5);
@@ -90,7 +90,7 @@ public final class CDSBWInsertTests {
 
   private final void uniform01
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-     final Function<CDSBWDelaunayBuilder, Locator> locatorBuilder) {
+     final Supplier<Locator> locatorBuilder) {
 
     final Generator pointGenerator = Generators.vectorD2Generator(
       Doubles.uniformGenerator(
@@ -118,7 +118,7 @@ public final class CDSBWInsertTests {
   public final void runTests () {
     for (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>
       predicateBuilder : CDSBWDelaunayBuilder.PREDICATE_BUILDERS) {
-      for (final Function<CDSBWDelaunayBuilder,Locator>
+      for (final Supplier<Locator>
         locatorBuilder : CDSBWDelaunayBuilder.LOCATOR_BUILDERS) {
         onePoint(predicateBuilder,locatorBuilder);
         uniform01(predicateBuilder,locatorBuilder); } } }

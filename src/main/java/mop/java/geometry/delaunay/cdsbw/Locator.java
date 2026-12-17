@@ -1,5 +1,6 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import javafx.scene.paint.Color;
 import mop.java.geometry.euclidean.VectorD2;
 
 /** Find a face whose circumcircle contains a site.
@@ -34,10 +35,8 @@ public interface Locator {
   public Face locate (final VectorD2 p);
 
   //--------------------------------------------------------------------
-  // temp for debugging
 
-  public default int maxVisited () { return 0; }
-  public default int maxToVisit () { return 0; }
+  public Color color ();
 
   //--------------------------------------------------------------------
   // Object

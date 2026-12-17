@@ -14,7 +14,7 @@
    [java.time LocalDateTime]
    [java.time.format DateTimeFormatter]
    [java.util Collection Map Set]
-   [java.util.function BiFunction Function]
+   [java.util.function BiFunction Supplier]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry.delaunay DelaunayBuilder Util]
@@ -55,9 +55,9 @@
 (defn cdsbw-builders []
   (flatten
     (mapv
-    (fn [^ BiFunction p]
+    (fn [^BiFunction p]
       (mapv
-        (fn [^Function l]
+        (fn [^Supplier l]
           (fn [frame]
             (let [b (CDSBWDelaunayBuilder/make p l)]
               (.initialize b frame)

@@ -3,9 +3,6 @@
 :: 2026-12-16
 
 
-set TRACE=
-::set TRACE=-XX:+PrintGCDetails -XX:+TraceClassUnloading -XX:+TraceClassLoading
-
 set UNWARN=--enable-native-access=ALL-UNNAMED --enable-native-access=javafx.graphics --sun-misc-unsafe-memory-access=allow
 
 set XMX=
@@ -18,7 +15,8 @@ set CP=-cp ./src/scripts/clojure;lib/*
 
 :: TODO: safer way of serializing arbitrary clojure functions built thru calls to fn
 :: see https://clojure.org/news/2026/11/18/clojure-1-12-7
-set SERIALIZED_FNS=-Dclojure.serializable.fns=true
+set SERIALIZED_FNS=
+set CLJOPTS=-Dclojure.main.report=stderr -Dclojure.serializable.fns=true
 
 ::set JFX_VERSION=27.0.1.1
 set JFX_VERSION=25.0.5.1
@@ -30,7 +28,6 @@ set UPGRADE_PATH=--upgrade-module-path lib\jdk-jsobject-%JFX_VERSION%.jar;lib\jd
 
 set JAVA="%JAVA_HOME%\bin\java"
 
-set CLJOPTS=-Dclojure.main.report=stderr
-set CMD=%JAVA% %UNWARN% -ea %GC% %XMX% %TRACE% %SERIALIZED_FNS% %OPENS% %CP% %MODULE_PATH% %UPGRADE_PATH% %UNWARN% %MODULES% %CLJOPTS% clojure.main %*
+set CMD=%JAVA% -ea -dsa %XMX% %OPENS% %CP% %MODULE_PATH% %MODULES% %UPGRADE_PATH% %UNWARN% %CLJOPTS% clojure.main %*
 ::echo %CMD%
 %CMD%

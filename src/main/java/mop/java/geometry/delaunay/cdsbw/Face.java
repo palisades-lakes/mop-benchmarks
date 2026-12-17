@@ -48,13 +48,12 @@ public final class Face {
 
   private Face f10;
   public final Face f10 () { return f10; }
-  public final void f10 (final Face f) { f10 = f; }
   private Face f21;
   public final Face f21 () { return f21; }
-  public final void f21 (final Face f) { f21 = f; }
   private Face f02;
   public final Face f02 () { return f02; }
-  public final void f02 (final Face f) { f02 = f; }
+
+  //--------------------------------------------------------------------
 
   public final void addNeighbor (final Face f) {
     if (null != f) {
@@ -65,17 +64,31 @@ public final class Face {
       final ZeroSimplex z1 = z1();
       final ZeroSimplex z2 = z2();
       // TODO: assert null==f10,etc.
-      if ((z0==f1) && (z1 == f0)) { f10 = f; return; }
-      if ((z0==f2) && (z1 == f1)) { f10 = f; return; }
-      if ((z0==f0) && (z1 == f2)) { f10 = f; return; }
-      if ((z1==f1) && (z2 == f0)) { f21 = f; return; }
-      if ((z1==f2) && (z2 == f1)) { f21 = f; return; }
-      if ((z1==f0) && (z2 == f2)) { f21 = f; return; }
-      if ((z2==f1) && (z0 == f0)) { f02 = f; return; }
-      if ((z2==f2) && (z0 == f1)) { f02 = f; return; }
-      if ((z2==f0) && (z0 == f2)) { f02 = f; return; }
+      if (((z0==f1) && (z1 == f0))
+        || ((z0==f2) && (z1 == f1))
+        || ((z0==f0) && (z1 == f2))) { f10 = f; return; }
+      if (((z1==f1) && (z2 == f0))
+        || ((z1==f2) && (z2 == f1))
+        || ((z1==f0) && (z2 == f2))) { f21 = f; return; }
+      if (((z2==f1) && (z0 == f0))
+        || ((z2==f2) && (z0 == f1))
+        || ((z2==f0) && (z0 == f2))) { f02 = f; return; }
       throw new UnsupportedOperationException(
         f + " is not a neighbor of " + this); } }
+
+  public final void f10 (final Face f) {
+    f10 = f;
+    if (null != f) { f.addNeighbor(this); } }
+
+  public final void f21 (final Face f) {
+    f21 = f;
+    if (null != f) { f.addNeighbor(this); } }
+
+  public final void f02 (final Face f) {
+    f02 = f;
+    if (null != f) { f.addNeighbor(this); } }
+
+  //--------------------------------------------------------------------
 
   public final void removeNeighbor (final Face f) {
     if (null != f) {
@@ -86,15 +99,16 @@ public final class Face {
       final ZeroSimplex z1 = z1();
       final ZeroSimplex z2 = z2();
       // TODO: assert f10 == f, etc
-      if ((z0==f1) && (z1 == f0)) { f10 = null; return; }
-      if ((z0==f2) && (z1 == f1)) { f10 = null; return; }
-      if ((z0==f0) && (z1 == f2)) { f10 = null; return; }
-      if ((z1==f1) && (z2 == f0)) { f21 = null; return; }
-      if ((z1==f2) && (z2 == f1)) { f21 = null; return; }
-      if ((z1==f0) && (z2 == f2)) { f21 = null; return; }
-      if ((z2==f1) && (z0 == f0)) { f02 = null; return; }
-      if ((z2==f2) && (z0 == f1)) { f02 = null; return; }
-      if ((z2==f0) && (z0 == f2)) { f02 = null; return; }
+      if (((z0==f1) && (z1 == f0))
+        || ((z0==f2) && (z1 == f1))
+        || ((z0==f0) && (z1 == f2))) { f10 = null; return; }
+      if (((z1==f1) && (z2 == f0))
+        || ((z1==f2) && (z2 == f1))
+        || ((z1==f0) && (z2 == f2))) { f21 = null; return; }
+      if (((z2==f1) && (z0 == f0))
+        || ((z2==f2) && (z0 == f1))
+        || ((z2==f0) && (z0 == f2))) { f02 = null; return; }
+
       throw new UnsupportedOperationException(
         f + " is not a neighbor of " + this); } }
 
@@ -171,4 +185,5 @@ public final class Face {
 
 //--------------------------------------------------------------------
 } // end class
+
 //--------------------------------------------------------------------

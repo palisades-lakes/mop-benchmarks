@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 import clojure.lang.IFn;
 import javafx.scene.paint.Color;
@@ -109,15 +109,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     edgeFace().put(f.e01(),f);
     edgeFace().put(f.e12(),f);
     edgeFace().put(f.e20(),f);
-    final Face f10 = edgeFace(f.e10());
-    f.f10(f10);
-    if (null != f10) { f10.addNeighbor(f); }
-    final Face f21 = edgeFace(f.e21());
-    f.f21(f21);
-    if (null != f21) { f21.addNeighbor(f); }
-    final Face f02 = edgeFace(f.e02());
-    f.f02(f02);
-    if (null != f02) { f02.addNeighbor(f); }
+    f.f10(edgeFace(f.e10()));
+    f.f21(edgeFace(f.e21()));
+    f.f02(edgeFace(f.e02()));
     faces().add(f);
     locator().addFace(f); }
 
@@ -126,14 +120,11 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   private final void deleteFace (final Face f) {
     locator().deleteFace(f);
-    f.f10(null); // not necessary
-    f.f21(null);
-    f.f02(null);
-    final Face f10 = edgeFace(f.e10());
+    final Face f10 = f.f10();
     if (null != f10) { f10.removeNeighbor(f); }
-    final Face f21 = edgeFace(f.e21());
+    final Face f21 = f.f21();
     if (null != f21) { f21.removeNeighbor(f); }
-    final Face f02 = edgeFace(f.e02());
+    final Face f02 = f.f02();
     if (null != f02) { f02.removeNeighbor(f); }
     edgeFace().remove(f.e01());
     edgeFace().remove(f.e12());
@@ -281,16 +272,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public final void insertPreparedSites () {
-    DelaunayBuilder.super.insertPreparedSites();
-    System.out.println(locator() + " maxVisited=" + locator().maxVisited());
-    System.out.println(locator() + " maxToVisit=" + locator().maxToVisit());
-    System.out.println();
-  }
-
-  //--------------------------------------------------------------------
-
-  @Override
   public final String name () {
     final Face f = faces().iterator().next();
     final TriangleR2 p = f.predicate();
@@ -320,10 +301,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
    */
   public static final CDSBWDelaunayBuilder
   make (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
-        final Function<CDSBWDelaunayBuilder,Locator> locatorBuilder) {
-    final CDSBWDelaunayBuilder b =
-      new CDSBWDelaunayBuilder(predicateBuilder);
-    b.locator(locatorBuilder.apply(b));
+        final Supplier<Locator> locatorBuilder) {
+    final CDSBWDelaunayBuilder b = new CDSBWDelaunayBuilder(predicateBuilder);
+    b.locator(locatorBuilder.get());
     return b; }
 
   /** Use <code>mesh</code> as the initial frame for the builder.
@@ -336,7 +316,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     // TODO: replace java functions by IFn?
     final CDSBWDelaunayBuilder b =
       new CDSBWDelaunayBuilder(IFnBiFunction.wrap(predicateBuilder));
-    b.locator((Locator) locatorBuilder.invoke(b));
+    b.locator((Locator) locatorBuilder.invoke());
     return b; }
 
   public static final List<BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>>
@@ -345,12 +325,11 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     //TriangleBF2::from,
     TriangleD2BF2::from);
 
-  public static final List<Function<CDSBWDelaunayBuilder,Locator>>
+  public static final List<Supplier<Locator>>
     LOCATOR_BUILDERS =
     List.of(
       StackLocator::make
       ,LFDSLocator::make
-      ,LFDSFLocator::make
       //,LFDQLocator::make
       // reverse deque locators are slightly slower
       // ,LFRDSLocator::make
