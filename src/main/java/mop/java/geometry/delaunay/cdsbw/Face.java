@@ -37,14 +37,14 @@ public final class Face {
   private final DirectedOneSimplex e20;
   public final DirectedOneSimplex e20 () { return e20; }
 
-  private final DirectedOneSimplex e10;
-  public final DirectedOneSimplex e10 () { return e10; }
-
-  private final DirectedOneSimplex e21;
-  public final DirectedOneSimplex e21 () { return e21; }
-
-  private final DirectedOneSimplex e02;
-  public final DirectedOneSimplex e02 () { return e02; }
+//  private final DirectedOneSimplex e10;
+//  public final DirectedOneSimplex e10 () { return e10; }
+//
+//  private final DirectedOneSimplex e21;
+//  public final DirectedOneSimplex e21 () { return e21; }
+//
+//  private final DirectedOneSimplex e02;
+//  public final DirectedOneSimplex e02 () { return e02; }
 
   private Face f10;
   public final Face f10 () { return f10; }
@@ -99,9 +99,9 @@ public final class Face {
         f + " is not a neighbor of " + this); } }
 
   public final void removeFromNeighbors () {
-      if (null!=f10) { f10.removeNeighbor(this); }
-      if (null!=f21) { f21.removeNeighbor(this); }
-      if (null!=f02) { f02.removeNeighbor(this); } }
+    if (null!=f10) { f10.removeNeighbor(this); }
+    if (null!=f21) { f21.removeNeighbor(this); }
+    if (null!=f02) { f02.removeNeighbor(this); } }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
@@ -110,11 +110,11 @@ public final class Face {
    * could be in TwoSimplex.
    */
 
-  public  final ZeroSimplex
-  oppositeVertex (final DirectedOneSimplex e) {
-    // assuming e is one of the edges of f,
+  public final ZeroSimplex
+  oppositeVertex (final ZeroSimplex e0,
+                  final ZeroSimplex e1) {
+    // assuming e0->e1 is one of the edges of f,
     // so if e0 == f0, then e1 must == f1, and f2 is opposite, etc.
-    final ZeroSimplex e0 = e.z0();
     final ZeroSimplex f0 = z0();
     final ZeroSimplex f1 = z1();
     final ZeroSimplex f2 = z2();
@@ -122,7 +122,7 @@ public final class Face {
     if (e0 == f1) { return f0; }
     if (e0 == f2) { return f1; }
     throw new UnsupportedOperationException(
-      e + " not an edge of " + this); }
+      e0 + "->" + e1 + " not an edge of " + this); }
 
   //--------------------------------------------------------------------
   // Object
@@ -155,23 +155,31 @@ public final class Face {
     this.e01 = DirectedOneSimplex.make(z0,z1);
     this.e12 = DirectedOneSimplex.make(z1,z2);
     this.e20 = DirectedOneSimplex.make(z2,z0);
-    this.e10 = DirectedOneSimplex.make(z1,z0);
-    this.e21 = DirectedOneSimplex.make(z2,z1);
-    this.e02 = DirectedOneSimplex.make(z0,z2);
   }
-
-  public static final Face make (final TwoSimplex simplex,
-                                 final TriangleR2 predicate) {
-    return new Face(simplex,predicate); }
 
   public static final Face
   make (final TwoSimplex simplex,
-        final BiFunction<TwoSimplex, Map<ZeroSimplex, VectorD2>,TriangleR2>
+        final BiFunction<
+          TwoSimplex,
+          Map<ZeroSimplex, VectorD2>,
+          TriangleR2>
           predicateBuilder,
         final Map<ZeroSimplex, VectorD2> embedding) {
-    final TriangleR2 predicate =
-      predicateBuilder.apply(simplex, embedding);
-    return make(simplex,predicate); }
+
+    final TriangleR2 predicate = predicateBuilder.apply(simplex, embedding);
+    return new Face(simplex,predicate); }
+
+  public static final Face
+  make (final ZeroSimplex z0, final ZeroSimplex z1, final ZeroSimplex z2,
+        final BiFunction<
+          TwoSimplex,
+          Map<ZeroSimplex, VectorD2>,
+          TriangleR2>
+          predicateBuilder,
+        final Map<ZeroSimplex, VectorD2> embedding) {
+
+    final TwoSimplex ts = TwoSimplex.make(z0,z1,z2);
+    return make(ts,predicateBuilder,embedding); }
 
 //--------------------------------------------------------------------
 } // end class

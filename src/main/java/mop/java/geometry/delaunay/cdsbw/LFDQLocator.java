@@ -30,19 +30,11 @@ public final class LFDQLocator implements Locator {
 
   //--------------------------------------------------------------------
 
-  public final void addFace (final Face f) {
-    lastFace(f); }
-
-  //--------------------------------------------------------------------
-  /** CDS: Delete positively oriented triangle. */
+  public final void addFace (final Face f) { lastFace(f); }
 
   public final void deleteFace (final Face f) { }
 
   //--------------------------------------------------------------------
-
-  @Override
-  public final Color color () { return JFX.colorbrewer(4); }
-
   /** Find a face whose circumcircle contains the embedding of
    * <code>p</code>.<br>
    * Last face, iterative breadth first search.<br>
@@ -59,20 +51,35 @@ public final class LFDQLocator implements Locator {
         final TriangleR2 pr = f.predicate();
         if (0 < pr.inCircle(p)) { return f; }
 
+        // TODO: move to a Face method?
         final Face rf10 = f.f10();
+        if (null != rf10) { toVisit.addLast(rf10); }
         final Face rf21 = f.f21();
+        if (null != rf21) { toVisit.addLast(rf21); }
         final Face rf02 = f.f02();
+        if (null != rf02) { toVisit.addLast(rf02); }
 
-        if (! ((null == rf10) || visited.contains(rf10))) {
-          toVisit.addLast(rf10); }
-        if (! ((null == rf21) || visited.contains(rf21))) {
-          toVisit.addLast(rf21); }
-        if (! ((null == rf02) || visited.contains(rf02))) {
-          toVisit.addLast(rf02); }
+//        final Face rf10 = f.f10();
+//        final Face rf21 = f.f21();
+//        final Face rf02 = f.f02();
+//        if (! ((null == rf10) || visited.contains(rf10))) {
+//          toVisit.addLast(rf10); }
+//        if (! ((null == rf21) || visited.contains(rf21))) {
+//          toVisit.addLast(rf21); }
+//        if (! ((null == rf02) || visited.contains(rf02))) {
+//          toVisit.addLast(rf02); }
       } }
 
     throw new UnsupportedOperationException(
       p + " outside all the circumcircles of the mesh:\n" + this); }
+
+
+  //--------------------------------------------------------------------
+  // debugging
+  //--------------------------------------------------------------------
+
+  @Override
+  public final Color color () { return JFX.colorbrewer(4); }
 
   //--------------------------------------------------------------------
   // Object

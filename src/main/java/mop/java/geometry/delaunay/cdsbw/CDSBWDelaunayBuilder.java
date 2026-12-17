@@ -96,9 +96,12 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final Map<DirectedOneSimplex,Face> edgeFace () {
     return _edgeFace; }
 
-  final Face edgeFace (final DirectedOneSimplex e) {
+  private final Face edgeFace (final DirectedOneSimplex e) {
     return edgeFace().get(e); }
 
+  private final Face edgeFace (final ZeroSimplex e0,
+                               final ZeroSimplex e1) {
+    return edgeFace(DirectedOneSimplex.make(e0,e1)); }
   //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
    * <br>
@@ -109,11 +112,11 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     edgeFace().put(f.e01(),f);
     edgeFace().put(f.e12(),f);
     edgeFace().put(f.e20(),f);
-    f.f10(edgeFace(f.e10()));
-    f.f21(edgeFace(f.e21()));
-    f.f02(edgeFace(f.e02()));
-    faces().add(f);
-    locator().addFace(f); }
+    f.f10(edgeFace(f.z1(),f.z0()));
+    f.f21(edgeFace(f.z2(),f.z1()));
+    f.f02(edgeFace(f.z0(),f.z2()));
+    locator().addFace(f);
+    faces().add(f); }
 
   //--------------------------------------------------------------------
   /** CDS: Delete positively oriented triangle. */
@@ -129,35 +132,28 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
   // algorithm
   //--------------------------------------------------------------------
-  // TODO: move to Face?
-  private Face makeFace (final DirectedOneSimplex re,
-                         final ZeroSimplex z) {
-    return Face.make(TwoSimplex.make(re.z0(),z,re.z1()),
-                     predicateBuilder(),
-                     embedding()); }
-
-  //--------------------------------------------------------------------
   /** Assuming <code>p</code> is the embedding of <code>site</code>. */
-  //TODO: pass 2 zeo simplexes rather than edge
-  private final void digCavity (final DirectedOneSimplex re,
+
+  private final void digCavity (final ZeroSimplex z0,
+                                final ZeroSimplex z1,
                                 final ZeroSimplex site,
                                 final VectorD2 p) {
 
-    final Face rf = edgeFace(re);
+    final Face rf = edgeFace(DirectedOneSimplex.make(z0,z1));
     if (null != rf) {
       final TriangleR2 pr = rf.predicate();
       if (0 < pr.inCircle(p)) {
-        final ZeroSimplex x = rf.oppositeVertex(re);
+        final ZeroSimplex x = rf.oppositeVertex(z0,z1);
         deleteFace(rf);
         // TODO: are these the edges of the adjacent face?
-        digCavity(DirectedOneSimplex.make(x,re.z1()), site, p);
-        digCavity(DirectedOneSimplex.make(re.z0(),x), site, p); }
+        digCavity(x,z1,site,p);
+        digCavity(z0,x,site,p); }
       else {
         zeroSimplexes().add(site);
-        addFace(makeFace(re, site)); } }
+        addFace(Face.make(z0,site,z1,predicateBuilder(),embedding())); } }
     else {
       zeroSimplexes().add(site);
-      addFace(makeFace(re, site)); } }
+      addFace(Face.make(z0,site,z1,predicateBuilder(),embedding())); } }
 
   //--------------------------------------------------------------------
   /** Assuming <code>p</code> is the embedding of <code>site</code>. */
@@ -165,13 +161,13 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final void insertSite (final Face f,
                                  final ZeroSimplex site,
                                  final VectorD2 p) {
-    final DirectedOneSimplex e10 = f.e10();
-    final DirectedOneSimplex e21 = f.e21();
-    final DirectedOneSimplex e02 = f.e02();
+    final ZeroSimplex z0 = f.z0();
+    final ZeroSimplex z1 = f.z1();
+    final ZeroSimplex z2 = f.z2();
     deleteFace(f);
-    digCavity(e10,site,p);
-    digCavity(e21,site,p);
-    digCavity(e02,site,p); }
+    digCavity(z1,z0,site,p);
+    digCavity(z2,z1,site,p);
+    digCavity(z0,z2,site,p); }
 
   //--------------------------------------------------------------------
   // DelaunayBuilder

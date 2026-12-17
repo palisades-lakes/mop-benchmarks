@@ -4,7 +4,7 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-15"}
+   :version "2026-12-16"}
 
   (:require
    [mop.commons.time :as mct]
@@ -37,7 +37,8 @@
           sites (repeatedly nsites #(.next pointGenerator))
           frame (Util/triangleFrame ^Iterable sites)
           exclude (.vertices (.cmplx frame))
-          builders (map (fn [maker] (maker frame)) builder-makers)
+          builders (map (fn [maker] (maker frame))
+                     builder-makers)
           sites (Util/siteMap (into #{} sites))
           children (doall (map #(md/triangulate % sites exclude) builders))
           nodes (map #(md/jfx-edges %1 %2 exclude) builders children)

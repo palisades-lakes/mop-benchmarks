@@ -13,7 +13,7 @@
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Util]
-   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder LFDQLocator]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder LFDSLocator]
    [mop.java.geometry.triangle TriangleD2BF2]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
@@ -24,7 +24,7 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* 1 1024 1024)
+      nsites (* 16 1024 1024)
       sites (repeatedly nsites #(.next pointGenerator))
       ^TriangleMesh frame (Util/triangleFrame ^Iterable sites)
       exclude (.vertices (.cmplx frame))
@@ -33,7 +33,7 @@
       builder (CDSBWDelaunayBuilder/make
                 ^IFn (fn [two-simplex embedding]
                        (TriangleD2BF2/from two-simplex embedding))
-                ^IFn (fn [b] (LFDQLocator/make b)))
+                ^IFn (fn [] (LFDSLocator/make)))
       _ (.initialize builder frame)
 
       mesh (md/triangulate builder sites exclude)]
