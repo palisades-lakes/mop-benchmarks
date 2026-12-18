@@ -4,7 +4,7 @@
 (ns mop.delaunay.unsorted
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-17"}
+   :version "2026-12-18"}
 
   (:require
    [clojure.java.io :as io]
@@ -21,7 +21,7 @@
 ;;----------------------------------------------------------------
 
 (def builder-makers
-  (concat (md/cdsbw-builders) md/edge-builders))
+  (concat #_(md/cdsbw-builders) md/edge-builders))
 
 ;;----------------------------------------------------------------
 (println)

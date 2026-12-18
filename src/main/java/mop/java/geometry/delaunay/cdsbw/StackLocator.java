@@ -5,7 +5,6 @@ import java.util.Deque;
 
 import javafx.scene.paint.Color;
 import mop.java.geometry.euclidean.VectorD2;
-import mop.java.geometry.triangle.TriangleR2;
 import mop.java.jfx.JFX;
 
 /** Find a face whose circumcircle contains a site.
@@ -15,7 +14,7 @@ import mop.java.jfx.JFX;
  * as a queue.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-16
+ * @version 2026-12-18
  */
 
 public final class StackLocator implements Locator {
@@ -46,8 +45,7 @@ public final class StackLocator implements Locator {
 
   public final Face locate (final VectorD2 p) {
     for (final Face f : faceStack())  {
-      final TriangleR2 pr = f.predicate();
-      if (0 < pr.inCircle(p)) { return f; } }
+      if (f.inCircle(p)) { return f; } }
 
     throw new UnsupportedOperationException(
       p + " outside all the circumcircles of the mesh:\n" + this); }

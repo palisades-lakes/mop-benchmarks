@@ -64,7 +64,7 @@ import mop.java.util.IFnBiFunction;
  * </p>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-15
+ * @version 2026-12-18
  */
 
 public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
@@ -302,10 +302,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     List.of(
       StackLocator::make
       ,LFDSLocator::make
-      //,LFDQLocator::make
-      // reverse deque locators are slightly slower
-      // ,LFRDSLocator::make
-      // ,LFRDQLocator::make
+      ,LFDQLocator::make
            );
 
 //--------------------------------------------------------------------

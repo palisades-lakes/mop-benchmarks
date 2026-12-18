@@ -1,5 +1,6 @@
 package mop.java.geometry.delaunay.cdsbw;
 
+import java.util.Deque;
 import java.util.Map;
 import java.util.function.BiFunction;
 
@@ -13,7 +14,7 @@ import mop.java.geometry.triangle.TriangleR2;
  * <code>Map<TwoSimplex,X</code> caches.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-16
+ * @version 2026-12-18
  */
 
 public final class Face {
@@ -104,6 +105,18 @@ public final class Face {
     if (null!=f02) { f02.removeNeighbor(this); } }
 
   //--------------------------------------------------------------------
+
+  public final void addFirstNeighbors (final Deque<Face> toVisit) {
+    if (null != f10) { toVisit.addFirst(f10); }
+    if (null != f21) { toVisit.addFirst(f21); }
+    if (null != f02) { toVisit.addFirst(f02); } }
+
+  public final void addLastNeighbors (final Deque<Face> toVisit) {
+    if (null != f10) { toVisit.addLast(f10); }
+    if (null != f21) { toVisit.addLast(f21); }
+    if (null != f02) { toVisit.addLast(f02); } }
+
+  //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
    * if there is one.
    * <br>
@@ -123,6 +136,17 @@ public final class Face {
     if (e0 == f2) { return f1; }
     throw new UnsupportedOperationException(
       e0 + "->" + e1 + " not an edge of " + this); }
+
+  //--------------------------------------------------------------------
+
+  public final Face directionalNeighbor (final VectorD2 p) {
+    return f10;
+  }
+
+  //--------------------------------------------------------------------
+
+  public final boolean inCircle (final VectorD2 p) {
+    return (0 < predicate.inCircle(p)); }
 
   //--------------------------------------------------------------------
   // Object
