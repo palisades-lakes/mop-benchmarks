@@ -4,16 +4,16 @@
 (ns mop.delaunay.check
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-16"}
+   :version "2026-12-17"}
 
   (:require
    [mop.commons.time :as mct]
    [mop.delaunay :as md])
   (:import
-   [java.util Collection]
+   [java.util Collection List]
    [javafx.scene Group]
    [mop.java.geometry Generators]
-   [mop.java.geometry.delaunay Util]
+   [mop.java.geometry.delaunay Site Util]
    [mop.java.jfx JfxWorld]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
@@ -34,12 +34,11 @@
                              (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                              0.0 1.0))
           nsites (* 512)
-          sites (repeatedly nsites #(.next pointGenerator))
-          frame (Util/triangleFrame ^Iterable sites)
+          ^List points (repeatedly nsites #(.next pointGenerator))
+          frame (Util/triangleFrame points)
           exclude (.vertices (.cmplx frame))
-          builders (map (fn [maker] (maker frame))
-                     builder-makers)
-          sites (Util/siteMap (into #{} sites))
+          builders (map (fn [maker] (maker frame)) builder-makers)
+          sites (Site/make points)
           children (doall (map #(md/triangulate % sites exclude) builders))
           nodes (map #(md/jfx-edges %1 %2 exclude) builders children)
           group (Group. ^Collection nodes)]

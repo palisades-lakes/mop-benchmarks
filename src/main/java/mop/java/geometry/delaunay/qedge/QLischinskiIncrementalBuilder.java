@@ -1,6 +1,7 @@
 package mop.java.geometry.delaunay.qedge;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -11,6 +12,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.jfx.JFX;
@@ -25,7 +27,7 @@ import mop.java.util.IFnWrapper;
  * <b>NOTE: </b> all inserted points must fall within the existing mesh!
  * </p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-05
+ * @version 2026-12-17
  */
 
 public final class QLischinskiIncrementalBuilder
@@ -36,21 +38,22 @@ public final class QLischinskiIncrementalBuilder
 
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _embedding
+  private final Map<ZeroSimplex,VectorD2> _embedding
     = new HashMap<>();
 
   @Override
-  public final Map<ZeroSimplex, VectorD2> embedding () {
+  public final Map<ZeroSimplex,VectorD2> embedding () {
     return _embedding; }
 
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _preparedSites
-    = new HashMap<>();
+  private List<Site> _sites;
   // TODO: returning mutable map!!!!
   @Override
-  public final Map<ZeroSimplex, VectorD2> preparedSites () {
-    return _preparedSites; }
+  public final List<Site> sites () { return _sites; }
+  @Override
+  public final void sites (final List<Site> sites) { _sites = sites; }
+
 
   //--------------------------------------------------------------------
 
@@ -302,4 +305,3 @@ public final class QLischinskiIncrementalBuilder
 //--------------------------------------------------------------------
 } // end class
 //--------------------------------------------------------------------
-

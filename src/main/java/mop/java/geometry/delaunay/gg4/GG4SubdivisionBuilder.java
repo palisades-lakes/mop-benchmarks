@@ -1,6 +1,7 @@
 package mop.java.geometry.delaunay.gg4;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -9,6 +10,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.jfx.JFX;
 
@@ -19,7 +21,7 @@ import mop.java.jfx.JFX;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-11
+ * @version 2026-12-17
  */
 
 public final class GG4SubdivisionBuilder implements DelaunayBuilder {
@@ -29,21 +31,21 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _embedding
+  private final Map<ZeroSimplex,VectorD2> _embedding
     = new HashMap<>();
 
   @Override
-  public final Map<ZeroSimplex, VectorD2> embedding () {
+  public final Map<ZeroSimplex,VectorD2> embedding () {
     return _embedding; }
 
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _preparedSites
-    = new HashMap<>();
+  private List<Site> _sites;
   // TODO: returning mutable map!!!!
   @Override
-  public final Map<ZeroSimplex, VectorD2> preparedSites () {
-    return _preparedSites; }
+  public final List<Site> sites () { return _sites; }
+  @Override
+  public final void sites (final List<Site> sites) { _sites = sites; }
 
   //--------------------------------------------------------------------
 
@@ -326,32 +328,5 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
     return b; }
 
   //--------------------------------------------------------------------
-//  /** All inserted points must lie in the triangle formed by
-//   * <code>p0, p1, p2</code>.
-//   */
-//
-//
-//  public static final GG4SubdivisionBuilder triangleFrame (final VectorD2 p0,
-//                                                        final VectorD2 p1,
-//                                                        final VectorD2 p2) {
-//    // this creates a closed manifold, a triangle and its 'reverse'
-//    final ZeroSimplex z0 = ZeroSimplex.make("f");
-//    final ZeroSimplex z1 = ZeroSimplex.make("f");
-//    final ZeroSimplex z2 = ZeroSimplex.make("f");
-//    final Map<ZeroSimplex,VectorD2> embedding =
-//      Map.of(z0,p0,z1,p1,z2,p2);
-//    final LEdge ea = MakeEdge();
-//    ea.EndPoints(z0,z1);
-//    final LEdge eb = MakeEdge();
-//    Splice(ea.Sym(), eb);
-//    eb.EndPoints(z1,z2);
-//    final LEdge ec = MakeEdge();
-//    Splice(eb.Sym(), ec);
-//    ec.EndPoints(z2,z0);
-//    Splice(ec.Sym(), ea);
-//    return make(embedding,ea); }
-
-  //--------------------------------------------------------------------
 } // end class
 //--------------------------------------------------------------------
-

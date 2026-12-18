@@ -1,6 +1,5 @@
 package mop.java.geometry.delaunay.cdsbw;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +16,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2;
 import mop.java.geometry.triangle.TriangleD2BF2;
@@ -203,28 +203,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     return s2; }
 
   //--------------------------------------------------------------------
+  // TODO: abstract IncrementalEdgeBuilder parent class?
 
-  private final Map<ZeroSimplex, VectorD2> _embedding
+  private final Map<ZeroSimplex,VectorD2> _embedding
     = new HashMap<>();
-  @Override
-  public final Map<ZeroSimplex, VectorD2> embedding () {
-    return _embedding; }
 
+  @Override
+  public final Map<ZeroSimplex,VectorD2> embedding () {
+    return _embedding; }
   //--------------------------------------------------------------------
 
-  private final Map<ZeroSimplex, VectorD2> _preparedSites
-    = new HashMap<>();
+  private List<Site> _sites;
   // TODO: returning mutable map!!!!
   @Override
-  public final Map<ZeroSimplex, VectorD2> preparedSites () {
-    return _preparedSites; }
-
-  //--------------------------------------------------------------------
-
-  private List<ZeroSimplex> _sortedSiteKeys;
+  public final List<Site> sites () { return _sites; }
   @Override
-  public final List<ZeroSimplex> sortedSiteKeys () {
-    return _sortedSiteKeys; }
+  public final void sites (final List<Site> sites) { _sites = sites; }
 
   //--------------------------------------------------------------------
 
@@ -242,19 +236,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-  @Override
-  public final void
-  prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
-    DelaunayBuilder.super.prepareSites(sites);
-    final List<ZeroSimplex> keys =
-      new ArrayList<>(preparedSites().keySet());
-    keys.sort(
-      (z0, z1) -> embedding(z0).compareTo(embedding(z1)));
-    _sortedSiteKeys = keys; }
-
-  //--------------------------------------------------------------------
-
-  @Override
+   @Override
   public final void insert (final ZeroSimplex site) {
     if (zeroSimplexes().contains(site)) { return; }
     final VectorD2 p = embedding(site);
@@ -276,9 +258,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   //--------------------------------------------------------------------
 
   @Override
-  public String toString () {
-    return name(); }
-  //return DelaunayBuilder.toString(this); }
+  public String toString () { return name(); }
 
   //--------------------------------------------------------------------
   // construction

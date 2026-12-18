@@ -13,6 +13,7 @@ import mop.java.cmplx.TwoSimplex;
 import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.euclidean.VectorD2;
 import org.locationtech.jts.triangulate.quadedge.Vertex;
 
@@ -22,16 +23,12 @@ import org.locationtech.jts.triangulate.quadedge.Vertex;
  * for mop test framework, etc.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-11
+ * @version 2026-12-17
  */
 public final class JTSDelaunayBuilder implements DelaunayBuilder {
 
 	private QuadEdgeSubdivision qes = null;
 	private IncrementalDelaunayTriangulator idt = null;
-
-	public JTSDelaunayBuilder ()
-	{
-	}
 
 	//--------------------------------------------------------------------
 	// DelaunayBuilder
@@ -42,11 +39,11 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 
 	//--------------------------------------------------------------------
 
-	private final Map<ZeroSimplex, VectorD2> _embedding =
+	private final Map<ZeroSimplex,VectorD2> _embedding =
     new HashMap<>();
 
 	@Override
-	public final Map<ZeroSimplex, VectorD2> embedding () {
+	public final Map<ZeroSimplex,VectorD2> embedding () {
 		return _embedding; }
 
 	/** Map between abstract zero simplexes and JTS vertexes.
@@ -61,14 +58,12 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 	private final List<Vertex> vertexes () { return _vertexes; }
 
 	@Override
-	public final void
-	prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
-    for (final ZeroSimplex z : sites.keySet()) {
-			final VectorD2 p = sites.get(z);
-			embed(z,p);
-			final Vertex v = QuadEdgeTranslator.toVertex(p);
+	public final void prepareSites (final List<Site> sites) {
+    for (final Site s : sites) {
+			embed(s.z(),s.p());
+			final Vertex v = QuadEdgeTranslator.toVertex(s.p());
 			vertexes().add(v);
-			z2v().put(z,v); } }
+			z2v().put(s.z(),v); } }
 
 	@Override
 	public final void insertPreparedSites () {
@@ -82,6 +77,12 @@ public final class JTSDelaunayBuilder implements DelaunayBuilder {
 		qes = new QuadEdgeSubdivision(mesh, 0.0);
 		z2v().putAll(qes.z2v());
 		idt = new IncrementalDelaunayTriangulator(qes); }
+
+	//--------------------------------------------------------------------
+	// construction
+	//--------------------------------------------------------------------
+
+	public JTSDelaunayBuilder () { }
 
 	public static final JTSDelaunayBuilder
 	make (final TriangleMesh mesh) {

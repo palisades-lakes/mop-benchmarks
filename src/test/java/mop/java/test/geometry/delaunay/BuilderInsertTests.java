@@ -1,14 +1,13 @@
 package mop.java.test.geometry.delaunay;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
-import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.Generators;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.delaunay.gg4.GG4SubdivisionBuilder;
 import mop.java.geometry.delaunay.hedge.HLischinskiIncrementalBuilder;
@@ -26,71 +25,50 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-15
+ * @version 202-12-17
  */
 
 public final class BuilderInsertTests {
 
   private final void triangleFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final TriangleMesh frame = Util.triangleFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
-//    System.out.println("triangle: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
-
-//  private final void triangleFrame
-//    (final Function<TriangleMesh, DelaunayBuilder> maker,
-//     final Map<ZeroSimplex,VectorD2> sites) {
-//    triangleFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
 
   //--------------------------------------------------------------------
 
   private final void rectangleFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final TriangleMesh frame = Util.rectangleFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
-//    System.out.println("rectangle: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
-
-//  private final void rectangleFrame
-//    (final Function<TriangleMesh, DelaunayBuilder> maker,
-//     final Map<ZeroSimplex,VectorD2> sites) {
-//    rectangleFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
 
   //--------------------------------------------------------------------
 
   private final void hexagonFrame
     (final Function<TriangleMesh, DelaunayBuilder> maker,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final TriangleMesh frame = Util.hexagonFrame(b);
     final DelaunayBuilder builder = maker.apply(frame);
-//    System.out.println("hexagon: " + builder.name());
     builder.prepareSites(sites);
     builder.insertPreparedSites(); }
-
-//  private final void hexagonFrame
-//    (final Function<TriangleMesh, DelaunayBuilder> maker,
-//     final Map<ZeroSimplex,VectorD2> sites) {
-//    hexagonFrame(maker,sites,BoundingBoxD2.bounds(sites.values())); }
-
 
 //--------------------------------------------------------------------
 
   private final void onePoint
     (final Function<TriangleMesh, DelaunayBuilder> maker) {
 
-    final ZeroSimplex z = ZeroSimplex.make("s");
     final VectorD2 p = new VectorD2(0.5, 0.5);
-    final Map<ZeroSimplex,VectorD2> sites = Map.of(z,p);
-    final BoundingBoxD2 b =
-      new BoundingBoxD2(0,1,0,1);
+    final List<Site> sites = List.of(Site.make(p));
+    final BoundingBoxD2 b = new BoundingBoxD2(0,1,0,1);
     triangleFrame(maker,sites,b);
     rectangleFrame(maker,sites,b);
     hexagonFrame(maker,sites,b); }
@@ -106,18 +84,16 @@ public final class BuilderInsertTests {
         0.0, 1.0));
 
     final int nsites = 16;
-    final Map<ZeroSimplex,VectorD2> sites = new HashMap<>(nsites);
+    final List<VectorD2> points = new ArrayList<>(nsites);
     for (int i=0;i<nsites;i++) {
-      sites.put(ZeroSimplex.make("s"),
-                (VectorD2) pointGenerator.next()); }
-    // TODO: CDSBW builder handle exact bounding box
+      points.add((VectorD2) pointGenerator.next()); }
+    final List<Site> sites = Site.make(points);
+    // TODO: CDSBW builder handles exact bounding box
     //  Others hang on points on the frame boundary.
     final BoundingBoxD2 b =
-      BoundingBoxD2.bounds(sites.values()).nextLarger();
-//    BoundingBoxD2.bounds(sites.values()).expand(0.001);
-//    BoundingBoxD2.bounds(sites.values());
-//      new BoundingBoxD2(0,1,0,1);
-//    System.out.println(b);
+      BoundingBoxD2.bounds(points).nextLarger();
+//    BoundingBoxD2.bounds(points).expand(0.001);
+//    BoundingBoxD2.bounds(points);
     triangleFrame(maker,sites,b);
     rectangleFrame(maker,sites,b);
     hexagonFrame(maker,sites,b); }

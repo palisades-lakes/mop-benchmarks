@@ -161,10 +161,10 @@ public final class Face {
   make (final TwoSimplex simplex,
         final BiFunction<
           TwoSimplex,
-          Map<ZeroSimplex, VectorD2>,
+          Map<ZeroSimplex,VectorD2>,
           TriangleR2>
           predicateBuilder,
-        final Map<ZeroSimplex, VectorD2> embedding) {
+        final Map<ZeroSimplex,VectorD2> embedding) {
 
     final TriangleR2 predicate = predicateBuilder.apply(simplex, embedding);
     return new Face(simplex,predicate); }
@@ -173,10 +173,10 @@ public final class Face {
   make (final ZeroSimplex z0, final ZeroSimplex z1, final ZeroSimplex z2,
         final BiFunction<
           TwoSimplex,
-          Map<ZeroSimplex, VectorD2>,
+          Map<ZeroSimplex,VectorD2>,
           TriangleR2>
           predicateBuilder,
-        final Map<ZeroSimplex, VectorD2> embedding) {
+        final Map<ZeroSimplex,VectorD2> embedding) {
 
     final TwoSimplex ts = TwoSimplex.make(z0,z1,z2);
     return make(ts,predicateBuilder,embedding); }

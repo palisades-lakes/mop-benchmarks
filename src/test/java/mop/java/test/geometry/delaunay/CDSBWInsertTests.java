@@ -1,6 +1,7 @@
 package mop.java.test.geometry.delaunay;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -10,6 +11,7 @@ import mop.java.cmplx.ZeroSimplex;
 import mop.java.geom.mesh.TriangleMesh;
 import mop.java.geometry.Generators;
 import mop.java.geometry.delaunay.DelaunayBuilder;
+import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.delaunay.Util;
 import mop.java.geometry.delaunay.cdsbw.CDSBWDelaunayBuilder;
 import mop.java.geometry.delaunay.cdsbw.Locator;
@@ -26,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-12-15
+ * @version 202-12-17
  */
 
 public final class CDSBWInsertTests {
@@ -34,7 +36,7 @@ public final class CDSBWInsertTests {
   private final void triangleFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
      final Supplier<Locator> locatorBuilder,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
       CDSBWDelaunayBuilder.make(predicateBuilder,locatorBuilder);
@@ -48,7 +50,7 @@ public final class CDSBWInsertTests {
   private final void rectangleFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
      final Supplier<Locator> locatorBuilder,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
       CDSBWDelaunayBuilder.make(predicateBuilder,locatorBuilder);
@@ -62,7 +64,7 @@ public final class CDSBWInsertTests {
   private final void hexagonFrame
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
      final Supplier<Locator> locatorBuilder,
-     final Map<ZeroSimplex,VectorD2> sites,
+     final List<Site> sites,
      final BoundingBoxD2 b) {
     final DelaunayBuilder builder =
       CDSBWDelaunayBuilder.make(predicateBuilder,locatorBuilder);
@@ -77,11 +79,9 @@ public final class CDSBWInsertTests {
     (final BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2> predicateBuilder,
      final Supplier<Locator> locatorBuilder) {
 
-    final ZeroSimplex z = ZeroSimplex.make("s");
     final VectorD2 p = new VectorD2(0.5, 0.5);
-    final Map<ZeroSimplex,VectorD2> sites = Map.of(z,p);
-    final BoundingBoxD2 b =
-      new BoundingBoxD2(0,1,0,1);
+    final List<Site> sites = List.of(Site.make(p));
+    final BoundingBoxD2 b = new BoundingBoxD2(0,1,0,1);
     triangleFrame(predicateBuilder,locatorBuilder,sites,b);
     rectangleFrame(predicateBuilder,locatorBuilder,sites,b);
     hexagonFrame(predicateBuilder,locatorBuilder,sites,b); }
@@ -98,16 +98,16 @@ public final class CDSBWInsertTests {
         0.0, 1.0));
 
     final int nsites = 16;
-    final Map<ZeroSimplex,VectorD2> sites = new HashMap<>(nsites);
+    final List<VectorD2> points = new ArrayList<>(nsites);
     for (int i=0;i<nsites;i++) {
-      sites.put(ZeroSimplex.make("s"),
-                (VectorD2) pointGenerator.next()); }
+      points.add((VectorD2) pointGenerator.next()); }
+    final List<Site> sites = Site.make(points);
     // TODO: CDSBW builder handles exact bounding box
     //  Others hang on points on the frame boundary.
     final BoundingBoxD2 b =
     // BoundingBoxD2.bounds(sites.values()).nextLarger();
     // BoundingBoxD2.bounds(sites.values()).expand(0.001);
-    BoundingBoxD2.bounds(sites.values());
+    BoundingBoxD2.bounds(points);
     triangleFrame(predicateBuilder,locatorBuilder,sites,b);
     rectangleFrame(predicateBuilder,locatorBuilder,sites,b);
     hexagonFrame(predicateBuilder,locatorBuilder,sites,b); }

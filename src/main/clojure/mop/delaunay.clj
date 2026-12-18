@@ -13,11 +13,11 @@
    [java.io File]
    [java.time LocalDateTime]
    [java.time.format DateTimeFormatter]
-   [java.util Collection Map Set]
+   [java.util Collection List Map Set]
    [java.util.function BiFunction Supplier]
    [javafx.scene Group]
    [mop.java.geom.mesh TriangleMesh]
-   [mop.java.geometry.delaunay DelaunayBuilder Util]
+   [mop.java.geometry.delaunay DelaunayBuilder Site Util]
    [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
    [mop.java.geometry.delaunay.gg4 GG4SubdivisionBuilder]
    [mop.java.geometry.delaunay.hedge HLischinskiIncrementalBuilder]
@@ -65,6 +65,8 @@
         CDSBWDelaunayBuilder/LOCATOR_BUILDERS))
     CDSBWDelaunayBuilder/PREDICATE_BUILDERS)))
 
+(def builder-makers (concat (cdsbw-builders) edge-builders))
+
 ;;------------------------------------------------------------------------------
 
 (defn ^String builder-count-string [^DelaunayBuilder builder n]
@@ -95,3 +97,17 @@
     (Util/edgeCoordinates mesh exclude)
     (.color builder)
     (.name builder)))
+
+;;------------------------------------------------------------------------------
+
+(defn make-world [^String name
+                  ^List points
+                  ^TriangleMesh frame]
+  (let [exclude (.vertices (.cmplx frame))
+        builders (map (fn [maker] (maker frame)) builder-makers)
+        sites (Site/make points)
+        children (doall (map #(triangulate % sites exclude) builders))
+        nodes (map #(jfx-edges %1 %2 exclude) builders children)
+        group (Group. ^Collection nodes)]
+    (.setId group name)
+    group))

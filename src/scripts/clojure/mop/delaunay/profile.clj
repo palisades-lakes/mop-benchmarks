@@ -4,15 +4,16 @@
 (ns mop.delaunay.profile
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-16"}
+   :version "2026-12-17"}
 
   (:require
    [mop.delaunay :as md])
   (:import
    [clojure.lang IFn]
+   [java.util List]
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry Generators]
-   [mop.java.geometry.delaunay Util]
+   [mop.java.geometry.delaunay Site Util]
    [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder LFDSLocator]
    [mop.java.geometry.triangle TriangleD2BF2]
    [mop.java.numbers Doubles]
@@ -25,17 +26,16 @@
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
       nsites (* 16 1024 1024)
-      sites (repeatedly nsites #(.next pointGenerator))
-      ^TriangleMesh frame (Util/triangleFrame ^Iterable sites)
+      ^List points (repeatedly nsites #(.next pointGenerator))
+      ^TriangleMesh frame (Util/triangleFrame points)
       exclude (.vertices (.cmplx frame))
-      sites (Util/siteMap (into #{} sites))
       ^CDSBWDelaunayBuilder
       builder (CDSBWDelaunayBuilder/make
                 ^IFn (fn [two-simplex embedding]
                        (TriangleD2BF2/from two-simplex embedding))
                 ^IFn (fn [] (LFDSLocator/make)))
       _ (.initialize builder frame)
-
+      sites (sort (Site/make points))
       mesh (md/triangulate builder sites exclude)]
 
   (println (count (.faces ^TriangleMesh mesh))))

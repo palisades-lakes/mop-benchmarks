@@ -1,7 +1,6 @@
 package mop.java.geometry.delaunay;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,17 +18,10 @@ import mop.java.util.IFnWrapper;
 
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-09
+ * @version 2026-12-17
  */
 
 public final class Util {
-
-  public static final Map<ZeroSimplex,VectorD2>
-  siteMap (final Set<VectorD2> pts) {
-    final Map<ZeroSimplex,VectorD2> sites = new HashMap<>(pts.size());
-    for (final VectorD2 p : pts) {
-      sites.put(ZeroSimplex.make("s"),p); }
-    return sites; }
 
   //--------------------------------------------------------------------
   // TODO: move to mop TriangleMesh instance methods
@@ -295,4 +287,3 @@ public final class Util {
 //--------------------------------------------------------------------
 } // end class
 //--------------------------------------------------------------------
-

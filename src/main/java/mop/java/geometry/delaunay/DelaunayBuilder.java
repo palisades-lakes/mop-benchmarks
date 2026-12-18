@@ -1,7 +1,6 @@
 package mop.java.geometry.delaunay;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +19,7 @@ import mop.java.util.IFnWrapper;
  *
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-07
+ * @version 2026-12-17
  */
 
 public interface DelaunayBuilder {
@@ -46,7 +45,7 @@ public interface DelaunayBuilder {
   /** Embedding in <code>VectorD2</code> 'space' of both
    * frame and inserted vertices.
    */
-  public Map<ZeroSimplex, VectorD2> embedding ();
+  public Map<ZeroSimplex,VectorD2> embedding ();
 
   /** Get the embedding for <code>z</code>. <br>
    * Throw an exception if no embedding exists.<br>
@@ -64,33 +63,16 @@ public interface DelaunayBuilder {
     final Object previous = embedding().putIfAbsent(z,p);
     assert (null == previous); }
 
+  public default void embed (final Site s) { embed(s.z(),s.p()); }
+
+  public default void embed (final List<Site> sites) {
+    for (final Site s : sites) { embed(s); } }
+
   public default void embed (final TriangleMesh mesh) {
     final Set<ZeroSimplex> zs = mesh.cmplx().vertices();
     final IFn ef = mesh.embedding();
     for (final ZeroSimplex z : zs) {
       embed(z,(VectorD2) ef.invoke(z)); }  }
-
-  //--------------------------------------------------------------------
-  /** Partial representation of a set of sites
-   * (embedded <code>ZeroSimplex</code>'s) to be inserted into the
-   * Delaunay mesh.
-   * <code>prepareSites()</code>  clears this map and overwrites it.
-   * <br>
-   * TODO: Allow incremental updates? Prevent 2nd call?
-   * TODO: remove this? Guarantee immutable map?
-   */
-  public default Map<ZeroSimplex, VectorD2> preparedSites () {
-    // TODO: doesn't work for JTS code. will revert to single insertion
-    //   at some point.
-    throw new UnsupportedOperationException(); }
-
-  //--------------------------------------------------------------------
-
-  public default List<ZeroSimplex> sortedSiteKeys () {
-    final ArrayList<ZeroSimplex> keys =
-      new ArrayList<>(preparedSites().keySet());
-    Collections.sort(keys);
-    return keys; }
 
   //--------------------------------------------------------------------
   /** Discard existing state.
@@ -109,19 +91,25 @@ public interface DelaunayBuilder {
   public default void insert (final ZeroSimplex z) {
     throw new UnsupportedOperationException(); }
 
-//  // TODO: insert point set, embedding map?
-//  /** Assumes all the zero simplexes have embeddings. */
-//  public default void insert (final Set<ZeroSimplex> zs) {
-//    for (final ZeroSimplex z : zs) { insert(z); } }
-//
-//  //--------------------------------------------------------------------
-//
-//  public default void insertPoint (final VectorD2 p) {
-//    final ZeroSimplex z = ZeroSimplex.make("p");
-//    embed(z,p);
-//    insert(z); }
-//
+  public default void insert (final Site s) { insert(s.z()); }
+
   //--------------------------------------------------------------------
+  /** Partial representation of a set of sites
+   * (embedded <code>ZeroSimplex</code>'s) to be inserted into the
+   * Delaunay mesh.
+   * <code>prepareSites()</code>  clears this map and overwrites it.
+   * <br>
+   * TODO: Allow incremental updates? Prevent 2nd call?
+   * TODO: remove this? Guarantee immutable map?
+   */
+  public default List<Site> sites () {
+    // TODO: doesn't work for JTS code. will revert to single insertion
+    //   at some point.
+    throw new UnsupportedOperationException(); }
+
+  public default void sites (final List<Site> sites) {
+    throw new UnsupportedOperationException(); }
+
   /** Convert the <code>sites</code> into whatever form the builder
    * uses internally, creating whatever data structures might be needed
    * to convert the end result into a <code>TriangleMesh</code>,
@@ -155,10 +143,9 @@ public interface DelaunayBuilder {
    */
 
   public default void
-  prepareSites (final Map<ZeroSimplex,VectorD2> sites) {
-    assert preparedSites().isEmpty();
-    preparedSites().putAll(sites);
-    embedding().putAll(sites); }
+  prepareSites (final List<Site> sites) {
+    embed(sites);
+    sites(new ArrayList<>(sites));}
 
   /** Insert all the prepared sites.
    * <br>
@@ -178,8 +165,8 @@ public interface DelaunayBuilder {
    */
 
   public default void insertPreparedSites () {
-    // assumes preparedSites have been added to the embedding()
-    for (final ZeroSimplex z : sortedSiteKeys()) { insert(z); } }
+    // assumes sites have been added to the embedding()
+    for (final Site s : sites()) { insert(s); } }
 
   //--------------------------------------------------------------------
   // emit mesh
@@ -214,4 +201,3 @@ public interface DelaunayBuilder {
   //--------------------------------------------------------------------
 } // end interface
 //--------------------------------------------------------------------
-
