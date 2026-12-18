@@ -629,7 +629,7 @@ public final class QuadEdgeSubdivision {
 //			Coordinate c = triEdges[2].orig().getCoordinate();
 //
 //			// TODO: choose the most accurate circumcentre based on the edges
-//      Coordinate cc = Triangle.circumcentreDD(a, b, c);
+//      Coordinate cc = Triangle.circumcentreDD(p0,p1,p2);
 //			Vertex ccVertex = new Vertex(cc);
 //			// save the circumcentre as the orig for the dual edges origating in this triangle
 //			for (int i = 0; i < 3; i++) {

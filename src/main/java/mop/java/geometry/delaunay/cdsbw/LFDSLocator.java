@@ -27,8 +27,6 @@ public final class LFDSLocator implements Locator {
   private final Face lastFace () {return _lastFace; }
   private final void lastFace (final Face f) { _lastFace = f; }
 
-  //--------------------------------------------------------------------
-
   public final void addFace (final Face f) { lastFace(f); }
 
   public final void deleteFace (final Face f) { }

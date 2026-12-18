@@ -6,7 +6,7 @@ import java.util.Objects;
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-04
+ * @version 2026-12-18
  */
 
 public final record VectorD2 (double x, double y)
@@ -110,4 +110,3 @@ public final record VectorD2 (double x, double y)
   //-------------------------------------------------------------------
 } // end class
 //-------------------------------------------------------------------
-

@@ -17,7 +17,7 @@ import mop.java.prng.PRNG;
  * mvn -q clean install && j src/scripts/java/mop/java/scripts/triangles/ColinearTrials.java
  * </pre>
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-27
+ * @version 2026-12-18
  */
 
 public final class ColinearTrials {

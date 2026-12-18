@@ -18,7 +18,7 @@ import mop.java.util.IFnWrapper;
 
 /**
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-17
+ * @version 2026-12-18
  */
 
 public final class Util {
@@ -67,23 +67,23 @@ public final class Util {
   // orientation
   //--------------------------------------------------------------------
   /** Lischinski: <br>
-   * Returns twice the signed area of the oriented triangle (a, b, c),
+   * Returns twice the signed area of the oriented triangle (p0,p1,p2),
    * i.e., the area is positive if the triangle is counterclockwise.
    */
 
-  public static final double signedArea (final VectorD2 a,
-                                         final VectorD2 b,
-                                         final VectorD2 c) {
+  public static final double signedArea (final VectorD2 p0,
+                                         final VectorD2 p1,
+                                         final VectorD2 p2) {
 
     return
-      (b.x() - a.x())*(c.y() - a.y())
+      (p1.x() - p0.x()) * (p2.y() - p0.y())
         -
-        (b.y() - a.y())*(c.x() - a.x()); }
+        (p1.y() - p0.y()) * (p2.x() - p0.x()); }
 
-  public static final boolean ccw (final VectorD2 a,
-                                   final VectorD2 b,
-                                   final VectorD2 c) {
-    return (signedArea(a, b, c) > 0); }
+  public static final boolean ccw (final VectorD2 p0,
+                                   final VectorD2 p1,
+                                   final VectorD2 p2) {
+    return (signedArea(p0,p1,p2) > 0); }
 
 
   //--------------------------------------------------------------------

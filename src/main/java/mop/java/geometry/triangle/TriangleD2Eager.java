@@ -9,7 +9,7 @@ import mop.java.geometry.euclidean.VectorD2;
 /** Triangle with VectorD2 vertices, precomputing reusable values.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-12-10
+ * @version 2026-12-18
  */
 
 public final record TriangleD2Eager (VectorD2 p0,
@@ -32,6 +32,16 @@ public final record TriangleD2Eager (VectorD2 p0,
     16 * 8 * (EPSILON * (3.0 + 16.0 * EPSILON));
 
   /** Shewchuk error bound A for twiceSignedArea. */
+  public double twiceSignedAreaBound (final VectorD2 p0,
+                                      final VectorD2 p1,
+                                      final VectorD2 p2) {
+    final VectorD2 v10 = p1.subtract(p0);
+    final VectorD2 v20 = p2.subtract(p0);
+    final double xy21 = Math.abs(v10.x() * v20.getY());
+    final double xy12 = Math.abs(v20.x() * v10.getY());
+    return AREA_FACTOR * (xy21 + xy12); }
+
+  /** Shewchuk error bound A for twiceSignedArea. */
   public double twiceSignedAreaBound () {
     final double xy21 = Math.abs(v10().x() * v20().getY());
     final double xy12 = Math.abs(v20().x() * v10().getY());
@@ -43,8 +53,22 @@ public final record TriangleD2Eager (VectorD2 p0,
   public final boolean signedAreaExact () { return false; }
 
   @Override
+  public double twiceSignedArea (final VectorD2 p0,
+                                 final VectorD2 p1,
+                                 final VectorD2 p2) {
+    return p1.subtract(p0).wedge(p2.subtract(p0)); }
+
+  @Override
   public final double twiceSignedArea () { return -v20Xv10; }
 
+  @Override
+  public final boolean isOrientationRobust (final VectorD2 p0,
+                                            final VectorD2 p1,
+                                            final VectorD2 p2) {
+    return Math.abs(twiceSignedArea(p0,p1,p2))
+      > twiceSignedAreaBound(p0,p1,p2); }
+
+  @Override
   public final boolean isOrientationRobust () {
     return Math.abs(twiceSignedArea()) > twiceSignedAreaBound(); }
 

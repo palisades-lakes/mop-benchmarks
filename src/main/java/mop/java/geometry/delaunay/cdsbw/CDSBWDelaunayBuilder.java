@@ -19,7 +19,7 @@ import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2;
-import mop.java.geometry.triangle.TriangleD2BF2;
+import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
 import mop.java.jfx.JFX;
 import mop.java.util.IFnBiFunction;
@@ -236,7 +236,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   //--------------------------------------------------------------------
 
-   @Override
+  @Override
   public final void insert (final ZeroSimplex site) {
     if (zeroSimplexes().contains(site)) { return; }
     final VectorD2 p = embedding(site);
@@ -293,16 +293,45 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   public static final List<BiFunction<TwoSimplex, Map<ZeroSimplex,VectorD2>, TriangleR2>>
     PREDICATE_BUILDERS = List.of(
-    // TriangleD2Eager::from,
-    //TriangleBF2::from,
-    TriangleD2BF2::from);
+    TriangleD2Eager::from
+    // ,
+    //TriangleBF2::from
+    // ,
+//    TriangleD2BF2::from
+                                );
 
   public static final List<Supplier<Locator>>
     LOCATOR_BUILDERS =
     List.of(
+      DirstLocator::make
+      ,
       StackLocator::make
-      ,LFDSLocator::make
-      ,LFDQLocator::make
+      ,
+      LFDSLocator::make
+      ,
+      LFDQLocator::make
+           );
+  public static final List<Supplier<Locator>>
+    SORTED_LOCATOR_BUILDERS =
+    List.of(
+      DirstLocator::make
+      ,
+      StackLocator::make
+      ,
+      LFDSLocator::make
+//      ,
+//      LFDQLocator::make
+           );
+  public static final List<Supplier<Locator>>
+    UNSORTED_LOCATOR_BUILDERS =
+    List.of(
+      DirstLocator::make
+//       ,
+//      StackLocator::make
+//       ,
+//      LFDSLocator::make
+      // ,
+      // LFDQLocator::make
            );
 
 //--------------------------------------------------------------------

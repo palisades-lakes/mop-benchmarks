@@ -12,7 +12,7 @@ import mop.java.numbers.RationalFloat;
  * Should be exact, up to RationalFloat resolution.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-14
+ * @version 2026-12-18
  */
 
 public final class TriangleRF2 implements TriangleR2 {
@@ -74,6 +74,13 @@ public final class TriangleRF2 implements TriangleR2 {
   public final boolean signedAreaExact () { return true; }
 
   @Override
+  public double twiceSignedArea (final VectorD2 p0,
+                                 final VectorD2 p1,
+                                 final VectorD2 p2) {
+    final VectorRF2 v10 = VectorRF2.dif(p1, p0);
+    final VectorRF2 v20 = VectorRF2.dif(p2, p0);
+    return v10.wedge(v20).doubleValue(); }
+
   public final double twiceSignedArea () {
     return -(getV20xV10().doubleValue()); }
 
@@ -82,6 +89,17 @@ public final class TriangleRF2 implements TriangleR2 {
   public final boolean isOrientationRobust () { return true; }
 
   /** More exact than rounding to <code>double</code>. */
+
+  public final double orientation (final VectorD2 p0,
+                                   final VectorD2 p1,
+                                   final VectorD2 p2) {
+    final VectorRF2 v10 = VectorRF2.dif(p1, p0);
+    final VectorRF2 v20 = VectorRF2.dif(p2, p0);
+    final RationalFloat v20Xv10 = v20.wedge(v10);
+    if (! v20Xv10.isFinite()) { return v20Xv10.doubleValue(); }
+    if (v20Xv10.isZero()) { return 0.0; }
+    if (v20Xv10.nonNegative()) { return -1.0; }
+    return 1.0; }
 
   public final double orientation () {
     if (! getV20xV10().isFinite()) {
@@ -137,16 +155,16 @@ public final class TriangleRF2 implements TriangleR2 {
   // construction
   //--------------------------------------------------------------------
 
-  private TriangleRF2 (final VectorD2 a,
-                       final VectorD2 b,
-                       final VectorD2 c)  {
+  private TriangleRF2 (final VectorD2 p0,
+                       final VectorD2 p1,
+                       final VectorD2 p2)  {
     super();
-    this.p0 = a; this.p1 = b; this.p2 = c; }
+    this.p0 = p0; this.p1 = p1; this.p2 = p2; }
 
-  public static final TriangleR2 of (final VectorD2 a,
-                                     final VectorD2 b,
-                                     final VectorD2 c) {
-    return new TriangleRF2(a, b, c); }
+  public static final TriangleR2 of (final VectorD2 p0,
+                                     final VectorD2 p1,
+                                     final VectorD2 p2) {
+    return new TriangleRF2(p0,p1,p2); }
 
   /** Convert other triangle classes. */
 

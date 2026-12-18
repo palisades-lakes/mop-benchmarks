@@ -9,7 +9,7 @@ import mop.java.geometry.euclidean.VectorD2;
 /** Minimal triangle with VectorD2 vertices, caching reusable values.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-14
+ * @version 2026-12-18
  */
 
 public class TriangleD2Lazy extends TriangleD2 {
@@ -55,7 +55,7 @@ public class TriangleD2Lazy extends TriangleD2 {
 
   public final boolean signedAreaExact () { return false; }
 
-  public double twiceSignedArea () { return -v20Xv10(); }
+  public final double twiceSignedArea () { return -v20Xv10(); }
 
   //--------------------------------------------------------------------
 
@@ -89,15 +89,15 @@ public class TriangleD2Lazy extends TriangleD2 {
   // construction
   //--------------------------------------------------------------------
 
-  public TriangleD2Lazy (final VectorD2 a,
-                         final VectorD2 b,
-                         final VectorD2 c)  {
-    super(a,b,c); }
+  public TriangleD2Lazy (final VectorD2 p0,
+                         final VectorD2 p1,
+                         final VectorD2 p2)  {
+    super(p0,p1,p2); }
 
-  public static TriangleR2 of (final VectorD2 a,
-                               final VectorD2 b,
-                               final VectorD2 c) {
-    return new TriangleD2Lazy(a, b, c); }
+  public static TriangleR2 of (final VectorD2 p0,
+                               final VectorD2 p1,
+                               final VectorD2 p2) {
+    return new TriangleD2Lazy(p0,p1,p2); }
 
   /** Convert other triangle classes. */
 

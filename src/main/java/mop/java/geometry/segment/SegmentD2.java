@@ -5,7 +5,7 @@ import mop.java.geometry.euclidean.VectorD2;
 /** Minimal triangle with VectorD2 vertices, nothing cached.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-05
+ * @version 2026-12-18
  */
 
 public class SegmentD2 implements SegmentR2 {
@@ -63,14 +63,14 @@ public class SegmentD2 implements SegmentR2 {
   // construction
   //--------------------------------------------------------------------
 
-  private SegmentD2 (final VectorD2 a,
-                    final VectorD2 b)  {
+  private SegmentD2 (final VectorD2 p0,
+                     final VectorD2 p1)  {
     super();
-    this.p0 = a; this.p1 = b; }
+    this.p0 = p0; this.p1 = p1; }
 
-  public static SegmentR2 of (final VectorD2 a,
-                              final VectorD2 b) {
-    return new SegmentD2(a, b); }
+  public static SegmentR2 of (final VectorD2 p0,
+                              final VectorD2 p1) {
+    return new SegmentD2(p0, p1); }
 
   /** Convert other triangle classes. */
 

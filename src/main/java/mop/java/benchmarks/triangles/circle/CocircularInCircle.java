@@ -14,7 +14,7 @@ import org.openjdk.jmh.annotations.Setup;
  * mvn -q install && jmh mop.java.benchmarks.triangles.circle.CocircularInCircle
  * </pre>
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-26
+ * @version 2026-12-18
  */
 
 public class CocircularInCircle extends Base {

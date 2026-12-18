@@ -5,7 +5,7 @@ import org.apache.commons.geometry.euclidean.threed.Vector3D;
 /** Tetrahedra "embedded" in Vector3D.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-07-07
+ * @version 2026-12-18
  */
 
 public abstract class Tetrahedron3D {
@@ -85,12 +85,12 @@ public abstract class Tetrahedron3D {
   // construction
   //--------------------------------------------------------------------
 
-  public Tetrahedron3D (final Vector3D a,
-                        final Vector3D b,
-                        final Vector3D c,
-                        final Vector3D d) {
+  public Tetrahedron3D (final Vector3D p0,
+                        final Vector3D p1,
+                        final Vector3D p2,
+                        final Vector3D p3) {
     super();
-    this.p0 = a; this.p1 = b; this.p2 = c; this.p3 = d;}
+    this.p0 = p0; this.p1 = p1; this.p2 = p2; this.p3 = p3;}
 
   //-------------------------------------------------------------------
 } // end class

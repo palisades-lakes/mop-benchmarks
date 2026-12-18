@@ -52,7 +52,7 @@
   (GG4SubdivisionBuilder/make frame))
 (def edge-builders [make-jts make-hedge make-qedge make-gg4])
 
-(defn cdsbw-builders []
+(defn cdsbw-builders [locator-builders]
   (flatten
     (mapv
     (fn [^BiFunction p]
@@ -62,10 +62,13 @@
             (let [b (CDSBWDelaunayBuilder/make p l)]
               (.initialize b frame)
               b)))
-        CDSBWDelaunayBuilder/LOCATOR_BUILDERS))
+        locator-builders))
     CDSBWDelaunayBuilder/PREDICATE_BUILDERS)))
 
-(def builder-makers (concat (cdsbw-builders) edge-builders))
+(def builder-makers
+  (concat
+    (cdsbw-builders CDSBWDelaunayBuilder/LOCATOR_BUILDERS)
+    edge-builders))
 
 ;;------------------------------------------------------------------------------
 
@@ -79,13 +82,12 @@
                                  ^Set exclude]
   (assert (<= 3 (count sites))) ;; otherwise pruning will remove all faces
   (.prepareSites builder sites)
-  ;(System/gc)
-  ;(System/gc)
   (mct/seconds
     (builder-count-string builder (count sites))
     (.insertPreparedSites builder))
   (let [mesh (Util/prune (.emitMesh builder) exclude)]
     (println (builder-count-string builder (count (.faces (.cmplx mesh)))))
+    (flush)
     mesh))
 
 ;;------------------------------------------------------------------------------

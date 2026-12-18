@@ -14,6 +14,7 @@
    [java.util List]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Site Util]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
@@ -21,7 +22,9 @@
 ;;----------------------------------------------------------------
 
 (def builder-makers
-  (concat #_(md/cdsbw-builders) md/edge-builders))
+  ((concat
+     (md/cdsbw-builders CDSBWDelaunayBuilder/UNSORTED_LOCATOR_BUILDERS)
+     md/edge-builders)))
 
 ;;----------------------------------------------------------------
 (println)
@@ -29,7 +32,7 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* 1024 1024)
+      nsites (* 512 1024)
       name (str "unsorted-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]
@@ -40,7 +43,9 @@
               exclude (.vertices (.cmplx frame))
               builders (map (fn [maker] (maker frame)) builder-makers)
               sites (Site/make points)]
-          (mapv (fn [b] (System/gc) (md/triangulate b sites exclude))
+          (mapv (fn [b]
+                  (System/gc)
+                  (md/triangulate b sites exclude))
             builders)))))
   (println (slurp file)))
 (println)

@@ -1,10 +1,10 @@
 (set! *warn-on-reflection* true)
 (set! *unchecked-math* :warn-on-boxed)
 ;;----------------------------------------------------------------
-(ns mop.delaunay.time
+(ns mop.delaunay.sorted
   {:doc     "Use JavaFX to display a delaunay triangulation."
    :author  "palisades dot lakes at gmail dot com"
-   :version "2026-12-17"}
+   :version "2026-12-18"}
 
   (:require
    [clojure.java.io :as io]
@@ -14,14 +14,17 @@
    [java.util List]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Site Util]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
 ;;----------------------------------------------------------------
-;; call mvn -q install && clj src\scripts\clojure\mop\delaunay\time.clj
+;; call mvn -q install && clj src\scripts\clojure\mop\delaunay\sorted.clj
 ;;----------------------------------------------------------------
 
 (def builder-makers
-  (concat (md/cdsbw-builders) md/edge-builders))
+  (concat
+    (md/cdsbw-builders CDSBWDelaunayBuilder/SORTED_LOCATOR_BUILDERS)
+    md/edge-builders))
 
 ;;----------------------------------------------------------------
 (println)
@@ -30,7 +33,7 @@
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
       nsites (* #_16 1024 1024)
-      name (str "time-uniform-" nsites)
+      name (str "sorted-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]
     (binding [*out* w]

@@ -1,5 +1,7 @@
 package mop.java.test.geometry.triangles;
 
+import java.util.List;
+
 import mop.java.geometry.Generators;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2Lazy;
@@ -12,14 +14,12 @@ import mop.java.prng.PRNG;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 /** <pre>
  * mvn -Dtest=mop.java.test.geometry.triangles.ColinearTest test
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-29
+ * @version 2026-12-18
  */
 
 public final class ColinearTest extends TriangleTest {

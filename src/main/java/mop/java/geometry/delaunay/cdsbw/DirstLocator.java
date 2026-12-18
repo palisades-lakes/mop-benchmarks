@@ -13,25 +13,32 @@ import mop.java.jfx.JFX;
  * <i>Incremental Delaunay triangulation</i>
  * <b>Graphics Gems IV</b> Academic Press 1994 </a>.
  * <br>
+ * If last face has no neighbor in the right direction,
+ * fall back to the nextr face on the stack.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-16
+ * @version 2026-12-18
  */
 
-public final class LFDirLocator implements Locator {
+public final class DirstLocator implements Locator {
 
   //--------------------------------------------------------------------
 
   private Face _lastFace;
   private final Face lastFace () {return _lastFace; }
-  private final void lastFace (final Face f) { _lastFace = f; }
+  public final void addFace (final Face f) { _lastFace = f; }
+  public final void deleteFace (final Face f) { }
 
   //--------------------------------------------------------------------
 
-  public final void addFace (final Face f) { lastFace(f); }
-
-  public final void deleteFace (final Face f) {
-    if (f == lastFace()) { lastFace(null); } }
+//  private final Deque<Face> _faceStack = new ArrayDeque<>(128);
+//  private final Deque<Face> faceStack () { return _faceStack; }
+//
+//  public final void addFace (final Face f) {
+//    faceStack().push(f); }
+//
+//  public final void deleteFace (final Face f) {
+//    faceStack().remove(f); }
 
   //--------------------------------------------------------------------
   /** Find a face whose circumcircle contains the embedding of
@@ -45,13 +52,28 @@ public final class LFDirLocator implements Locator {
    */
 
   public final Face locate (final VectorD2 p) {
+
     // TODO: keep track of visited faces?
+
+    // TODO: this is not robust!
+    //  f might not have a neighbor in the direction of p,
+    //  or any neighbors at all, so try again from the stack
+    //  of added faces.
     Face f = lastFace();
-    // TODO: prevent infinite loop?
     while (true) {
-        if (f.inCircle(p)) { return f; }
-        f = f.directionalNeighbor(p);
-      } }
+      if (f.inCircle(p)) { return f; }
+      f = f.directionalNeighbor(p); } }
+
+//    for (final Face f0 : faceStack()) {
+//      Face f = f0;
+//      while (null != f) {
+//        if (f.inCircle(p)) { return f; }
+//        // f might not have a neighbor in the direction of p,
+//        // or any neighbors at all, so try again from the stack
+//        // of added faces.
+//        f = f.directionalNeighbor(p); } }
+//    throw new UnsupportedOperationException(
+//      p + " outside all the circumcircles of the mesh:\n" + this); }
 
 
   //--------------------------------------------------------------------
@@ -59,7 +81,7 @@ public final class LFDirLocator implements Locator {
   //--------------------------------------------------------------------
 
   @Override
-  public final Color color () { return JFX.colorbrewer(3); }
+  public final Color color () { return JFX.colorbrewer(6); }
 
   //--------------------------------------------------------------------
   // Object
@@ -72,10 +94,10 @@ public final class LFDirLocator implements Locator {
   // construction
   //--------------------------------------------------------------------
 
-  private LFDirLocator () { }
+  private DirstLocator () { }
 
-  public static final LFDirLocator
-  make () { return new LFDirLocator(); }
+  public static final DirstLocator
+  make () { return new DirstLocator(); }
 
 
 //--------------------------------------------------------------------

@@ -2,6 +2,8 @@ package mop.java.test.geometry.triangles;
 
 //----------------------------------------------------------------
 
+import java.util.List;
+
 import mop.java.geometry.Generators;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleBF2;
@@ -13,15 +15,13 @@ import mop.java.prng.PRNG;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 /** Check inCircle for (almost) cocircular cases.
  * <pre>
  * mvn -Dtest=mop.java.test.geometry.triangles.CocircularTest test
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-29
+ * @version 2026-12-18
  */
 
 public final class CocircularTest extends TriangleTest {

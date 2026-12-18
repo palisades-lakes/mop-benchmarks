@@ -14,6 +14,7 @@
    [javafx.scene Group]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Site Util]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
    [mop.java.jfx JfxWorld]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
@@ -22,7 +23,9 @@
 ;;----------------------------------------------------------------
 
 (def builder-makers
-  (concat (md/cdsbw-builders) md/edge-builders))
+  (concat
+    (md/cdsbw-builders CDSBWDelaunayBuilder/LOCATOR_BUILDERS)
+    md/edge-builders))
 
 ;;----------------------------------------------------------------
 

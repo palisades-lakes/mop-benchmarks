@@ -38,26 +38,17 @@ public final class Face {
   private final DirectedOneSimplex e20;
   public final DirectedOneSimplex e20 () { return e20; }
 
-//  private final DirectedOneSimplex e10;
-//  public final DirectedOneSimplex e10 () { return e10; }
-//
-//  private final DirectedOneSimplex e21;
-//  public final DirectedOneSimplex e21 () { return e21; }
-//
-//  private final DirectedOneSimplex e02;
-//  public final DirectedOneSimplex e02 () { return e02; }
-
   private Face f10;
-  public final Face f10 () { return f10; }
+//  public final Face f10 () { return f10; }
   private Face f21;
-  public final Face f21 () { return f21; }
+//  public final Face f21 () { return f21; }
   private Face f02;
-  public final Face f02 () { return f02; }
+//  public final Face f02 () { return f02; }
 
   //--------------------------------------------------------------------
 
   public final void addNeighbor (final Face f) {
-    if (null != f) {
+    if (null!=f) {
       final ZeroSimplex f0 = f.z0();
       final ZeroSimplex f1 = f.z1();
       final ZeroSimplex f2 = f.z2();
@@ -79,20 +70,20 @@ public final class Face {
 
   public final void f10 (final Face f) {
     f10 = f;
-    if (null != f) { f.addNeighbor(this); } }
+    if (null!=f) { f.addNeighbor(this); } }
 
   public final void f21 (final Face f) {
     f21 = f;
-    if (null != f) { f.addNeighbor(this); } }
+    if (null!=f) { f.addNeighbor(this); } }
 
   public final void f02 (final Face f) {
     f02 = f;
-    if (null != f) { f.addNeighbor(this); } }
+    if (null!=f) { f.addNeighbor(this); } }
 
   //--------------------------------------------------------------------
 
   public final void removeNeighbor (final Face f) {
-    if (null != f) {
+    if (null!=f) {
       if (f==f10) { f10 = null; return; }
       if (f==f21) { f21 = null; return; }
       if (f==f02) { f02 = null; return; }
@@ -107,14 +98,14 @@ public final class Face {
   //--------------------------------------------------------------------
 
   public final void addFirstNeighbors (final Deque<Face> toVisit) {
-    if (null != f10) { toVisit.addFirst(f10); }
-    if (null != f21) { toVisit.addFirst(f21); }
-    if (null != f02) { toVisit.addFirst(f02); } }
+    if (null!=f10) { toVisit.addFirst(f10); }
+    if (null!=f21) { toVisit.addFirst(f21); }
+    if (null!=f02) { toVisit.addFirst(f02); } }
 
   public final void addLastNeighbors (final Deque<Face> toVisit) {
-    if (null != f10) { toVisit.addLast(f10); }
-    if (null != f21) { toVisit.addLast(f21); }
-    if (null != f02) { toVisit.addLast(f02); } }
+    if (null!=f21) { toVisit.addLast(f21); }
+    if (null!=f02) { toVisit.addLast(f02); }
+    if (null!=f10) { toVisit.addLast(f10); } }
 
   //--------------------------------------------------------------------
   /** map a directed edge to the other vertex of its face,
@@ -140,8 +131,23 @@ public final class Face {
   //--------------------------------------------------------------------
 
   public final Face directionalNeighbor (final VectorD2 p) {
-    return f10;
-  }
+    final VectorD2 p1 = predicate.p1();
+    final VectorD2 p2 = predicate.p2();
+    if ((null!=f21) && (0 < predicate.orientation(p1, p, p2))) {
+      return f21; }
+    final VectorD2 p0 = predicate.p0();
+    if ((null!=f02) && (0 < predicate.orientation(p2, p, p0))) {
+      return f02; }
+    if ((null!=f10) && (0 < predicate.orientation(p0, p, p1))) {
+      return f10; }
+    // possible face has no neighbor in direction of face,
+    // and no neighbors at all
+    // Frame-based methods produce non-convex results
+    // Divide and conquer methods might produce unconnected partial
+    // triangulations.
+    throw new UnsupportedOperationException(
+      this + " has no neighbors in the direction of " + p); }
+//    return null; }
 
   //--------------------------------------------------------------------
 

@@ -21,7 +21,7 @@ import mop.java.jfx.JFX;
  *  <b>Graphics Gems IV</b> Academic Press 1994 </a>
 
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-17
+ * @version 2026-12-18
  */
 
 public final class GG4SubdivisionBuilder implements DelaunayBuilder {
@@ -142,31 +142,31 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
   // geometric predicates
   //--------------------------------------------------------------------
 
-  private static final double TriArea (final VectorD2 a,
-                                       final VectorD2 b,
-                                       final VectorD2 c) {
+  private static final double TriArea (final VectorD2 p0,
+                                       final VectorD2 p1,
+                                       final VectorD2 p2) {
 
-    // Returns twice the signed area of the oriented triangle (a, b, c),
+    // Returns twice the signed area of the oriented triangle (p0,p1,p2),
     // i.e., the area is positive if the triangle is oriented
     // counterclockwise.
 
     return
-      (b.x() - a.x())*(c.y() - a.y())
+      (p1.x() - p0.x())*(p2.y() - p0.y())
         -
-        (b.y() - a.y())*(c.x() - a.x()); }
+        (p1.y() - p0.y())*(p2.x() - p0.x()); }
 
-  private static final boolean InCircle (final VectorD2 a,
-                                         final VectorD2 b,
-                                         final VectorD2 c,
-                                         final VectorD2 d) {
+  private static final boolean InCircle (final VectorD2 p0,
+                                         final VectorD2 p1,
+                                         final VectorD2 p2,
+                                         final VectorD2 p) {
     // Returns true if the point d is inside the circle defined by the
-    // points a, b, c. See Guibas and Stolfi (1985) p.107.
+    // points p0,p1,p2. See Guibas and Stolfi (1985) p.107.
 
     return
-      ((a.x()*a.x() + a.y()*a.y()) * TriArea(b, c, d) -
-        (b.x()*b.x() + b.y()*b.y()) * TriArea(a, c, d) +
-        (c.x()*c.x() + c.y()*c.y()) * TriArea(a, b, d) -
-        (d.x()*d.x() + d.y()*d.y()) * TriArea(a, b, c))
+      ((p0.x()*p0.x() + p0.y()*p0.y()) * TriArea(p1, p2, p) -
+        (p1.x()*p1.x() + p1.y()*p1.y()) * TriArea(p0, p2, p) +
+        (p2.x()*p2.x() + p2.y()*p2.y()) * TriArea(p0, p1, p) -
+        (p.x()*p.x() + p.y()*p.y()) * TriArea(p0,p1,p2))
         > 0.0; }
 
   private final boolean InCircle (final ZeroSimplex a,
@@ -176,11 +176,11 @@ public final class GG4SubdivisionBuilder implements DelaunayBuilder {
     return
       InCircle(embedding(a), embedding(b), embedding(c), embedding(d)); }
 
-  private static final boolean ccw (final VectorD2 a,
-                                    final VectorD2 b,
-                                    final VectorD2 c) {
-    // Returns true if the points a, b, c are in a counterclockwise order
-    return (TriArea(a, b, c) > 0); }
+  private static final boolean ccw (final VectorD2 p0,
+                                    final VectorD2 p1,
+                                    final VectorD2 p2) {
+    // Returns true if the points p0,p1,p2 are in a counterclockwise order
+    return (TriArea(p0,p1,p2) > 0); }
 
   private final boolean RightOf (final ZeroSimplex z, final LEdge e) {
     return ccw(embedding(z), embedding(e.Dest()), embedding(e.Org())); }

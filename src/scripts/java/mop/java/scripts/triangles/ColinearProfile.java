@@ -15,7 +15,7 @@ import mop.java.prng.PRNG;
  * mvn -q install && jy src/scripts/java/mop/java/scripts/triangles/ColinearProfile.java
  * </pre>
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-26
+ * @version 2026-12-18
  */
 
 public final class ColinearProfile {

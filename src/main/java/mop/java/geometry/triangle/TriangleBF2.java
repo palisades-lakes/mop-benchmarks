@@ -12,7 +12,7 @@ import mop.java.numbers.BigFloat;
  * Should be exact, with <code>double</code> inputs.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-10-14
+ * @version 2026-12-18
  */
 
 public final class TriangleBF2 implements TriangleR2 {
@@ -60,6 +60,7 @@ public final class TriangleBF2 implements TriangleR2 {
     return _v20Xv10; }
 
   /** force cache calculation when profiling */
+
   public final void clearCaches () {
     _v10 = null;
     _v10Norm2 = null;
@@ -69,26 +70,49 @@ public final class TriangleBF2 implements TriangleR2 {
 
   //--------------------------------------------------------------------
 
+  @Override
   public final boolean signedAreaExact () { return true; }
 
+  @Override
+  public double twiceSignedArea (final VectorD2 p0,
+                                 final VectorD2 p1,
+                                 final VectorD2 p2) {
+    final VectorBF2 v10 = VectorBF2.dif(p1, p0);
+    final VectorBF2 v20 = VectorBF2.dif(p2, p0);
+    return v10.wedge(v20).doubleValue(); }
+
+  @Override
   public final double twiceSignedArea () {
     return -(getV20xV10().doubleValue()); }
 
   //--------------------------------------------------------------------
 
+  @Override
   public final boolean isOrientationRobust () { return true; }
 
   /** More exact than rounding to <code>double</code>. */
 
+  @Override
+  public final double orientation (final VectorD2 p0,
+                                   final VectorD2 p1,
+                                   final VectorD2 p2) {
+    final VectorBF2 v10 = VectorBF2.dif(p1, p0);
+    final VectorBF2 v20 = VectorBF2.dif(p2, p0);
+    final BigFloat v20Xv10 = v20.wedge(v10);
+    if (! v20Xv10.isFinite()) { return v20Xv10.doubleValue(); }
+    if (v20Xv10.isZero()) { return 0.0; }
+    if (v20Xv10.nonNegative()) { return -1.0; }
+    return 1.0; }
+
   public final double orientation () {
-    if (! getV20xV10().isFinite()) {
-      return getV20xV10().doubleValue(); }
+    if (! getV20xV10().isFinite()) { return getV20xV10().doubleValue(); }
     if (getV20xV10().isZero()) { return 0.0; }
     if (getV20xV10().nonNegative()) { return -1.0; }
     return 1.0; }
 
   //--------------------------------------------------------------------
 
+  @Override
   public final boolean inCircleDistanceExact () { return true; }
 
   public final BigFloat inCircleDistanceBF (final VectorD2 p) {
@@ -106,11 +130,13 @@ public final class TriangleBF2 implements TriangleR2 {
     // TODO: reverse crossProducts
     return BigFloat.dot(p2,b2,c2,bxc,pxc,bxp); }
 
+  @Override
   public final double inCircleDistance (final VectorD2 p) {
     return inCircleDistanceBF(p).doubleValue(); }
 
   //--------------------------------------------------------------------
 
+  @Override
   public final double inCircle (final VectorD2 p) {
 
     final BigFloat icd = inCircleDistanceBF(p);
@@ -119,8 +145,9 @@ public final class TriangleBF2 implements TriangleR2 {
     if (icd.nonNegative()) { return 1.0; }
     return -1.0; }
 
-//--------------------------------------------------------------------
+  //--------------------------------------------------------------------
 
+  @Override
   public final String toString () {
     return toHexString() +
       "\nv10: " + getV10().toHexString() +
@@ -134,16 +161,16 @@ public final class TriangleBF2 implements TriangleR2 {
   // construction
   //--------------------------------------------------------------------
 
-  private TriangleBF2 (final VectorD2 a,
-                       final VectorD2 b,
-                       final VectorD2 c)  {
+  private TriangleBF2 (final VectorD2 p0,
+                       final VectorD2 p1,
+                       final VectorD2 p2)  {
     super();
-    this.p0 = a; this.p1 = b; this.p2 = c; }
+    this.p0 = p0; this.p1 = p1; this.p2 = p2; }
 
-  public static final TriangleR2 of (final VectorD2 a,
-                                     final VectorD2 b,
-                                     final VectorD2 c) {
-    return new TriangleBF2(a, b, c); }
+  public static final TriangleR2 of (final VectorD2 p0,
+                                     final VectorD2 p1,
+                                     final VectorD2 p2) {
+    return new TriangleBF2(p0,p1,p2); }
 
   /** Convert other triangle classes. */
 

@@ -10,7 +10,7 @@ import mop.java.geometry.euclidean.VectorD2;
  * one slow and exact.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-12-10
+ * @version 2026-12-18
  */
 
 public final class TriangleD2BF2 implements TriangleR2 {
@@ -34,6 +34,15 @@ public final class TriangleD2BF2 implements TriangleR2 {
 
   //--------------------------------------------------------------------
 
+  @Override
+  public final double twiceSignedArea (final VectorD2 p0,
+                                       final VectorD2 p1,
+                                       final VectorD2 p2) {
+    if (getTriangleD2().isOrientationRobust(p0,p1,p2)) {
+      return getTriangleD2().twiceSignedArea(p0,p1,p2); }
+    return getTriangleBF2().twiceSignedArea(p0,p1,p2); }
+
+  @Override
   public final double twiceSignedArea () {
     if (getTriangleD2().isOrientationRobust()) {
       return getTriangleD2().twiceSignedArea(); }
@@ -41,30 +50,32 @@ public final class TriangleD2BF2 implements TriangleR2 {
 
   //--------------------------------------------------------------------
 
+  @Override
   public final double inCircleDistance (final VectorD2 p) {
 
     if (getTriangleD2().inCircleRobust(p)) {
       return getTriangleD2().inCircleDistance(p); }
     return getTriangleBF2().inCircleDistance(p); }
 
-//--------------------------------------------------------------------
+  //--------------------------------------------------------------------
 
+  @Override
   public final String toString () { return toHexString(); }
 
   //--------------------------------------------------------------------
   // construction
   //--------------------------------------------------------------------
 
-  public TriangleD2BF2 (final VectorD2 a,
-                        final VectorD2 b,
-                        final VectorD2 c)  {
+  public TriangleD2BF2 (final VectorD2 p0,
+                        final VectorD2 p1,
+                        final VectorD2 p2)  {
     super();
-   _triangleD2 = (TriangleD2Eager) TriangleD2Eager.of(a,b,c); }
+   _triangleD2 = (TriangleD2Eager) TriangleD2Eager.of(p0,p1,p2); }
 
-  public static final TriangleR2 of (final VectorD2 a,
-                                     final VectorD2 b,
-                                     final VectorD2 c) {
-    return new TriangleD2BF2(a, b, c); }
+  public static final TriangleR2 of (final VectorD2 p0,
+                                     final VectorD2 p1,
+                                     final VectorD2 p2) {
+    return new TriangleD2BF2(p0,p1,p2); }
 
   /** Convert other triangle classes. */
 

@@ -57,7 +57,7 @@ public:
 	Real eval(const Point2d&) const;
 	int classify(const Point2d&) const;
 private:
-	Real a, b, c;
+	Real p0,p1,p2;
 };
 
 // Vector2d:
