@@ -22,27 +22,16 @@ import mop.java.jfx.JFX;
 public final class LFDQLocator implements Locator {
 
   //--------------------------------------------------------------------
-
-  private Face _lastFace;
-  private final Face lastFace () {return _lastFace; }
-  private final void lastFace (final Face f) { _lastFace = f; }
-
-  //--------------------------------------------------------------------
-
-  public final void addFace (final Face f) { lastFace(f); }
-
-  public final void deleteFace (final Face f) { }
-
-  //--------------------------------------------------------------------
   /** Find a face whose circumcircle contains the embedding of
    * <code>p</code>.<br>
    * Last face, iterative breadth first search.<br>
    */
 
-  public final Face locate (final VectorD2 p) {
+  public final Face locate (final VectorD2 p,
+                            final Face start) {
     final Set<Face> visited = new HashSet<>(128);
     final Deque<Face> toVisit = new ArrayDeque<>(128);
-    toVisit.addLast(lastFace());
+    toVisit.addLast(start);
     while (! toVisit.isEmpty()) {
       final Face f = toVisit.removeFirst();
       if (visited.add(f)) {

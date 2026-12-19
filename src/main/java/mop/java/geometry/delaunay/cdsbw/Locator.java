@@ -10,7 +10,7 @@ import mop.java.geometry.euclidean.VectorD2;
  * as a <code>Queue</code>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-15
+ * @version 2026-12-18
  */
 
 public interface Locator {
@@ -18,12 +18,12 @@ public interface Locator {
   //--------------------------------------------------------------------
   /** Adapt to a new face added to the current triangulation. */
 
-  public void addFace (final Face f);
+  public default void addFace (final Face f) { /* do nothing */ }
 
   //--------------------------------------------------------------------
   /** Adapt to deleting a face from the current triangulation. */
 
-  public void deleteFace (final Face f);
+  public default void deleteFace (final Face f) { /* do nothing */ }
 
   //--------------------------------------------------------------------
   /** Find a face whose circumcircle contains the embedding of
@@ -32,7 +32,8 @@ public interface Locator {
    * Assuming <code>p</code> is the embedding of <code>site</code>.
    */
 
-  public Face locate (final VectorD2 p);
+  public Face locate (final VectorD2 p,
+                      final Face start);
 
   //--------------------------------------------------------------------
 

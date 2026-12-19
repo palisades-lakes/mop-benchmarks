@@ -11,7 +11,7 @@
    [mop.commons.time :as mct]
    [mop.delaunay :as md])
   (:import
-   [java.util List]
+   [java.util Collection]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Site Util]
    [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder]
@@ -32,17 +32,18 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* #_16 512 1024)
+      nsites (* #_16 1024 1024)
       name (str "sorted-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]
     (binding [*out* w]
-      (mct/seconds "all using sorted sites"
-        (let [^List points (sort (repeatedly nsites #(.next pointGenerator)))
-              frame (Util/triangleFrame points)
+      (mct/seconds "sorted sites"
+        (let [points (repeatedly nsites #(.next pointGenerator))
+              points (sort points)
+              frame (Util/triangleFrame ^Collection points)
               exclude (.vertices (.cmplx frame))
               builders (map (fn [maker] (maker frame)) builder-makers)
-              sites (Site/make points)]
+              sites (Site/make ^Collection points)]
           (mapv (fn [b] (System/gc) (md/triangulate b sites exclude))
             builders)))))
   (println (slurp file)))

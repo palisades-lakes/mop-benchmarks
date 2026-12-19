@@ -23,24 +23,6 @@ import mop.java.jfx.JFX;
 public final class LFDirLocator implements Locator {
 
   //--------------------------------------------------------------------
-
-  private Face _lastFace;
-  private final Face lastFace () {return _lastFace; }
-  public final void addFace (final Face f) { _lastFace = f; }
-  public final void deleteFace (final Face f) { }
-
-  //--------------------------------------------------------------------
-
-//  private final Deque<Face> _faceStack = new ArrayDeque<>(128);
-//  private final Deque<Face> faceStack () { return _faceStack; }
-//
-//  public final void addFace (final Face f) {
-//    faceStack().push(f); }
-//
-//  public final void deleteFace (final Face f) {
-//    faceStack().remove(f); }
-
-  //--------------------------------------------------------------------
   /** Find a face whose circumcircle contains the embedding of
    * <code>p</code>.
    * <br>
@@ -51,33 +33,22 @@ public final class LFDirLocator implements Locator {
    * is found.
    */
 
-  public final Face locate (final VectorD2 p) {
+  public final Face locate (final VectorD2 p,
+                            final Face start) {
 
     // TODO: keep track of visited faces?
 
     // TODO: this is not robust!
     //  f might not have a neighbor in the direction of p,
     //  or any neighbors at all.
-    Face f = lastFace();
+    Face f = start;
     while (null!=f) {
       if (f.inCircle(p)) { return f; }
       f = f.directionalNeighbor(p); }
    throw new UnsupportedOperationException(
-      lastFace() +
+      start +
         " -> face with no neighbors in the direction of " + p
         + "\n" + this); }
-
-//    for (final Face f0 : faceStack()) {
-//      Face f = f0;
-//      while (null != f) {
-//        if (f.inCircle(p)) { return f; }
-//        // f might not have a neighbor in the direction of p,
-//        // or any neighbors at all, so try again from the stack
-//        // of added faces.
-//        f = f.directionalNeighbor(p); } }
-//   throw new UnsupportedOperationException(
-//      p + " outside all the circumcircles of the mesh:\n" + this); }
-
 
   //--------------------------------------------------------------------
   // debugging

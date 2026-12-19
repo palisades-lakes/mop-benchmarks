@@ -43,7 +43,9 @@ public final class StackLocator implements Locator {
    * Last face, iterative breadth first search.<br>
    */
 
-  public final Face locate (final VectorD2 p) {
+  public final Face locate (final VectorD2 p,
+                            final Face start) {
+    if (start.inCircle(p)) { return start; }
     for (final Face f : faceStack())  {
       if (f.inCircle(p)) { return f; } }
 

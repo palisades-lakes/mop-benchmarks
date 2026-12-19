@@ -102,6 +102,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   private final Face edgeFace (final ZeroSimplex e0,
                                final ZeroSimplex e1) {
     return edgeFace(DirectedOneSimplex.make(e0,e1)); }
+
   //--------------------------------------------------------------------
   /** CDS: Add positively oriented triangle.
    * <br>
@@ -109,6 +110,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
    */
 
   private final void addFace (final Face f) {
+    lastFace(f);
     edgeFace().put(f.e01(),f);
     edgeFace().put(f.e12(),f);
     edgeFace().put(f.e20(),f);
@@ -196,6 +198,10 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   public final Set<Face> faces () { return _faces; }
 
+  private Face _lastFace;
+  private final Face lastFace () {return _lastFace; }
+  private final void lastFace (final Face f) { _lastFace = f; }
+
   @Override
   public final Set<TwoSimplex> twoSimplexes () {
     final Set<TwoSimplex> s2 = new HashSet<>(faces().size());
@@ -211,6 +217,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   @Override
   public final Map<ZeroSimplex,VectorD2> embedding () {
     return _embedding; }
+
   //--------------------------------------------------------------------
 
   private List<Site> _sites;
@@ -238,10 +245,18 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
 
   @Override
   public final void insert (final ZeroSimplex site) {
+
     if (zeroSimplexes().contains(site)) { return; }
+
     final VectorD2 p = embedding(site);
-    final Face f = locator().locate(p);
-    insertSite(f, site, p); }
+    final Face f = locator().locate(p,lastFace());
+    if (null!=f) { insertSite(f, site, p); return; }
+      for (final Face f0 : faces()) {
+        final Face f1 = locator().locate(p,f0);
+        if (null!=f1) { insertSite(f1, site, p); return; } }
+
+    throw new UnsupportedOperationException(
+      p + " outside all the circumcircles of the mesh:\n" + this); }
 
   //--------------------------------------------------------------------
 
@@ -305,8 +320,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     List.of(
       LFDirLocator::make
       ,
-      StDirLocator::make
-      ,
       StackLocator::make
       ,
       LFDSLocator::make
@@ -318,8 +331,6 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     List.of(
       LFDirLocator::make
       ,
-      StDirLocator::make
-      ,
       StackLocator::make
       ,
       LFDSLocator::make
@@ -330,9 +341,7 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     UNSORTED_LOCATOR_BUILDERS =
     List.of(
       LFDirLocator::make
-      ,
-      StDirLocator::make
-//       ,
+//      ,
 //      StackLocator::make
 //       ,
 //      LFDSLocator::make

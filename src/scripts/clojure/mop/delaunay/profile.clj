@@ -14,7 +14,7 @@
    [mop.java.geom.mesh TriangleMesh]
    [mop.java.geometry Generators]
    [mop.java.geometry.delaunay Site Util]
-   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder StDirLocator]
+   [mop.java.geometry.delaunay.cdsbw CDSBWDelaunayBuilder LFDirLocator]
    [mop.java.geometry.triangle TriangleD2BF2 TriangleD2Eager]
    [mop.java.numbers Doubles]
    [mop.java.prng PRNG]))
@@ -36,7 +36,7 @@
                        (TriangleD2Eager/from two-simplex embedding)
                        #_(TriangleD2BF2/from two-simplex embedding)
                        )
-                ^IFn (fn [] (StDirLocator/make)))
+                ^IFn (fn [] (LFDirLocator/make)))
       _ (.initialize builder frame)
       sites (Site/make points)
       mesh (md/triangulate builder sites exclude)]
