@@ -36,7 +36,7 @@ public final class CocircularTest extends TriangleTest {
     final BigFloat bf = gold.inCircleDistanceBF(p);
     final List<TriangleR2> triangles = TriangleR2.makeTriangles(t);
     for (final TriangleR2 ti :triangles) {
-      if (ti.inCircleRobust(p)) {
+      if (ti.inCircleRobust(p,ti.inCircleDistance(p))) {
       Assertions.assertEquals(
         ti.inCircle(p), gold.inCircle(p),
         "\n\nExact:" + bf +

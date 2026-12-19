@@ -160,9 +160,13 @@ public interface TriangleR2 {
   //--------------------------------------------------------------------
   /** Is the sign expected to be correct?
    * May use an error bound, so answer depends on point configuration.
+   * Test uses value of <code>inCircleDistance(p)</code>;
+   * pass it in as 2nd arg to avoid calling twice.
    */
 
-  public default boolean inCircleRobust (final VectorD2 ignore) {
+  @SuppressWarnings("unused")
+  public default boolean inCircleRobust (final VectorD2 p,
+                                         final double icd) {
     return inCircleDistanceExact(); }
 
   /** Return -1, 0, 1 if the point is

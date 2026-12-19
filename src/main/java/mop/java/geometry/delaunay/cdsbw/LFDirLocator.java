@@ -20,7 +20,7 @@ import mop.java.jfx.JFX;
  * @version 2026-12-18
  */
 
-public final class DirstLocator implements Locator {
+public final class LFDirLocator implements Locator {
 
   //--------------------------------------------------------------------
 
@@ -57,12 +57,15 @@ public final class DirstLocator implements Locator {
 
     // TODO: this is not robust!
     //  f might not have a neighbor in the direction of p,
-    //  or any neighbors at all, so try again from the stack
-    //  of added faces.
+    //  or any neighbors at all.
     Face f = lastFace();
-    while (true) {
+    while (null!=f) {
       if (f.inCircle(p)) { return f; }
-      f = f.directionalNeighbor(p); } }
+      f = f.directionalNeighbor(p); }
+   throw new UnsupportedOperationException(
+      lastFace() +
+        " -> face with no neighbors in the direction of " + p
+        + "\n" + this); }
 
 //    for (final Face f0 : faceStack()) {
 //      Face f = f0;
@@ -72,7 +75,7 @@ public final class DirstLocator implements Locator {
 //        // or any neighbors at all, so try again from the stack
 //        // of added faces.
 //        f = f.directionalNeighbor(p); } }
-//    throw new UnsupportedOperationException(
+//   throw new UnsupportedOperationException(
 //      p + " outside all the circumcircles of the mesh:\n" + this); }
 
 
@@ -94,10 +97,10 @@ public final class DirstLocator implements Locator {
   // construction
   //--------------------------------------------------------------------
 
-  private DirstLocator () { }
+  private LFDirLocator () { }
 
-  public static final DirstLocator
-  make () { return new DirstLocator(); }
+  public static final LFDirLocator
+  make () { return new LFDirLocator(); }
 
 
 //--------------------------------------------------------------------

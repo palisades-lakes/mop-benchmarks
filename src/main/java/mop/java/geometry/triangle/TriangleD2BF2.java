@@ -24,6 +24,8 @@ public final class TriangleD2BF2 implements TriangleR2 {
   public final VectorD2 p1 () { return _triangleD2.p1(); }
   public final VectorD2 p2 () { return _triangleD2.p2(); }
 
+  // TODO: maybe not worth caching, since need is rare?
+  //  but maybe repeated uses with near singular triangles?
   // lazy
   private TriangleBF2 _triangleBF2 = null;
   // slow and exact
@@ -52,9 +54,8 @@ public final class TriangleD2BF2 implements TriangleR2 {
 
   @Override
   public final double inCircleDistance (final VectorD2 p) {
-
-    if (getTriangleD2().inCircleRobust(p)) {
-      return getTriangleD2().inCircleDistance(p); }
+    final double icd = getTriangleD2().inCircleDistance(p);
+    if (getTriangleD2().inCircleRobust(p,icd)) { return icd; }
     return getTriangleBF2().inCircleDistance(p); }
 
   //--------------------------------------------------------------------

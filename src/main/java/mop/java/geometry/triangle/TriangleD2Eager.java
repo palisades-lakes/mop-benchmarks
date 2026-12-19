@@ -106,8 +106,10 @@ public final record TriangleD2Eager (VectorD2 p0,
     return INCIRCLE_FACTOR *
       ((p2 * (xy21+xy12)) + (b2 * (xyp2+xy2p)) + (c2 * (xy1p+xyp1))); }
 
-  public final boolean inCircleRobust (final VectorD2 p) {
-    return Math.abs(inCircleDistance(p)) > inCircleBound(p); }
+  @Override
+  public final boolean inCircleRobust (final VectorD2 p,
+                                      final double icd) {
+    return Math.abs(icd) > inCircleBound(p); }
 
   //--------------------------------------------------------------------
 

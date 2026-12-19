@@ -303,7 +303,9 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public static final List<Supplier<Locator>>
     LOCATOR_BUILDERS =
     List.of(
-      DirstLocator::make
+      LFDirLocator::make
+      ,
+      StDirLocator::make
       ,
       StackLocator::make
       ,
@@ -314,18 +316,22 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
   public static final List<Supplier<Locator>>
     SORTED_LOCATOR_BUILDERS =
     List.of(
-      DirstLocator::make
+      LFDirLocator::make
+      ,
+      StDirLocator::make
       ,
       StackLocator::make
       ,
       LFDSLocator::make
-//      ,
-//      LFDQLocator::make
+      ,
+      LFDQLocator::make
            );
   public static final List<Supplier<Locator>>
     UNSORTED_LOCATOR_BUILDERS =
     List.of(
-      DirstLocator::make
+      LFDirLocator::make
+      ,
+      StDirLocator::make
 //       ,
 //      StackLocator::make
 //       ,

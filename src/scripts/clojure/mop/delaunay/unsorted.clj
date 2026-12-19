@@ -22,9 +22,9 @@
 ;;----------------------------------------------------------------
 
 (def builder-makers
-  ((concat
+  (concat
      (md/cdsbw-builders CDSBWDelaunayBuilder/UNSORTED_LOCATOR_BUILDERS)
-     md/edge-builders)))
+    [md/make-jts md/make-hedge]))
 
 ;;----------------------------------------------------------------
 (println)
@@ -32,12 +32,12 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* 512 1024)
+      nsites (* 256 1024)
       name (str "unsorted-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]
     (binding [*out* w]
-      (mct/seconds "all using unsorted sites"
+      (mct/seconds "unsorted sites"
         (let [^List points (repeatedly nsites #(.next pointGenerator))
               frame (Util/triangleFrame points)
               exclude (.vertices (.cmplx frame))
