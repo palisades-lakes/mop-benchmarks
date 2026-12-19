@@ -323,8 +323,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       StackLocator::make
       ,
       LFDSLocator::make
-      ,
-      LFDQLocator::make
+//      ,
+//      LFDQLocator::make
            );
   public static final List<Supplier<Locator>>
     SORTED_LOCATOR_BUILDERS =
@@ -334,8 +334,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
       StackLocator::make
       ,
       LFDSLocator::make
-      ,
-      LFDQLocator::make
+//      ,
+//      LFDQLocator::make
            );
   public static final List<Supplier<Locator>>
     UNSORTED_LOCATOR_BUILDERS =

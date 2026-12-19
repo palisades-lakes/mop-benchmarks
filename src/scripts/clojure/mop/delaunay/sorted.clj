@@ -32,7 +32,7 @@
                        (Doubles/uniformGenerator
                          (PRNG/well44497b "seeds/Well44497b-2019-01-11.txt")
                          0.0 1.0))
-      nsites (* #_16 1024 1024)
+      nsites (* 16 1024 1024)
       name (str "sorted-uniform-" nsites)
       file (md/output-file "output" name)]
   (with-open [w (io/writer file)]
