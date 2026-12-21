@@ -5,7 +5,7 @@ package mop.java.geometry.euclidean;
  * that are more precise than <code>double/Double</code>.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-09-26
+ * @version 2026-12-20
  */
 
 public interface VectorR2<C> {
@@ -24,6 +24,8 @@ public interface VectorR2<C> {
 
   public C l2norm2 ();
 
+  public C l2dist2 (final VectorR2<C> p);
+
   /** AKA wedge product, cross product (in 3D), ... */
   public C wedge (final VectorR2<C> v);
 
@@ -32,4 +34,3 @@ public interface VectorR2<C> {
   //-------------------------------------------------------------------
 } // end class
 //-------------------------------------------------------------------
-

@@ -6,11 +6,13 @@ import java.util.Objects;
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-18
+ * @version 2026-12-20
  */
 
 public final record VectorD2 (double x, double y)
   implements VectorR2<Double>, Comparable<VectorD2> {
+
+  //--------------------------------------------------------------------
 
   public final VectorD2 add (final VectorD2 v) {
     return new VectorD2(x+v.x,y+v.y); }
@@ -19,6 +21,11 @@ public final record VectorD2 (double x, double y)
     return new VectorD2(x-v.x,y-v.y); }
 
   public final double dL2norm2 () { return x*x + y*y; }
+
+  public final double dL2dist2 (final VectorD2 p) {
+    final double dx = x - p.x;
+    final double dy = y - p.y;
+    return dx*dx + dy*dy; }
 
   public final double wedge (final VectorD2 v) {
     return x*v.y - y*v.x; }
@@ -55,19 +62,20 @@ public final record VectorD2 (double x, double y)
   @Override
   public final Double l2norm2 () { return dL2norm2(); }
 
-  @SuppressWarnings("unused")
-  public final double dl2dist2 (final VectorD2 v) {
-    final double dx = x - v.x;
-    final double dy = y - v.y;
-    return dx*dx + dy*dy; }
-
-//  public final double dl2dist (final VectorD2 v) {
-//    return Math.sqrt(dl2dist2(v)); }
+  @Override
+  public Double l2dist2 (final VectorR2<Double> p) {
+    return dL2dist2((VectorD2) p); }
 
   // TODO: more accurate fma version?
   @Override
   public final Double wedge (final VectorR2<Double> v) {
     return x*v.getY() - y*v.getX(); }
+
+  @Override
+  public final String toHexString () {
+    return "[" +
+      Double.toHexString(x) + "," +
+      Double.toHexString(y) + "]"; }
 
   //--------------------------------------------------------------------
   // Comparable
@@ -97,12 +105,6 @@ public final record VectorD2 (double x, double y)
       (0 == Double.compare(x(),v.x()))
         &&
         (0 == Double.compare(y(),v.y())); }
-
-  @Override
-  public final String toHexString () {
-    return "(" +
-      Double.toHexString(x) + "," +
-      Double.toHexString(y) + ")"; }
 
   @Override
   public final String toString () { return toHexString(); }

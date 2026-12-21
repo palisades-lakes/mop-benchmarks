@@ -5,7 +5,7 @@ import mop.java.numbers.BigFloat;
 /** Subset of <code>R<sup>2</sup></code>, with <code>BigFloat</code>.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-26
+ * @version 2026-12-20
  */
 
 public final record VectorBF2 (BigFloat x, BigFloat y)
@@ -36,6 +36,10 @@ public final record VectorBF2 (BigFloat x, BigFloat y)
   public final BigFloat l2norm2 () { return BigFloat.l2norm2(x,y); }
 
   @Override
+  public final BigFloat l2dist2 (final VectorR2<BigFloat> p) {
+    return subtract(p).l2norm2(); }
+
+  @Override
   public final BigFloat wedge (final VectorR2<BigFloat> v) {
     return BigFloat.wedge(x, y, v.getX(), v.getY()); }
 
@@ -46,4 +50,3 @@ public final record VectorBF2 (BigFloat x, BigFloat y)
   //-------------------------------------------------------------------
 } // end class
 //-------------------------------------------------------------------
-
