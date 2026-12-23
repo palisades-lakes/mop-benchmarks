@@ -2,6 +2,8 @@ package mop.java.geometry.euclidean;
 
 import java.util.Objects;
 
+import mop.java.numbers.Doubles;
+
 /** Class representing the subset of the elements of
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
@@ -36,6 +38,10 @@ public final record VectorD2 (double x, double y)
     final VectorD2 v = subtract(c);
     final double l2 = Math.sqrt(dL2norm2());
     return v.scale(r/l2).add(c); }
+
+  public final boolean withinUlp (final VectorD2 p,
+                                  final double s) {
+    return Doubles.withinUlp(x, p.x, s) && Doubles.withinUlp(y, p.y, s); }
 
   //--------------------------------------------------------------------
   // VectorR2<Double>

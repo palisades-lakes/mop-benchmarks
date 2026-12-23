@@ -3,16 +3,22 @@ package mop.java.geometry.circle;
 import java.util.Objects;
 
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.numbers.Doubles;
 
 /** Class representing circles in
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-22
+ * @version 2026-12-23
  */
 
 public final record CircleD2 (VectorD2 centerD2, double radius2D)
   implements CircleR2<Double,VectorD2> {
+
+  public final boolean withinUlp (final CircleD2 c,
+                                  final double s) {
+    return centerD2.withinUlp(c.centerD2,s) &&
+      Doubles.withinUlp(radius2D, c.radius2D, s); }
 
   //--------------------------------------------------------------------
   // CircleR2<Double>

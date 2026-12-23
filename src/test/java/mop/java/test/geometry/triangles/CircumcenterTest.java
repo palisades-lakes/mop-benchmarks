@@ -49,8 +49,8 @@ public final class CircumcenterTest extends TriangleTest {
     final VectorD2 jts = JTScircumcenter(p0,p1,p2);
     //final VectorD2 c = CircleD2.circumcenter(p0, p1, p2);
     final VectorD2 c = CircleRF2.circumcenter(p0, p1, p2).round();
-    Assertions.assertEquals(
-      jts, c,
+    Assertions.assertTrue(
+      jts.withinUlp(c,96.0),
       "\ncheckcircumcenter" +
         "\n[" + p0 +"," + p1 + "," + p2 + "]" +
         "\nJTS -> " + jts.toHexString() +

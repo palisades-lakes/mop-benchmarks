@@ -1,5 +1,12 @@
 package mop.java.numbers;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.BiPredicate;
+import java.util.function.BinaryOperator;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+
 import mop.java.accumulators.Accumulator;
 import mop.java.accumulators.BigFloatAccumulator;
 import mop.java.algebra.OneSetOneOperation;
@@ -10,14 +17,14 @@ import mop.java.prng.GeneratorBase;
 import mop.java.prng.PRNG;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.apache.commons.rng.sampling.ArraySampler;
-import org.apache.commons.rng.sampling.distribution.*;
-
-import java.util.Arrays;
-import java.util.Map;
-import java.util.function.BiPredicate;
-import java.util.function.BinaryOperator;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
+import org.apache.commons.rng.sampling.distribution.AhrensDieterExponentialSampler;
+import org.apache.commons.rng.sampling.distribution.ContinuousSampler;
+import org.apache.commons.rng.sampling.distribution.ContinuousUniformSampler;
+import org.apache.commons.rng.sampling.distribution.DiscreteSampler;
+import org.apache.commons.rng.sampling.distribution.DiscreteUniformSampler;
+import org.apache.commons.rng.sampling.distribution.GaussianSampler;
+import org.apache.commons.rng.sampling.distribution.NormalizedGaussianSampler;
+import org.apache.commons.rng.sampling.distribution.ZigguratNormalizedGaussianSampler;
 
 /** Utilities for <code>double</code>, <code>double[]</code>.
  *
@@ -373,6 +380,18 @@ public final class Doubles implements Set {
    */
 
   public static final double MAX_INTEGER = 9007199254740992D;
+
+  public static final boolean withinUlp (final double a,
+                                         final double b,
+                                         final double s) {
+    if (Double.isNaN(a)) { return Double.isNaN(b); }
+    if (a==Double.POSITIVE_INFINITY) {
+      return b==Double.POSITIVE_INFINITY; }
+    if (a==Double.NEGATIVE_INFINITY) {
+      return b==Double.NEGATIVE_INFINITY; }
+    final double d = Math.abs(a-b);
+    final double u = s*Math.ulp(Math.abs(a) + Math.abs(b));
+    return (u>=d); }
 
   //--------------------------------------------------------------
   // operations for algebraic structures over Doubles.
@@ -1042,4 +1061,3 @@ public final class Doubles implements Set {
   //--------------------------------------------------------------
 }
 //--------------------------------------------------------------
-
