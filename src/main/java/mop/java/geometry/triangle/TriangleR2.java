@@ -2,12 +2,13 @@ package mop.java.geometry.triangle;
 
 import java.util.List;
 
+import mop.java.geometry.circle.CircleD2;
 import mop.java.geometry.euclidean.VectorD2;
 
 /** Triangles "embedded" in <code>R<sup>2</sup></code>>.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-12-10
+ * @version 2026-12-22
  */
 
 public interface TriangleR2 {
@@ -182,6 +183,17 @@ public interface TriangleR2 {
     if (0.0 < a) { return 1.0; }
     if (0.0 > a) { return -1.0; }
     return 0.0; }
+
+  //--------------------------------------------------------------------
+  /** Compute the circumcircle of the triangle, starting
+   * from points specified with <code>double</code> coordinates
+   * and returning a circle also specified with <code>deouble</code>
+   * coordinates.
+   * Intermediate calculation may be done with more accurate numbers.
+   */
+  public default CircleD2 circumcircle () {
+
+    return CircleD2.circumcircle(p0(),p1(),p2()); }
 
   //--------------------------------------------------------------------
   // debugging utilities

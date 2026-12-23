@@ -72,6 +72,9 @@ public final record VectorD2 (double x, double y)
     return x*v.getY() - y*v.getX(); }
 
   @Override
+  public final VectorD2 round () { return this; }
+
+  @Override
   public final String toHexString () {
     return "[" +
       Double.toHexString(x) + "," +

@@ -1,4 +1,7 @@
-package mop.java.geometry.euclidean;
+package mop.java.geometry.circle;
+
+import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.euclidean.VectorR2;
 
 /** Interface for classes representing circles in
  * <code>R<sup>2</sup></code>, allowing coordinate representations
@@ -32,6 +35,10 @@ public interface CircleR2<C, V extends VectorR2<C>> {
 
   /** Not on the circle (boundary) or in the interior. */
   public boolean outside (final V p);
+
+  /** Round coordinates to nearest <code>double</code>. */
+  public CircleD2 round ();
+
 
   /** Use hex strings for coordinates. */
   public String toHexString ();

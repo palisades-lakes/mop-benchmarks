@@ -1,5 +1,7 @@
 package mop.java.test.geometry.triangles;
 
+import java.util.List;
+
 import mop.java.geometry.Generators;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2Lazy;
@@ -11,14 +13,12 @@ import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 /** <pre>
  * mvn -Dtest=mop.java.test.geometry.triangles.SideTest test
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-26
+ * @version 2026-12-22
  */
 
 public final class OrientationTest extends TriangleTest {

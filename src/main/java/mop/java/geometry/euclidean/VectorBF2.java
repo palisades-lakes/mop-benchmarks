@@ -5,7 +5,7 @@ import mop.java.numbers.BigFloat;
 /** Subset of <code>R<sup>2</sup></code>, with <code>BigFloat</code>.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-20
+ * @version 2026-12-22
  */
 
 public final record VectorBF2 (BigFloat x, BigFloat y)
@@ -42,6 +42,10 @@ public final record VectorBF2 (BigFloat x, BigFloat y)
   @Override
   public final BigFloat wedge (final VectorR2<BigFloat> v) {
     return BigFloat.wedge(x, y, v.getX(), v.getY()); }
+
+  @Override
+  public final VectorD2 round () {
+    return new VectorD2(x.doubleValue(),y.doubleValue()); }
 
   @Override
   public final String toHexString () {

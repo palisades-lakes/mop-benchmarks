@@ -1,9 +1,9 @@
 package mop.java.numbers;
 
-import mop.java.Exceptions;
-
 import java.math.BigInteger;
 import java.util.Objects;
+
+import mop.java.Exceptions;
 
 /** Representing a rational number as a sign times a ratio of
  * {@link BoundedNatural} numbers times 2
@@ -15,9 +15,8 @@ import java.util.Objects;
  * arithmetic on them faster.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-29
+ * @version 2026-12-22
  */
-
 
 public final class RationalFloat
   implements Ringlike<RationalFloat> {
@@ -466,6 +465,18 @@ public final class RationalFloat
       q.numerator(),
       q.denominator(),
       q.exponent()); }
+
+  @Override
+  public final RationalFloat divide (final RationalFloat q) {
+    //    if (isZero() ) { return EMPTY; }
+    //    if (q.isZero()) { return EMPTY; }
+    //    if (q.isOne()) { return this; }
+    //    if (isOne()) { return q; }
+    return multiply(
+      q.nonNegative(),
+      q.numerator(),
+      q.denominator(),
+      -q.exponent()); }
 
   //--------------------------------------------------------------
 
