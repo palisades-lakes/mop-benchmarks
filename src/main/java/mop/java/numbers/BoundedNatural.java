@@ -1,12 +1,12 @@
 package mop.java.numbers;
 
+import java.math.BigInteger;
+import java.util.Arrays;
+
 import mop.java.prng.Generator;
 import mop.java.prng.GeneratorBase;
 import mop.java.prng.Generators;
 import org.apache.commons.rng.UniformRandomProvider;
-
-import java.math.BigInteger;
-import java.util.Arrays;
 
 /** Immutable large but bounded (like BigInteger) non-negative integers
  * (natural numbers) as a bit sequence,
@@ -58,7 +58,7 @@ import java.util.Arrays;
  * when the operation result exceeds the bound.
  *  <br>
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-29
+ * @version 2026-12-23
  */
 
 //
@@ -1110,6 +1110,7 @@ public final class BoundedNatural
 
   private BoundedNatural (final int[] words) {
     //NaturalInts.checkOverflow(words.length);
+    assert null != words;
     _words = words; }
 
   /** Doesn't copy <code>words</code> or check <code>loInt</code>

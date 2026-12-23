@@ -14,7 +14,6 @@ import org.locationtech.jts.geom.CoordinateXY;
 import org.locationtech.jts.geom.Triangle;
 
 //----------------------------------------------------------------
-
 /** Compare circumcenter implementation to JTS.
  * <pre>
  * mvn -Dtest=mop.java.test.geometry.triangles.CircumcenterTest test

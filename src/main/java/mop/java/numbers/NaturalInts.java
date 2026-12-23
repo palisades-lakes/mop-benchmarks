@@ -6,7 +6,7 @@ import java.util.Arrays;
  * and <code>long</code>, related to {@link BoundedNatural}.
  *  <br>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-09-19
+ * @version 2026-12-23
  */
 
 public final class NaturalInts {
@@ -77,14 +77,15 @@ public final class NaturalInts {
     if (0!=vvn) { vv[i] = vvn; }
     return vv; }
 
-  static final int[] shiftDown (final int[] a,
-                                final int downShift) {
+  public static final int[] shiftDown (final int[] a,
+                                       final int downShift) {
+    if (0==a.length) { return a; }
     assert 0<=downShift;
     if (0==downShift) { return a; }
     final int iShift = (downShift>>>5);
     final int bShift = (downShift&0x1F);
     if (0==bShift) { return shiftDownByWords(a,iShift); }
-    return shiftDownByBits(a,iShift,bShift); }
+    return shiftDownByBits(a, iShift, bShift); }
 
   private static final int[] shiftUpByWords (final int[] w,
                                              final int iShift) {
@@ -114,6 +115,7 @@ public final class NaturalInts {
 
   static final int[] shiftUp (final int[] a,
                               final int upShift) {
+    if (0==a.length) { return a; }
     assert 0<=upShift;
     if (0==upShift) { return a; }
     final int iShift = (upShift>>>5);

@@ -5,7 +5,7 @@ import mop.java.numbers.RationalFloat;
 /** Subset of <code>R<sup>2</sup></code>, with <code>RationalFloat</code>.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-22
+ * @version 2026-12-23
  */
 
 public final record VectorRF2(RationalFloat x, RationalFloat y)
@@ -54,7 +54,11 @@ public final record VectorRF2(RationalFloat x, RationalFloat y)
 
   @Override
   public final VectorD2 round () {
-    return new VectorD2(x.doubleValue(),y.doubleValue()); }
+    try {
+      return new VectorD2(x.doubleValue(), y.doubleValue());
+    }
+    catch (final Throwable t) { System.err.println(this); throw t; }
+  }
 
   @Override
   public final String toHexString () {

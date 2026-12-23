@@ -15,12 +15,13 @@ import mop.java.Exceptions;
  * arithmetic on them faster.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-22
+ * @version 2026-12-23
  */
 
 public final class RationalFloat
   implements Ringlike<RationalFloat> {
 
+  // TODO: experiment with reduce() to optimize performance
   //--------------------------------------------------------------
   // instance fields and methods
   //--------------------------------------------------------------
@@ -85,7 +86,7 @@ public final class RationalFloat
   @Override
   public final boolean isZero () { return numerator().isZero(); }
 
-   @Override
+  @Override
   public final boolean isOne () {
     final RationalFloat r = reduce();
     return
@@ -434,6 +435,7 @@ public final class RationalFloat
                                          final double z1) {
     // TODO: optimize away BigFloat instance?
     final BigFloat bf = BigFloat.sum(z0,z1);
+//    return valueOf(bf).reduce(); }
     return valueOf(bf); }
 
   /** Return the "exact" value of <code>z0-z1</code>,
@@ -471,14 +473,14 @@ public final class RationalFloat
 
   @Override
   public final RationalFloat divide (final RationalFloat q) {
-        if (isZero() ) {
-          if (q.isZero()) { return NaN; }
-          return ZERO; }
-        if (q.isZero()) {
-          if (nonNegative()) { return POSITIVE_INFINITY; }
-          return NEGATIVE_INFINITY; }
-        if (q.isOne()) { return this; }
-        if (isOne()) { return q.reciprocal(); }
+    if (isZero() ) {
+      if (q.isZero()) { return NaN; }
+      return ZERO; }
+    if (q.isZero()) {
+      if (nonNegative()) { return POSITIVE_INFINITY; }
+      return NEGATIVE_INFINITY; }
+    if (q.isOne()) { return this; }
+    if (isOne()) { return q.reciprocal(); }
     return multiply(q.reciprocal()); }
 
   //--------------------------------------------------------------
@@ -524,7 +526,7 @@ public final class RationalFloat
     if (isFinite()) {
       if (isZero() ) { return ZERO; }
       return multiply(
-      nonNegative(),numerator(),denominator(),exponent()); }
+        nonNegative(),numerator(),denominator(),exponent()); }
     if (isNaN()) { return NaN; }
     if (isPositiveInfinity()) { return POSITIVE_INFINITY; }
     if (isNegativeInfinity()) { return POSITIVE_INFINITY; }
@@ -964,12 +966,19 @@ public final class RationalFloat
     if (isNaN()) { return Double.NaN; }
     if (isPositiveInfinity()) { return Double.POSITIVE_INFINITY; }
     if (isNegativeInfinity()) { return Double.NEGATIVE_INFINITY; }
+    if (isZero()) {
+      if (nonNegative()) { return 0.0; }
+      return -0.0; }
     final BoundedNatural d0 = denominator();
     if (d0.isOne()) {
       return BigFloat.doubleValue(
-        nonNegative(),numerator(),exponent()); }
-    return doubleValue(
-      nonNegative(),numerator(),denominator(),exponent()); }
+        nonNegative(), numerator(), exponent()); }
+    try {
+      return doubleValue(
+        nonNegative(), numerator(), denominator(), exponent());
+    }
+    catch (final Throwable t) { System.err.println(this); throw t; }
+  }
 
   //--------------------------------------------------------------
   // Comparable methods
@@ -1043,30 +1052,39 @@ public final class RationalFloat
   // construction
   //--------------------------------------------------------------
 
-  private RationalFloat (final Classification classification,
-                         final boolean p,
+  /** Finite values */
+  private RationalFloat (final boolean p,
                          final BoundedNatural n,
                          final BoundedNatural d,
                          final int e) {
-    _classification = classification;
+    assert null!=n : "null numerator!";
+    assert null!=d : "null denominator!";
+    _classification = Classification.FINITE;
     _nonNegative = p;
     _numerator = n;
     _denominator = d;
     _exponent = e; }
 
+  /** Nonfinite values. */
+  private RationalFloat (final Classification classification,
+                         final boolean p) {
+    _classification = classification;
+    _nonNegative = p;
+    _numerator = null;
+    _denominator = null;
+    _exponent = 0; }
+
   private static final RationalFloat makeFinite (final boolean p,
                                                  final BoundedNatural n,
                                                  final BoundedNatural d,
                                                  final int e) {
-    return new RationalFloat(Classification.FINITE, p, n, d, e); }
+    return new RationalFloat(p, n, d, e); }
 
   private static final RationalFloat makeNaN () {
-    return new RationalFloat(
-      Classification.NAN, true, null, null, 0); }
+    return new RationalFloat(Classification.NAN, true); }
 
   private static final RationalFloat makeInfinity (final boolean p) {
-    return new RationalFloat(
-      Classification.INFINITE, p, null, null,0); }
+    return new RationalFloat(Classification.INFINITE, p); }
 
   //--------------------------------------------------------------
   /** optimize denominator == 1 case. */
@@ -1125,7 +1143,7 @@ public final class RationalFloat
     final BoundedNatural d1 = d0.divide(gcd);
     return makeFinite(p,n1,d1,e0); }
 
-  private final RationalFloat reduce () {
+  public final RationalFloat reduce () {
     return
       reduce(
         nonNegative(),numerator(),denominator(),exponent()); }

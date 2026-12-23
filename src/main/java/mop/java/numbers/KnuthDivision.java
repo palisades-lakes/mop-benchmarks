@@ -20,7 +20,7 @@ import static mop.java.numbers.Numbers.unsigned;
  * Non-instantiable.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-22
+ * @version 2026-12-23
  */
 
 final class KnuthDivision {
@@ -87,7 +87,7 @@ final class KnuthDivision {
         (nv>=1 ? Integer.numberOfLeadingZeros(v[nv-1]) : 0);
       final int[] d = NaturalInts.shiftUp(v, lShift);
       final int nd = NaturalInts.hiInt(d);
-      assert nd >= 2;
+      //assert nd >= 2 : Arrays.toString(d) + " -> " + nd;
       // TODO: shiftUp with possibly oversized destination array
       int[] r = NaturalInts.shiftUp(u, lShift);
       final int nr0 = NaturalInts.hiInt(r);
@@ -96,7 +96,7 @@ final class KnuthDivision {
       final int nq = nr - nd;
       int[] qq = new int[nq];
       final long dh = unsigned(d[nd-1]);
-      final long dl = unsigned(d[nd-2]);
+      final long dl = (nd>=2) ? unsigned(d[nd-2]) : 0L;
       for (int j = 0; j < (nq - 1); j++) {
         boolean correctQhat = true;
         final int i = nr - j - 1;
