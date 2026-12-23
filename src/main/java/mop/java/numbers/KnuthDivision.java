@@ -3,7 +3,9 @@ package mop.java.numbers;
 import java.util.Arrays;
 import java.util.List;
 
-import static mop.java.numbers.Numbers.*;
+import static mop.java.numbers.Numbers.hiWord;
+import static mop.java.numbers.Numbers.loWord;
+import static mop.java.numbers.Numbers.unsigned;
 
 /** Division of natural numbers by the Knuth algorithm.
  * <br>
@@ -18,11 +20,11 @@ import static mop.java.numbers.Numbers.*;
  * Non-instantiable.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2024-01-02
+ * @version 2026-12-22
  */
 
 final class KnuthDivision {
-  
+
   //--------------------------------------------------------------
   private static final int KNUTH_POW2_THRESH_LEN = 6;
   private static final int KNUTH_POW2_THRESH_ZEROS = 3*32;
@@ -85,6 +87,7 @@ final class KnuthDivision {
         (nv>=1 ? Integer.numberOfLeadingZeros(v[nv-1]) : 0);
       final int[] d = NaturalInts.shiftUp(v, lShift);
       final int nd = NaturalInts.hiInt(d);
+      assert nd >= 2;
       // TODO: shiftUp with possibly oversized destination array
       int[] r = NaturalInts.shiftUp(u, lShift);
       final int nr0 = NaturalInts.hiInt(r);

@@ -18,10 +18,15 @@ public final record VectorRF2(RationalFloat x, RationalFloat y)
   public final VectorRF2 add (final VectorR2<RationalFloat> v) {
     return new VectorRF2(x.add(v.getX()), y.add(v.getY())); }
 
+  public final VectorRF2 add (final VectorD2 v) {
+    return new VectorRF2(x.add(v.x()), y.add(v.y())); }
+
   @Override
   public final VectorRF2 subtract (final VectorR2<RationalFloat> v) {
-    return new VectorRF2(x.subtract(v.getX()),
-                         y.subtract(v.getY())); }
+    return new VectorRF2(x.subtract(v.getX()), y.subtract(v.getY())); }
+
+  public final VectorRF2 subtract (final VectorD2 v) {
+    return new VectorRF2(x.subtract(v.x()), y.subtract(v.y())); }
 
   public static final VectorRF2 dif (final VectorD2 v0,
                                      final VectorD2 v1) {
@@ -38,6 +43,9 @@ public final record VectorRF2(RationalFloat x, RationalFloat y)
 
   @Override
   public final RationalFloat l2dist2 (final VectorR2<RationalFloat> p) {
+    return subtract(p).l2norm2(); }
+
+  public final RationalFloat l2dist2 (final VectorD2 p) {
     return subtract(p).l2norm2(); }
 
   @Override

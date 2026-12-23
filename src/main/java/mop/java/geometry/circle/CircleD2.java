@@ -57,6 +57,34 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
   @Override
   public final String toString () { return toHexString(); }
 
+  /** Compute the circumcenter of the triangle, starting
+   * from points specified with <code>double</code> coordinates
+   * and returning a circle also specified with <code>deouble</code>
+   * coordinates.
+   * Intermediate calculation may be done with more accurate numbers.
+   * <p>
+   * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
+   *   Jonathan Richard Shewchuk, 1999,
+   *   <i>Lecture Notes on Geometric Robustness</i></a>
+   */
+  public static final VectorD2 circumcenter (final VectorD2 p0,
+                                             final VectorD2 p1,
+                                             final VectorD2 p2) {
+    final VectorD2 v10 = p1.subtract(p0);
+    final VectorD2 v20 = p2.subtract(p0);
+    final double d = 2*v10.wedge(v20);
+    final double l210 = v10.l2norm2();
+    final double l220 = v20.l2norm2();
+
+    final VectorD2 x10 = new VectorD2(l210,v10.y());
+    final VectorD2 x20 = new VectorD2(l220,v20.y());
+    final double nx = x10.wedge(x20);
+    final VectorD2 y10 = new VectorD2(l210,v10.x());
+    final VectorD2 y20 = new VectorD2(l220,v20.x());
+    final double ny = y20.wedge(y10);
+    final VectorD2 dc = new VectorD2(nx/d,ny/d);
+    return p0.add(dc); }
+
   /** Compute the circumcircle of the triangle, starting
    * from points specified with <code>double</code> coordinates
    * and returning a circle also specified with <code>deouble</code>
@@ -70,20 +98,8 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
   public static final CircleD2 circumcircle (final VectorD2 p0,
                                              final VectorD2 p1,
                                              final VectorD2 p2) {
-    final VectorD2 v10 = p1.subtract(p0);
-    final VectorD2 v20 = p2.subtract(p0);
-    final double d = 2*v10.wedge(v20);
-    final double l210 = v10.l2norm2();
-    final double l220 = v20.l2norm2();
 
-    final VectorD2 x10 = new VectorD2(l210,v10.y());
-    final VectorD2 x20 = new VectorD2(l220,v20.y());
-    final double nx = x20.wedge(x10);
-    final VectorD2 y10 = new VectorD2(l210,v10.x());
-    final VectorD2 y20 = new VectorD2(l220,v20.x());
-    final double ny = y10.wedge(y20);
-    final VectorD2 dc = new VectorD2(nx/d,ny/d);
-    final VectorD2 c = p0.subtract(dc);
+    final VectorD2 c = circumcenter(p0,p1,p2);
     final double r2 = c.l2dist2(p0);
     return new CircleD2(c,r2); }
 

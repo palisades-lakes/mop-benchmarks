@@ -358,6 +358,7 @@ public final class RationalFloat
     final boolean p0 = nonNegative();
     final BoundedNatural n0 = numerator();
     final BoundedNatural d0 = denominator();
+    assert null != d0 : toString();
     final int e0 = exponent();
 
     // minimize long bits
@@ -375,9 +376,11 @@ public final class RationalFloat
   //--------------------------------------------------------------
 
   public final RationalFloat add (final double z) {
-    //assert Double.isFinite(z);
+    assert Double.isFinite(z);
     // escape on zero needed for add()
     if (0.0==z) { return this; }
+    if (isPositiveInfinity() || isNegativeInfinity() || isNaN()) {
+      return  this; }
     return add3(
       Doubles.nonNegative(z),
       Doubles.significand(z),
@@ -468,15 +471,15 @@ public final class RationalFloat
 
   @Override
   public final RationalFloat divide (final RationalFloat q) {
-    //    if (isZero() ) { return EMPTY; }
-    //    if (q.isZero()) { return EMPTY; }
-    //    if (q.isOne()) { return this; }
-    //    if (isOne()) { return q; }
-    return multiply(
-      q.nonNegative(),
-      q.numerator(),
-      q.denominator(),
-      -q.exponent()); }
+        if (isZero() ) {
+          if (q.isZero()) { return NaN; }
+          return ZERO; }
+        if (q.isZero()) {
+          if (nonNegative()) { return POSITIVE_INFINITY; }
+          return NEGATIVE_INFINITY; }
+        if (q.isOne()) { return this; }
+        if (isOne()) { return q.reciprocal(); }
+    return multiply(q.reciprocal()); }
 
   //--------------------------------------------------------------
 
@@ -958,6 +961,9 @@ public final class RationalFloat
 
   @Override
   public final double doubleValue () {
+    if (isNaN()) { return Double.NaN; }
+    if (isPositiveInfinity()) { return Double.POSITIVE_INFINITY; }
+    if (isNegativeInfinity()) { return Double.NEGATIVE_INFINITY; }
     final BoundedNatural d0 = denominator();
     if (d0.isOne()) {
       return BigFloat.doubleValue(

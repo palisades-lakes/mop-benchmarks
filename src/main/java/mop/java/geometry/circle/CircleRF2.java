@@ -70,7 +70,7 @@ public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
    *   Jonathan Richard Shewchuk, 1999,
    *   <i>Lecture Notes on Geometric Robustness</i></a>
    */
-  public static final CircleRF2 circumcircle (final VectorD2 p0,
+  public static final VectorRF2 circumcenter (final VectorD2 p0,
                                               final VectorD2 p1,
                                               final VectorD2 p2) {
     final VectorRF2 v10 = VectorRF2.dif(p1, p0);
@@ -82,14 +82,28 @@ public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
 
     final VectorRF2 x10 = new VectorRF2(l210,v10.y());
     final VectorRF2 x20 = new VectorRF2(l220,v20.y());
-    final RationalFloat nx = x20.wedge(x10);
+    final RationalFloat nx = x10.wedge(x20);
     final VectorRF2 y10 = new VectorRF2(l210,v10.x());
     final VectorRF2 y20 = new VectorRF2(l220,v20.x());
-    final RationalFloat ny = y10.wedge(y20);
+    final RationalFloat ny = y20.wedge(y10);
     final VectorRF2 dc = new VectorRF2(nx.divide(d), ny.divide(d));
-    final VectorRF2 origin = VectorRF2.make(p0);
-    final VectorRF2 c = origin.subtract(dc);
-    final RationalFloat r2 = c.l2dist2(origin);
+    return dc.add(p0); }
+
+  /** Compute the circumcircle of the triangle, starting
+   * from points specified with <code>double</code> coordinates
+   * and returning a circle also specified with <code>deouble</code>
+   * coordinates.
+   * Intermediate calculation may be done with more accurate numbers.
+   * <p>
+   * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
+   *   Jonathan Richard Shewchuk, 1999,
+   *   <i>Lecture Notes on Geometric Robustness</i></a>
+   */
+  public static final CircleRF2 circumcircle (final VectorD2 p0,
+                                              final VectorD2 p1,
+                                              final VectorD2 p2) {
+    final VectorRF2 c = circumcenter(p0,p1,p2);
+    final RationalFloat r2 = c.l2dist2(p0);
     return new CircleRF2(c, r2); }
 
   //-------------------------------------------------------------------

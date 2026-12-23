@@ -1,6 +1,7 @@
 package mop.java.test.geometry.triangles;
 
 import mop.java.geometry.circle.CircleD2;
+import mop.java.geometry.circle.CircleRF2;
 import mop.java.geometry.euclidean.VectorD2;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -53,8 +54,8 @@ public final class CircumcircleTest extends TriangleTest {
                                                final VectorD2 p1,
                                                final VectorD2 p2) {
     final CircleD2 jts = JTSCircumcircle(p0,p1,p2);
-    final CircleD2 c = CircleD2.circumcircle(p0,p1,p2);
-    //final CircleD2 c = CircleRF2.circumcircle(p0, p1, p2).round();
+    //final CircleD2 c = CircleD2.circumcircle(p0,p1,p2);
+    final CircleD2 c = CircleRF2.circumcircle(p0, p1, p2).round();
     Assertions.assertEquals(
       jts, c,
       "\ncheckCircumcircle" +
