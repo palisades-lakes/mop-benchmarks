@@ -1,7 +1,8 @@
 package mop.java.test.geometry.triangles;
 
 import mop.java.geometry.Generators;
-import mop.java.geometry.circle.CircleRF2;
+import mop.java.geometry.circle.CircleD2;
+import mop.java.geometry.delaunay.jts.Triangle;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
@@ -11,7 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.CoordinateXY;
-import org.locationtech.jts.geom.Triangle;
 
 //----------------------------------------------------------------
 /** Compare circumcenter implementation to JTS.
@@ -46,15 +46,35 @@ public final class CircumcenterTest extends TriangleTest {
   private static final void checkcircumcenter (final VectorD2 p0,
                                                final VectorD2 p1,
                                                final VectorD2 p2) {
-    final VectorD2 jts = JTScircumcenter(p0,p1,p2);
-    //final VectorD2 c = CircleD2.circumcenter(p0, p1, p2);
-    final VectorD2 c = CircleRF2.circumcenter(p0, p1, p2).round();
+    // JTS uses p2 as origin. I use p0. THe difference results in
+    // infinite vs very large finite coordinates of the circumcenter.
+
+    final VectorD2 jts012 = JTScircumcenter(p1,p2,p0);
+    final VectorD2 c012= CircleD2.circumcenter(p0, p1, p2);
+//    final VectorD2 c = CircleRF2.circumcenter(p0, p1, p2).round();
     Assertions.assertTrue(
-      jts.withinUlp(c,96.0),
+      jts012.withinUlp(c012,1.0),
       "\ncheckcircumcenter" +
         "\n[" + p0 +"," + p1 + "," + p2 + "]" +
-        "\nJTS -> " + jts.toHexString() +
-        "\nmop -> " + c.toHexString() + "\n"); }
+        "\nJTS -> " + jts012.toHexString() +
+        "\nmop -> " + c012.toHexString() + "\n");
+    final VectorD2 jts201 = JTScircumcenter(p0,p1,p2);
+    final VectorD2 c201 = CircleD2.circumcenter(p2,p0,p1);
+    Assertions.assertTrue(
+      jts201.withinUlp(c201,1.0),
+      "\ncheckcircumcenter" +
+        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
+        "\nJTS -> " + jts201.toHexString() +
+        "\nmop -> " + c201.toHexString() + "\n");
+    final VectorD2 jts120 = JTScircumcenter(p2,p0,p1);
+    final VectorD2 c120= CircleD2.circumcenter(p1,p2,p0);
+    Assertions.assertTrue(
+      jts120.withinUlp(c120,1.0),
+      "\ncheckcircumcenter" +
+        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
+        "\nJTS -> " + jts120.toHexString() +
+        "\nmop -> " + c120.toHexString() + "\n");
+  }
 
   //--------------------------------------------------------------
 

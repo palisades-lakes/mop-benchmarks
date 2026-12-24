@@ -76,12 +76,16 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
   public static final VectorD2 circumcenter (final VectorD2 p0,
                                              final VectorD2 p1,
                                              final VectorD2 p2) {
+//    System.out.println(p0 + ", " + p1 + ", " + p2);
     final VectorD2 v10 = p1.subtract(p0);
     final VectorD2 v20 = p2.subtract(p0);
+//    System.out.println(v10 + ", " + v20);
+
     final double d = 2*v10.wedge(v20);
+//    System.out.println("d: " + d);
+
     final double l210 = v10.l2norm2();
     final double l220 = v20.l2norm2();
-
     final VectorD2 x10 = new VectorD2(l210,v10.y());
     final VectorD2 x20 = new VectorD2(l220,v20.y());
     final double nx = x10.wedge(x20);
@@ -106,7 +110,10 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
                                              final VectorD2 p2) {
 
     final VectorD2 c = circumcenter(p0,p1,p2);
-    final double r2 = c.l2dist2(p0);
+    // Averaged radius is within 2 ulp of JTS,
+    // individual vertex distance 3 ulp
+    // for the cases in CircumcircleTest.
+    final double r2 = (c.l2dist2(p0) + c.l2dist2(p1) + c.l2dist2(p2))/3;
     return new CircleD2(c,r2); }
 
   //-------------------------------------------------------------------

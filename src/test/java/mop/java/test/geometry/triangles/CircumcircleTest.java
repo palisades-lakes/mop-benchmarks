@@ -2,7 +2,7 @@ package mop.java.test.geometry.triangles;
 
 import mop.java.geometry.Generators;
 import mop.java.geometry.circle.CircleD2;
-import mop.java.geometry.circle.CircleRF2;
+import mop.java.geometry.delaunay.jts.Triangle;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.CoordinateXY;
-import org.locationtech.jts.geom.Triangle;
 
 //----------------------------------------------------------------
 /** Compare circumcirle implementation to JTS.
@@ -21,7 +20,7 @@ import org.locationtech.jts.geom.Triangle;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-22
+ * @version 2026-12-23
  * */
 
 public final class CircumcircleTest extends TriangleTest {
@@ -58,15 +57,34 @@ public final class CircumcircleTest extends TriangleTest {
   private static final void checkCircumcircle (final VectorD2 p0,
                                                final VectorD2 p1,
                                                final VectorD2 p2) {
-    final CircleD2 jts = JTSCircumcircle(p0,p1,p2);
-    //final CircleD2 c = CircleD2.circumcircle(p0,p1,p2);
-    final CircleD2 c = CircleRF2.circumcircle(p0, p1, p2).round();
+    final CircleD2 jts012 = JTSCircumcircle(p1,p2,p0);
+    final CircleD2 c012= CircleD2.circumcircle(p0, p1, p2);
+//    final VectorD2 c = CircleRF2.circumcircle(p0, p1, p2).round();
+    // TODO: centers are identical, but radii differ
     Assertions.assertTrue(
-      jts.withinUlp(c,96.0),
+      jts012.withinUlp(c012,2.0),
       "\ncheckCircumcircle" +
         "\n[" + p0 +"," + p1 + "," + p2 + "]" +
-        "\nJTS -> " + jts.toHexString() +
-        "\nmop -> " + c.toHexString() + "\n"); }
+        "\nJTS -> " + jts012.toHexString() +
+        "\nmop -> " + c012.toHexString() + "\n");
+    final CircleD2 jts201 = JTSCircumcircle(p0,p1,p2);
+    final CircleD2 c201 = CircleD2.circumcircle(p2,p0,p1);
+    Assertions.assertTrue(
+      jts201.withinUlp(c201,2.0),
+      "\ncheckCircumcircle" +
+        "\n[" + p2 +"," + p0 + "," + p1 + "]" +
+        "\nJTS -> " + jts201.toHexString() +
+        "\nmop -> " + c201.toHexString() + "\n");
+    final CircleD2 jts120 = JTSCircumcircle(p2,p0,p1);
+    final CircleD2 c120= CircleD2.circumcircle(p1,p2,p0);
+    Assertions.assertTrue(
+      jts120.withinUlp(c120,2.0),
+      "\ncheckCircumcircle" +
+        "\n[" + p1 + "," + p2 + "," + p0 + "]" +
+        "\nJTS -> " + jts120.toHexString() +
+        "\nmop -> " + c120.toHexString() + "\n");
+  }
+
 
   //--------------------------------------------------------------
 
