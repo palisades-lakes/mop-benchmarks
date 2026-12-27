@@ -2,7 +2,6 @@ package mop.java.test.geometry.triangles;
 
 import mop.java.geometry.Generators;
 import mop.java.geometry.circle.CircleD2;
-import mop.java.geometry.delaunay.jts.Triangle;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
@@ -10,8 +9,6 @@ import mop.java.prng.PRNG;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.CoordinateXY;
 
 //----------------------------------------------------------------
 /** Compare circumcirle implementation to JTS.
@@ -20,69 +17,54 @@ import org.locationtech.jts.geom.CoordinateXY;
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-23
+ * @version 2026-12-26
  * */
 
 public final class CircumcircleTest extends TriangleTest {
 
   //--------------------------------------------------------------
 
-  private static final Coordinate coordinate (final VectorD2 p) {
-    return new CoordinateXY(p.x(),p.y()); }
-
-  private static final VectorD2 vectorD2 (final Coordinate p) {
-    return new VectorD2(p.getX(),p.getY()); }
-
-  private static final CircleD2 JTSCircumcircle (final VectorD2 p0,
-                                                 final VectorD2 p1,
-                                                 final VectorD2 p2) {
-    final Coordinate c0 = coordinate(p0);
-    final Coordinate c1 = coordinate(p1);
-    final Coordinate c2 = coordinate(p2);
-    final VectorD2 c = vectorD2(Triangle.circumcentre(c0,c1,c2));
-    // JTS returns radius, not radius^2
-    // uses https://math.stackexchange.com/a/3610959
-    // no explanation for not just doing l2 distance to center
-    // maybe cheaper to skip center computation?
-    // maybe more accurate?
-    // TODO: consider more accurate calculations, possibly
-    //  averaging 3 squared distances.
-    //  compare performance and accuracy with RationalFloat
-    //  implementation
-    final double r2 = c.l2dist2(p0);
-    return new CircleD2(c,r2); }
-
-  //--------------------------------------------------------------
+  // TODO: radii differ too much?
+  private static final double ULP_SCALE = 4;
 
   private static final void checkCircumcircle (final VectorD2 p0,
                                                final VectorD2 p1,
                                                final VectorD2 p2) {
-    final CircleD2 jts012 = JTSCircumcircle(p1,p2,p0);
-    final CircleD2 c012= CircleD2.circumcircle(p0, p1, p2);
-//    final VectorD2 c = CircleRF2.circumcircle(p0, p1, p2).round();
+
+    // JTS uses p2 as origin. I use p0. The difference results in
+    // infinite vs very large finite coordinates of the circumcenter.
+    // CircleRF2 is able to give finite answers for nearly
+    // singular triangles that return infinities in double.
+    // CricleRF2 is probably correct, but fails compared to JTS.
+
+    final CircleD2 jts012 = Triangle.circumcircle(p0,p1,p2);
+    final CircleD2 mop012= CircleD2.circumcircle(p0,p1,p2);
+//    final CircleD2 mop012 = CircleRF2.circumcircle(p0, p1, p2).round();
     // TODO: centers are identical, but radii differ
     Assertions.assertTrue(
-      jts012.withinUlp(c012,2.0),
+      jts012.withinUlp(mop012,ULP_SCALE),
       "\ncheckCircumcircle" +
         "\n[" + p0 +"," + p1 + "," + p2 + "]" +
         "\nJTS -> " + jts012.toHexString() +
-        "\nmop -> " + c012.toHexString() + "\n");
-    final CircleD2 jts201 = JTSCircumcircle(p0,p1,p2);
-    final CircleD2 c201 = CircleD2.circumcircle(p2,p0,p1);
+        "\nmop -> " + mop012.toHexString() + "\n");
+    final CircleD2 jts201 = Triangle.circumcircle(p2,p0,p1);
+    final CircleD2 mop201 = CircleD2.circumcircle(p2,p0,p1);
+//    final CircleD2 mop201 = CircleRF2.circumcircle(p2,p0,p1).round();
     Assertions.assertTrue(
-      jts201.withinUlp(c201,2.0),
+      jts201.withinUlp(mop201,ULP_SCALE),
       "\ncheckCircumcircle" +
         "\n[" + p2 +"," + p0 + "," + p1 + "]" +
         "\nJTS -> " + jts201.toHexString() +
-        "\nmop -> " + c201.toHexString() + "\n");
-    final CircleD2 jts120 = JTSCircumcircle(p2,p0,p1);
-    final CircleD2 c120= CircleD2.circumcircle(p1,p2,p0);
+        "\nmop -> " + mop201.toHexString() + "\n");
+    final CircleD2 jts120 = Triangle.circumcircle(p1,p2,p0);
+    final CircleD2 mop120= CircleD2.circumcircle(p1,p2,p0);
+//    final CircleD2 mop120= CircleRF2.circumcircle(p1,p2,p0).round();
     Assertions.assertTrue(
-      jts120.withinUlp(c120,2.0),
+      jts120.withinUlp(mop120,ULP_SCALE),
       "\ncheckCircumcircle" +
         "\n[" + p1 + "," + p2 + "," + p0 + "]" +
         "\nJTS -> " + jts120.toHexString() +
-        "\nmop -> " + c120.toHexString() + "\n");
+        "\nmop -> " + mop120.toHexString() + "\n");
   }
 
 

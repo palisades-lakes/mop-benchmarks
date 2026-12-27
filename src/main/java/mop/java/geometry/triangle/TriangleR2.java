@@ -8,7 +8,7 @@ import mop.java.geometry.euclidean.VectorD2;
 /** Triangles "embedded" in <code>R<sup>2</sup></code>>.
  *
  * @author palisades dot lakes at gmail dot com,
- * @version 2026-12-22
+ * @version 2026-12-26
  */
 
 public interface TriangleR2 {
@@ -39,7 +39,7 @@ public interface TriangleR2 {
    * approximation of twice the signed area of the triangle defined by
    * the three points.
    * <br>
-   * A convenience metho.
+   * A convenience method.
    * <br>
    * Unlike <code>twiceSignedArea()</code>, this doesn't use of the
    * data cached in the instance.

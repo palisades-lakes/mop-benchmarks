@@ -3,13 +3,14 @@ package mop.java.geometry.circle;
 import java.util.Objects;
 
 import mop.java.geometry.euclidean.VectorD2;
+import mop.java.geometry.triangle.TriangleD2;
 import mop.java.numbers.Doubles;
 
 /** Class representing circles in
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-23
+ * @version 2026-12-26
  */
 
 public final record CircleD2 (VectorD2 centerD2, double radius2D)
@@ -63,59 +64,91 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
   @Override
   public final String toString () { return toHexString(); }
 
-  /** Compute the circumcenter of the triangle, starting
-   * from points specified with <code>double</code> coordinates
-   * and returning a circle also specified with <code>deouble</code>
-   * coordinates.
-   * Intermediate calculation may be done with more accurate numbers.
-   * <p>
-   * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
-   *   Jonathan Richard Shewchuk, 1999,
-   *   <i>Lecture Notes on Geometric Robustness</i></a>
-   */
+  //--------------------------------------------------------------------
+  // Class methods, avoid instantiating a circle...
+  //--------------------------------------------------------------------
+
   public static final VectorD2 circumcenter (final VectorD2 p0,
                                              final VectorD2 p1,
                                              final VectorD2 p2) {
-//    System.out.println(p0 + ", " + p1 + ", " + p2);
     final VectorD2 v10 = p1.subtract(p0);
     final VectorD2 v20 = p2.subtract(p0);
-//    System.out.println(v10 + ", " + v20);
 
     final double d = 2*v10.wedge(v20);
-//    System.out.println("d: " + d);
 
     final double l210 = v10.l2norm2();
     final double l220 = v20.l2norm2();
+
     final VectorD2 x10 = new VectorD2(l210,v10.y());
     final VectorD2 x20 = new VectorD2(l220,v20.y());
     final double nx = x10.wedge(x20);
+
     final VectorD2 y10 = new VectorD2(l210,v10.x());
     final VectorD2 y20 = new VectorD2(l220,v20.x());
     final double ny = y20.wedge(y10);
-    final VectorD2 dc = new VectorD2(nx/d,ny/d);
-    return p0.add(dc); }
 
-  /** Compute the circumcircle of the triangle, starting
-   * from points specified with <code>double</code> coordinates
-   * and returning a circle also specified with <code>deouble</code>
-   * coordinates.
-   * Intermediate calculation may be done with more accurate numbers.
+    final VectorD2 dc = new VectorD2(nx/d,ny/d);
+    return dc.add(p0); }
+
+  private static final TriangleD2 TRIANGLE =
+    new TriangleD2(new VectorD2(0,0),
+                   new VectorD2(1,0),
+                   new VectorD2(1,1));
+
+  /** According to Shewchuk, the following is a
+   * "a slightly more accurate formula" than looking at the distances
+   * from the circumcenter to the vertices.
    * <p>
    * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
-   *   Jonathan Richard Shewchuk, 1999,
-   *   <i>Lecture Notes on Geometric Robustness</i></a>
+   * Section 3.11
+   * <em>Circumcenters and Circumradii of Triangles and Tetrahedra</em>
+   * in Jonathan Richard Shewchuk, 2026,
+   * <b>Lecture Notes on Geometric Robustness</b></a>
+   * <p>
+   *   TODO: that Shewchuk uses un-squared distances and area,
+   *    requiring sqrt, so this version might not be more accurate.
+   * </p>
    */
+
+  public static final double circumradius2 (final VectorD2 p0,
+                                            final VectorD2 p1,
+                                            final VectorD2 p2) {
+    final double d012 = p0.l2dist2(p1);
+    final double d122 = p1.l2dist2(p2);
+    final double d202 = p2.l2dist2(p0);
+    final double sa = TRIANGLE.twiceSignedArea(p0, p1, p2);
+
+    final double a2 = sa*sa;
+
+    return (d012*d122*d202) / (4 * a2); }
+
   public static final CircleD2 circumcircle (final VectorD2 p0,
                                              final VectorD2 p1,
                                              final VectorD2 p2) {
-
     final VectorD2 c = circumcenter(p0,p1,p2);
-    // Averaged radius is within 2 ulp of JTS,
-    // individual vertex distance 3 ulp
-    // for the cases in CircumcircleTest.
-    final double r2 = (c.l2dist2(p0) + c.l2dist2(p1) + c.l2dist2(p2))/3;
+    final double r2 = circumradius2(p0,p1,p2);
     return new CircleD2(c,r2); }
 
+//  public static final double circumradius2 (final VectorD2 p0,
+//                                            final VectorD2 p1,
+//                                            final VectorD2 p2) {
+//    final VectorD2 c = circumcenter(p0,p1,p2);
+//    final double d20 = c.l2dist2(p0);
+//    final double d21 = c.l2dist2(p1);
+//    final double d22 = c.l2dist2(p2);
+//    final double r2 = (d20+d21+d22)/3.0;
+//    return r2; }
+
+//  public static final CircleD2 circumcircle (final VectorD2 p0,
+//                                             final VectorD2 p1,
+//                                             final VectorD2 p2) {
+//    final VectorD2 c = circumcenter(p0,p1,p2);
+//    final double d20 = c.l2dist2(p0);
+//    final double d21 = c.l2dist2(p1);
+//    final double d22 = c.l2dist2(p2);
+//    final double r2 = (d20+d21+d22)/3.0;
+//    return new CircleD2(c,r2); }
+
   //-------------------------------------------------------------------
-} // end class
+  } // end class
 //-------------------------------------------------------------------

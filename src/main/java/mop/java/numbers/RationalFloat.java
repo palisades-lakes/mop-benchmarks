@@ -15,7 +15,7 @@ import mop.java.Exceptions;
  * arithmetic on them faster.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-23
+ * @version 2026-12-26
  */
 
 public final class RationalFloat
@@ -88,9 +88,10 @@ public final class RationalFloat
 
   @Override
   public final boolean isOne () {
-    final RationalFloat r = reduce();
     return
-      (0 == r.exponent()) && r.numerator().equals(r.denominator()); }
+      nonNegative()
+        && (0 == exponent())
+        && numerator().equals(denominator()); }
 
   //--------------------------------------------------------------
 
@@ -107,7 +108,10 @@ public final class RationalFloat
     return negate(); }
 
   public final RationalFloat reciprocal () {
-    //assert !(numerator().isZero());
+    if (isNaN()) { return NaN; }
+    if (isZero()) { // +/- zeros
+      if (nonNegative()) { return POSITIVE_INFINITY; }
+      return NEGATIVE_INFINITY; }
     return valueOf(
       nonNegative(),
       denominator(),
@@ -248,8 +252,19 @@ public final class RationalFloat
 
   @Override
   public final RationalFloat add (final RationalFloat that) {
-    //if (isZero()) { return that; }
-    //if (that.isZero()) { return this; }
+    if (isNaN() || that.isNaN()) { return NaN; }
+    if (isPositiveInfinity()) {
+      if (that.isFinite() || that.isPositiveInfinity()) {
+        return POSITIVE_INFINITY; }
+      // else must be NEGATIVE_INFINITY
+      return NaN; }
+    if (isNegativeInfinity()) {
+      if (that.isFinite() || that.isNegativeInfinity()) {
+        return NEGATIVE_INFINITY; }
+      // else must be POSITIVE_INFINITY
+      return NaN; }
+    if (isZero()) { return that; }
+    if (that.isZero()) { return this; }
     final boolean p0 = nonNegative();
     final BoundedNatural n0 = numerator();
     final BoundedNatural d0 = denominator();
@@ -435,8 +450,7 @@ public final class RationalFloat
                                          final double z1) {
     // TODO: optimize away BigFloat instance?
     final BigFloat bf = BigFloat.sum(z0,z1);
-//    return valueOf(bf).reduce(); }
-    return valueOf(bf); }
+    return valueOf(bf).reduce(); }
 
   /** Return the "exact" value of <code>z0-z1</code>,
    * without intermediate <code>BigFloat</code> instances.
@@ -460,16 +474,27 @@ public final class RationalFloat
       exponent() + e); }
 
   @Override
-  public final RationalFloat multiply (final RationalFloat q) {
-    //    if (isZero() ) { return EMPTY; }
-    //    if (q.isZero()) { return EMPTY; }
-    //    if (q.isOne()) { return this; }
-    //    if (isOne()) { return q; }
+  public final RationalFloat multiply (final RationalFloat that) {
+    // need to check special cases to avoid null pointer errors in
+    // multiply(boolean,BoundedNatural,BoundedNatural,e)
+    if (isNaN() || that.isNaN()) { return NaN; }
+    if (isPositiveInfinity()) {
+      if (that.isZero()) { return NaN; }
+      if (that.nonNegative()) { return POSITIVE_INFINITY; }
+      return NEGATIVE_INFINITY; }
+    if (isNegativeInfinity()) {
+      if (that.isZero()) { return NaN; }
+      if (that.nonNegative()) { return NEGATIVE_INFINITY; }
+      return POSITIVE_INFINITY; }
+    if (isZero() || that.isZero()) { return ZERO; }
+    // TODO: these not necessary?
+    if (that.isOne()) { return this; }
+    if (isOne()) { return that; }
     return multiply(
-      q.nonNegative(),
-      q.numerator(),
-      q.denominator(),
-      q.exponent()); }
+      that.nonNegative(),
+      that.numerator(),
+      that.denominator(),
+      that.exponent()); }
 
   @Override
   public final RationalFloat divide (final RationalFloat q) {
@@ -517,7 +542,7 @@ public final class RationalFloat
     return multiply(
       Doubles.nonNegative(z),
       Doubles.significand(z),
-      Doubles.exponent(z)); }
+      Doubles.exponent(z)).reduce(); }
 
   //--------------------------------------------------------------
 
@@ -540,7 +565,7 @@ public final class RationalFloat
   public static final RationalFloat l2norm2 (final RationalFloat x,
                                              final RationalFloat y) {
     if (x.isFinite() && y.isFinite()) {
-      return x.square().add(y.square()); }
+      return x.square().add(y.square()).reduce(); }
     if (x.isNaN() || y.isNaN()) { return NaN; }
     // one arg not finite, and neither NaN
     return POSITIVE_INFINITY; }
@@ -554,7 +579,10 @@ public final class RationalFloat
          final RationalFloat x1,
          final RationalFloat y1) {
 
-    return x0.multiply(y1).subtract(x1.multiply(y0)); }
+    final RationalFloat x0y1 = x0.multiply(y1);
+    final RationalFloat x1y0 = x1.multiply(y0);
+    final RationalFloat w = x0y1.subtract(x1y0);
+    return w; }
 
   //--------------------------------------------------------------
   // TODO: optimize intermediate instances
