@@ -90,6 +90,7 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
     final VectorD2 dc = new VectorD2(nx/d,ny/d);
     return dc.add(p0); }
 
+  // TODO: replace by calls to class methods in TriangleD2?
   private static final TriangleD2 TRIANGLE =
     new TriangleD2(new VectorD2(0,0),
                    new VectorD2(1,0),
@@ -117,10 +118,8 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
     final double d122 = p1.l2dist2(p2);
     final double d202 = p2.l2dist2(p0);
     final double sa = TRIANGLE.twiceSignedArea(p0, p1, p2);
-
     final double a2 = sa*sa;
-
-    return (d012*d122*d202) / (4 * a2); }
+    return (d012*d122*d202) / (4*a2); }
 
   public static final CircleD2 circumcircle (final VectorD2 p0,
                                              final VectorD2 p1,
