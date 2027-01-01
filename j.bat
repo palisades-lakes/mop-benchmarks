@@ -1,27 +1,21 @@
 @echo off
 :: palisades.lakes (at) gmail (dot) com
-:: 2022-10-31
+:: 2026-12-29
 
-::set GC=-XX:+AggressiveHeap -XX:+UseStringDeduplication 
-set GC=
+set THRUPUT=-server -XX:+UseParallelGC -XX:+UseFMA
 
-set TRACE=
-::set TRACE=-XX:+PrintGCDetails -XX:+TraceClassUnloading -XX:+TraceClassLoading
+::set XMX=-Xms29g -Xmx29g -Xmn11g
+::set XMX=-Xms12g -Xmx12g -Xmn5g
+::set XMX=
+:: see https://docs.oracle.com/en/java/javase/26/docs/specs/man/java.html
+set XMX=-Xmn10g  -Xms26g -Xmx26g
 
-::set THRUPUT=
-set THRUPUT=-server -Xbatch -XX:+UseFMA
-
-::set XMX=-Xms56g -Xmx56g 
-::set XMX=-Xms31g -Xmx31g -Xmn12g 
-set XMX=-Xms12g -Xmx12g -Xmn5g 
-
-set PROF=
-::set PROF=-agentpath:"C:\Program Files\YourKit Java Profiler 2021.3-b230\bin\win64\yjpagent.dll=_no_java_version_check"
-
-set OPENS=--add-opens java.base/java.lang=ALL-UNNAMED
+set OPENS=--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED
+set ALLOW=--sun-misc-unsafe-memory-access=allow --illegal-native-access=allow
 
 set CP=-cp lib/*
 
+::set JAVA_HOME=%JAVA27%
 set JAVA="%JAVA_HOME%\bin\java"
 
 set CMD=%JAVA% %THRUPUT% -ea -dsa %PROF% %GC% %XMX% %TRACE% %OPENS% %CP% %*

@@ -30,8 +30,8 @@ public final record VectorRF2(RationalFloat x, RationalFloat y)
 
   public static final VectorRF2 dif (final VectorD2 v0,
                                      final VectorD2 v1) {
-    return new VectorRF2(RationalFloat.dif(v0.x(),v1.x()).reduce(),
-                         RationalFloat.dif(v0.y(),v1.y()).reduce()); }
+    return new VectorRF2(RationalFloat.subtract(v0.x(), v1.x()).reduce(),
+                         RationalFloat.subtract(v0.y(), v1.y()).reduce()); }
 
   @Override
   public VectorRF2 scale (final RationalFloat a) {

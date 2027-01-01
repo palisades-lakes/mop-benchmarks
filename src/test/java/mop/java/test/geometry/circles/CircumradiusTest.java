@@ -1,23 +1,26 @@
-package mop.java.test.geometry.triangles;
+package mop.java.test.geometry.circles;
 
 import mop.java.geometry.Generators;
 import mop.java.geometry.circle.CircleD2;
+import mop.java.geometry.circle.CircleRF2;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
 import mop.java.prng.PRNG;
+import mop.java.test.geometry.triangles.Triangle;
+import mop.java.test.geometry.triangles.TriangleTest;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 //----------------------------------------------------------------
-/** Compare circumcirle implementation to JTS.
+/** Compare circumcircle implementation to JTS.
  * <pre>
- * mvn -Dtest=mop.java.test.geometry.triangles.CircumradiusTest test
+ * mvn -Dtest=mop.java.test.geometry.circles.CircumradiusTest test
  * </pre>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-26
+ * @version 2027-01-01
  * */
 
 public final class CircumradiusTest extends TriangleTest {
@@ -26,10 +29,37 @@ public final class CircumradiusTest extends TriangleTest {
 
   // TODO: radii differ too much?
   private static final double ULP_SCALE = 4;
+  // TODO: figure out how to use 'exact' RationalFloat values
+  private static final void assert3way (final VectorD2 p0,
+                                        final VectorD2 p1,
+                                        final VectorD2 p2,
+                                        final double jts,
+                                        final double d,
+                                        final double rf) {
+    Assertions.assertTrue(
+      Doubles.withinUlp(jts,d,ULP_SCALE),
+      "\ncheckCircumradius2" +
+        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
+        "\nJTS -> " + Double.toHexString(jts) +
+        "\nCircleD2 -> " + Double.toHexString(d) + "\n");
+//    Assertions.assertTrue(
+//      Doubles.withinUlp(rf,d,ULP_SCALE),
+//      "\ncheckCircumradius2" +
+//        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
+//        "\nCircleRF2 -> " + Double.toHexString(rf) +
+//        "\nCircleD2 -> " + Double.toHexString(d) + "\n");
+//    Assertions.assertTrue(
+//      Doubles.withinUlp(jts,rf,ULP_SCALE),
+//      "\ncheckCircumradius2" +
+//        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
+//        "\nJTS -> " + Double.toHexString(jts) +
+//        "\nCircleRF2 -> " + Double.toHexString(rf) + "\n");
+  }
 
   private static final void checkCircumradius2 (final VectorD2 p0,
                                                 final VectorD2 p1,
                                                 final VectorD2 p2) {
+
 
     // JTS uses p2 as origin. I use p0. The difference results in
     // infinite vs very large finite coordinates of the circumcenter.
@@ -38,32 +68,17 @@ public final class CircumradiusTest extends TriangleTest {
     // CricleRF2 is probably correct, but fails compared to JTS.
 
     final double jts012 = Triangle.circumradius2(p0,p1,p2);
-    final double mop012 = CircleD2.circumradius2(p0,p1,p2);
-//    final double mop012 = CircleRF2.circumradius2(p0,p1,p2).doubleValue();
-    Assertions.assertTrue(
-      Doubles.withinUlp(jts012,mop012,ULP_SCALE),
-      "\ncheckCircumradius2" +
-        "\n[" + p0 +"," + p1 + "," + p2 + "]" +
-        "\nJTS -> " + Double.toHexString(jts012) +
-        "\nmop -> " + Double.toHexString(mop012) + "\n");
+    final double d012 = CircleD2.circumradius2(p0,p1,p2);
+    final double rf012 = CircleRF2.circumradius2(p0, p1, p2).doubleValue();
+    assert3way(p0,p1,p2,jts012,d012,rf012);
     final double jts201 = Triangle.circumradius2(p2,p0,p1);
-    final double mop201 = CircleD2.circumradius2(p2,p0,p1);
-//    final double mop201 = CircleRF2.circumradius2(p2,p0,p1).doubleValue();
-    Assertions.assertTrue(
-      Doubles.withinUlp(jts201,mop201,ULP_SCALE),
-      "\ncheckCircumradius2" +
-        "\n[" + p2 +"," + p0 + "," + p1 + "]" +
-        "\nJTS -> " + Double.toHexString(jts201) +
-        "\nmop -> " + Double.toHexString(mop201) + "\n");
+    final double d201 = CircleD2.circumradius2(p2,p0,p1);
+    final double rf201 = CircleRF2.circumradius2(p2,p0,p1).doubleValue();
+    assert3way(p0,p1,p2,jts201,d201,rf201);
     final double jts120 = Triangle.circumradius2(p1,p2,p0);
-    final double mop120= CircleD2.circumradius2(p1,p2,p0);
-//    final double mop120= CircleRF2.circumradius2(p1,p2,p0).doubleValue();
-    Assertions.assertTrue(
-      Doubles.withinUlp(jts120,mop120,ULP_SCALE),
-      "\ncheckCircumradius2" +
-        "\n[" + p1 + "," + p2 + "," + p0 + "]" +
-        "\nJTS -> " + Double.toHexString(jts120) +
-        "\nmop -> " + Double.toHexString(mop120) + "\n");
+    final double d120= CircleD2.circumradius2(p1,p2,p0);
+    final double rf120= CircleRF2.circumradius2(p1,p2,p0).doubleValue();
+    assert3way(p0,p1,p2,jts120,d120,rf120);
   }
 
 

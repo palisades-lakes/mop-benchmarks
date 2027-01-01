@@ -1,5 +1,8 @@
 package mop.java.test.numbers;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import mop.java.Classes;
 import mop.java.numbers.BigFloat;
 import mop.java.numbers.Doubles;
@@ -7,9 +10,6 @@ import mop.java.numbers.RationalFloat;
 import mop.java.prng.Generator;
 import mop.java.prng.PRNG;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,14 +36,14 @@ public final class RoundtripTests {
   public static final Generator subnormalDoubles () {
     return
       Doubles.subnormalGenerator(
-        PRNG.well44497b("seeds/Well44497b-2019-01-05.txt")); }
+        PRNG.well44497b("seeds/Well44497b-2019-01-07.txt")); }
 
   /** 'normal' as opposed to 'subnormal', not gaussian! */
 
   public static final Generator normalDoubles () {
     return
       Doubles.normalGenerator(
-        PRNG.well44497b("seeds/Well44497b-2019-01-05.txt")); }
+        PRNG.well44497b("seeds/Well44497b-2019-01-09.txt")); }
 
    //--------------------------------------------------------------
   /** BigDecimal should be able to represent any double exactly.

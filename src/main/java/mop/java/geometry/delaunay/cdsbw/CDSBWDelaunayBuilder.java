@@ -19,6 +19,7 @@ import mop.java.geometry.delaunay.DelaunayBuilder;
 import mop.java.geometry.delaunay.Site;
 import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleD2;
+import mop.java.geometry.triangle.TriangleD2BF2;
 import mop.java.geometry.triangle.TriangleD2Eager;
 import mop.java.geometry.triangle.TriangleR2;
 import mop.java.jfx.JFX;
@@ -311,8 +312,8 @@ public final class CDSBWDelaunayBuilder implements DelaunayBuilder {
     TriangleD2Eager::from
     // ,
     //TriangleBF2::from
-    // ,
-//    TriangleD2BF2::from
+     ,
+    TriangleD2BF2::from
                                 );
 
   public static final List<Supplier<Locator>>

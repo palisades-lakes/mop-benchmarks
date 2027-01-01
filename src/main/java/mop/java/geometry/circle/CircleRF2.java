@@ -10,7 +10,7 @@ import mop.java.numbers.RationalFloat;
  * <code>RationalFLoat</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-26
+ * @version 2026-12-30
  */
 
 public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
@@ -67,16 +67,17 @@ public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
    * Intermediate calculation may be done with more accurate numbers.
    * <p>
    * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
-   *   Jonathan Richard Shewchuk, 2013,
+   *   Jonathan Richard Shewchuk, 2026,
    *   <i>Lecture Notes on Geometric Robustness</i></a>
    */
+
   public static final VectorRF2 circumcenter (final VectorD2 p0,
                                               final VectorD2 p1,
                                               final VectorD2 p2) {
     final VectorRF2 v10 = VectorRF2.dif(p1, p0);
     final VectorRF2 v20 = VectorRF2.dif(p2, p0);
-     // TODO: optimize multiplying by power of 2.
-    final RationalFloat d = v10.wedge(v20).multiply(2.0);
+    // multiply by 2.
+    final RationalFloat d = v10.wedge(v20).shift(1);
 
     final RationalFloat l210 = v10.l2norm2();
     final RationalFloat l220 = v20.l2norm2();
@@ -92,25 +93,55 @@ public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
     final VectorRF2 dc = new VectorRF2(nx.divide(d), ny.divide(d));
     return dc.add(p0); }
 
+  /** Squared distance from center <code>c</code> to
+   * vertices at <code>p0,p1,p2</code>.
+   * Used to compute circumradius and circumcircle
+   * given the circumcenter.
+   * In that case, the 3 distances should be the same.
+   */
+
+  private static final RationalFloat circumradius2 (final VectorD2 p0,
+                                                    final VectorD2 p1,
+                                                    final VectorD2 p2,
+                                                    final VectorRF2 c) {
+    // reduce should happen in equals testing, if not before
+//    final RationalFloat d20 = c.l2dist2(p0).reduce();
+//    final RationalFloat d21 = c.l2dist2(p1).reduce();
+//    final RationalFloat d22 = c.l2dist2(p2).reduce();
+    final RationalFloat d20 = c.l2dist2(p0);
+    final RationalFloat d21 = c.l2dist2(p1);
+    final RationalFloat d22 = c.l2dist2(p2);
+    assert
+      d20.equals(d21) :
+      "\n20: " + d20.toHexString()
+        + "\n21: " + d21.toHexString();
+    assert
+      d20.equals(d22) :
+      "\nd20: " + d20.toHexString()
+        + "\nd22: " + d22.toHexString();
+    return d20; }
+
   /** Compute the circumcircle of the triangle, starting
    * from points specified with <code>double</code> coordinates
    * and returning a circle also specified with <code>deouble</code>
    * coordinates.
+   * <br>
    * Intermediate calculation may be done with more accurate numbers.
+   * <br>
+   * Compute circumradius as median rounded squared distance to
+   * vertices.
    * <p>
    * See <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/robnotes.pdf">
    *   Jonathan Richard Shewchuk, 1999,
    *   <i>Lecture Notes on Geometric Robustness</i></a>
    */
+
   public static final CircleRF2 circumcircle (final VectorD2 p0,
                                               final VectorD2 p1,
                                               final VectorD2 p2) {
     final VectorRF2 c = circumcenter(p0,p1,p2);
-    final RationalFloat r2 = c.l2dist2(p0);
+    final RationalFloat r2 = circumradius2(p0,p1,p2,c);
     return new CircleRF2(c, r2); }
-
-  private static final RationalFloat ONE_THIRD =
-    RationalFloat.valueOf(3.0).reciprocal();
 
   /** Compute the circumcircle of the triangle, starting
    * from points specified with <code>double</code> coordinates
@@ -122,20 +153,11 @@ public final record CircleRF2 (VectorRF2 center, RationalFloat radius2)
    *   Jonathan Richard Shewchuk, 1999,
    *   <i>Lecture Notes on Geometric Robustness</i></a>
    */
+
   public static final RationalFloat circumradius2 (final VectorD2 p0,
                                                    final VectorD2 p1,
                                                    final VectorD2 p2) {
-
-    final VectorRF2 c = circumcenter(p0,p1,p2);
-    // TODO: shouldn't need to average?
-    // Averaged radius is within 2 ulp of JTS,
-    // individual vertex distance 3 ulp
-    // for the cases in CircumcircleTest.
-    final RationalFloat d20 = c.l2dist2(p0);
-    final RationalFloat d21 = c.l2dist2(p1);
-    final RationalFloat d22 = c.l2dist2(p2);
-
-    return (d20.add(d21).add(d22)).multiply(ONE_THIRD); }
+    return circumradius2(p0,p1,p2,circumcenter(p0,p1,p2)); }
 
   //-------------------------------------------------------------------
 } // end class

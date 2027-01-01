@@ -8,13 +8,13 @@ import mop.java.Exceptions;
  * TODO: parameterize interface by return type?
  * <p>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-07-27
+ * @version 2027-01-01
  */
 
 //
 public interface Generator {
 
-  // default methods throw UnsupportetOperationException.
+  // default methods throw UnsupportedOperationException.
 
   default String name () {
     throw Exceptions.unsupportedOperation(this,"name"); }
@@ -51,4 +51,3 @@ public interface Generator {
   //--------------------------------------------------------------
 }
 //--------------------------------------------------------------
-

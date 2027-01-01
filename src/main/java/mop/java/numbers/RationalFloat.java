@@ -13,13 +13,35 @@ import mop.java.Exceptions;
  * extracting the resulting powers of 2 from the numerator and
  * denominator should keep the RationalFLoats smaller, and make
  * arithmetic on them faster.
+ * <br>
+ * Implementation:
+ * (compare with
+ * <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">
+ *   IEEE 754 binary64</a>)
+ *
+ * <dl>
+ *   <dt>isNaN()</dt>  <dd><code>boolean</code></dd>
+ *   <dt>isInfinite()</dt> <dd><code>boolean</code> If <code>true</code>
+ *   positive or negative infinity depending on
+ *   <code>nonnegative()</code>. Ignored if <code>isNaN()</code>.</dd>
+ * <dt>nonNegative()</dt> <dd><code>boolean</code></dd>
+ * <dt>exponent()</dt> <dd>signed 32bit <code>int</code>.
+ * Values in [<code>Integer.MIN_VALUE</code>,
+ * <code>Integer.MAX_VALUE]</code>.</dd>
+ * <dt>significand()</dt> <dd>unsigned integer as
+ * <code>BoundedNatural</code>,
+ * an non-negative integer in [0,<code>BoundedNatural.maxValue()</code>].
+ * Ignored if <code>isNaN()</code> or <code>isInfinite()</code>,
+ * and then should <code>null</code>.</dd>
+ * </dl>
+ * Finite values are
+ * <code>(nonNegative()?1:-1) * significand() * 2^exponent()</code>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-26
+ * @version 2027-01-01
  */
 
-public final class RationalFloat
-  implements Ringlike<RationalFloat> {
+public final class RationalFloat implements Ringlike<RationalFloat> {
 
   // TODO: experiment with reduce() to optimize performance
   //--------------------------------------------------------------
@@ -49,14 +71,15 @@ public final class RationalFloat
   public final boolean isNegativeInfinity () {
     return isInfinite() && (! nonNegative()); }
 
+  // TODO: long exponent?
+  private final int _exponent;
+  public final int exponent () { return _exponent; }
+
   private final BoundedNatural _numerator;
   public final BoundedNatural numerator () { return _numerator; }
 
   private final BoundedNatural _denominator;
   public final BoundedNatural denominator () { return _denominator; }
-
-  private final int _exponent;
-  public final int exponent () { return _exponent; }
 
   //--------------------------------------------------------------
   // Constants
@@ -65,10 +88,8 @@ public final class RationalFloat
   public static final RationalFloat ZERO =
     makeFinite(true, BoundedNatural.ZERO, BoundedNatural.ONE,0);
 
-  @SuppressWarnings("unused")
   public static final RationalFloat POSITIVE_ZERO = ZERO;
 
-  @SuppressWarnings("unused")
   public static final RationalFloat NEGATIVE_ZERO =
     makeFinite(false, BoundedNatural.ZERO, BoundedNatural.ONE,0);
 
@@ -82,41 +103,59 @@ public final class RationalFloat
   public static final RationalFloat NEGATIVE_INFINITY = makeInfinity(false);
 
   //--------------------------------------------------------------
+  // Value classification
+  //--------------------------------------------------------------
 
   @Override
-  public final boolean isZero () { return numerator().isZero(); }
+  public final boolean isZero () {
+    return isFinite() && numerator().isZero(); }
 
   @Override
   public final boolean isOne () {
-    return
-      nonNegative()
-        && (0 == exponent())
-        && numerator().equals(denominator()); }
+    return isFinite()
+      && nonNegative()
+      && (0 == exponent())
+      && numerator().equals(denominator()); }
 
   //--------------------------------------------------------------
 
   @Override
   public final RationalFloat negate () {
-    if (isZero()) { return this; }
-    return
-      valueOf(
-        !nonNegative(),numerator(),denominator(),exponent()); }
+    switch (classification()) {
+      case Classification.FINITE :
+        // positive and negative zeros!
+        return valueOf(! nonNegative(),numerator(),denominator(),exponent());
+      case Classification.NAN :
+        return this;
+      case Classification.INFINITE :
+        // TODO: is saving a few new instances worth this?
+        if (isPositiveInfinity()) { return NEGATIVE_INFINITY; }
+        if (isNegativeInfinity()) { return POSITIVE_INFINITY; } }
+    throw new UnsupportedOperationException(); }
 
   @Override
   public final RationalFloat abs () {
-    if (nonNegative()) { return this; }
-    return negate(); }
+    return switch (classification()) {
+      case Classification.FINITE -> {
+        if (nonNegative()) { yield this; }
+        yield valueOf(true, numerator(),denominator(), exponent()); }
+      case Classification.NAN -> this;
+      case Classification.INFINITE -> POSITIVE_INFINITY; }; }
+
+  //--------------------------------------------------------------
 
   public final RationalFloat reciprocal () {
+    if (isFinite()) {
+      if (isZero()) { // +/- zeros
+        return nonNegative() ? POSITIVE_INFINITY : NEGATIVE_INFINITY; }
+      return valueOf(
+        nonNegative(),
+        denominator(),
+        numerator(),
+        -exponent()); }
     if (isNaN()) { return NaN; }
-    if (isZero()) { // +/- zeros
-      if (nonNegative()) { return POSITIVE_INFINITY; }
-      return NEGATIVE_INFINITY; }
-    return valueOf(
-      nonNegative(),
-      denominator(),
-      numerator(),
-      -exponent()); }
+    // not finite or NaN
+    return nonNegative() ? POSITIVE_ZERO : NEGATIVE_ZERO; }
 
   //--------------------------------------------------------------
 
@@ -446,20 +485,20 @@ public final class RationalFloat
    * without intermediate <code>BigFloat</code> instances.
    */
 
-  public static final RationalFloat sum (final double z0,
+  public static final RationalFloat add (final double z0,
                                          final double z1) {
     // TODO: optimize away BigFloat instance?
-    final BigFloat bf = BigFloat.sum(z0,z1);
+    final BigFloat bf = BigFloat.add(z0, z1);
     return valueOf(bf).reduce(); }
 
   /** Return the "exact" value of <code>z0-z1</code>,
    * without intermediate <code>BigFloat</code> instances.
    */
 
-  public static final RationalFloat dif (final double z0,
-                                         final double z1) {
+  public static final RationalFloat subtract (final double z0,
+                                              final double z1) {
     // TODO: expand this? probably not worth while
-    return sum(z0,-z1); }
+    return add(z0, -z1); }
 
   //--------------------------------------------------------------
 
@@ -498,7 +537,8 @@ public final class RationalFloat
 
   @Override
   public final RationalFloat divide (final RationalFloat q) {
-    if (isZero() ) {
+    if (isNaN() || q.isNaN()) { return NaN; }
+    if (isZero()) {
       if (q.isZero()) { return NaN; }
       return ZERO; }
     if (q.isZero()) {
@@ -507,6 +547,11 @@ public final class RationalFloat
     if (q.isOne()) { return this; }
     if (isOne()) { return q.reciprocal(); }
     return multiply(q.reciprocal()); }
+
+  // TODO: optimize
+  public static final RationalFloat divide (final double z0,
+                                            final double z1) {
+    return valueOf(z0).divide(valueOf(z1)); }
 
   //--------------------------------------------------------------
 
@@ -538,11 +583,39 @@ public final class RationalFloat
   multiply (final double z) {
     //assert Double.isFinite(z);
     // escape on zero needed for add()
-    if (0.0==z) { return this; }
-    return multiply(
-      Doubles.nonNegative(z),
-      Doubles.significand(z),
-      Doubles.exponent(z)).reduce(); }
+    if (isFinite() && Double.isFinite(z)) {
+      return multiply(
+        Doubles.nonNegative(z),
+        Doubles.significand(z),
+        Doubles.exponent(z)); }
+    if (isNaN() || Double.isNaN(z)) { return NaN; }
+    final boolean sameSigns = (nonNegative() == Doubles.nonNegative(z));
+    if (isFinite()) { // z must be +/- infinity, this non NaN
+      if (isZero()) { return NaN; }
+      if (sameSigns) { return POSITIVE_INFINITY; }
+      return NEGATIVE_INFINITY; }
+    // this must be +/- infinity, z anything but NaN
+    if (0.0==z) { return NaN; }
+    if (sameSigns) { return POSITIVE_INFINITY; }
+    return NEGATIVE_INFINITY; }
+
+
+  public static final RationalFloat
+  multiply (final double z0, final double z1) {
+    // TODO: optimize
+    return RationalFloat.valueOf(z0).multiply(z1); }
+
+  //--------------------------------------------------------------
+  /** Fast multiply by power of 2. */
+
+  public final RationalFloat shift (final int n) {
+    if (isFinite()) {
+      return valueOf(nonNegative(),
+                     numerator(),
+                     denominator(),
+                     exponent()+n); }
+    // Todo: Could force to singletons
+    return this; }
 
   //--------------------------------------------------------------
 
@@ -567,7 +640,7 @@ public final class RationalFloat
     if (x.isFinite() && y.isFinite()) {
       return x.square().add(y.square()).reduce(); }
     if (x.isNaN() || y.isNaN()) { return NaN; }
-    // one arg not finite, and neither NaN
+    // at least one arg not finite, and neither NaN
     return POSITIVE_INFINITY; }
 
   //--------------------------------------------------------------
@@ -691,7 +764,7 @@ public final class RationalFloat
     return
       valueOf(
         Doubles.nonNegative(a)==Doubles.nonNegative(x),
-        BoundedNatural.product(t0,t1),
+        BoundedNatural.multiply(t0, t1),
         e0+e1)
         .add(y); }
 
@@ -778,7 +851,7 @@ public final class RationalFloat
 
     final boolean p3 =
       Doubles.nonNegative(z0)==Doubles.nonNegative(z1);
-    final BoundedNatural n3 = BoundedNatural.product(t0,t1);
+    final BoundedNatural n3 = BoundedNatural.multiply(t0, t1);
     final int e3 = e0+e1+1;
 
     if (d.isOne()) { return add6(p,n,e,p3,n3,e3); }
@@ -885,14 +958,7 @@ public final class RationalFloat
 
     final int e4 = e3 - Floats.STORED_SIGNIFICAND_BITS;
 
-    //Debug.println("num=" + n3.toHexString());
-    //Debug.println("den=" + d3.toHexString());
-
     final BoundedNatural[] qr = n3.divideAndRemainder(d3);
-
-    //Debug.println("quo=" + qr[0].toHexString());
-    //Debug.println("quo=" + Long.toHexString(qr[0].longValueExact()));
-    //Debug.println("rem=" + qr[1].toHexString());
 
     // round down or up?
     // want to know if remainder/denominator is more or less than 1/2
@@ -992,11 +1058,11 @@ public final class RationalFloat
   @Override
   public final double doubleValue () {
     if (isNaN()) { return Double.NaN; }
-    if (isPositiveInfinity()) { return Double.POSITIVE_INFINITY; }
-    if (isNegativeInfinity()) { return Double.NEGATIVE_INFINITY; }
-    if (isZero()) {
-      if (nonNegative()) { return 0.0; }
-      return -0.0; }
+    if (isInfinite()) {
+      return nonNegative()
+             ? Double.POSITIVE_INFINITY
+             : Double.NEGATIVE_INFINITY; }
+    if (isZero()) { return nonNegative() ? 0.0 : -0.0; }
     final BoundedNatural d0 = denominator();
     if (d0.isOne()) {
       return BigFloat.doubleValue(
@@ -1005,8 +1071,7 @@ public final class RationalFloat
       return doubleValue(
         nonNegative(), numerator(), denominator(), exponent());
     }
-    catch (final Throwable t) { System.err.println(this); throw t; }
-  }
+    catch (final Throwable t) { System.err.println(this); throw t; } }
 
   //--------------------------------------------------------------
   // Comparable methods
@@ -1035,17 +1100,26 @@ public final class RationalFloat
   public final boolean equals (final RationalFloat q) {
     if (this == q) { return true; }
     if (null == q) { return false; }
+    // need to handle zero separately because +0 == -0
+    if (isZero()) { return q.isZero(); }
     final RationalFloat rf0 = reduce();
     final RationalFloat rf1 = q.reduce();
     // assuming reduced
-    return
-      (rf0.nonNegative() == rf1.nonNegative())
-        &&
-        (rf0.exponent() == rf1.exponent())
-        &&
-        rf0.numerator().equals(rf1.numerator())
-        &&
-        rf0.denominator().equals(rf1.denominator()); }
+    // split tests for debugging
+    if (rf0.nonNegative() != rf1.nonNegative()) {
+      //System.out.println("nonnegative");
+      return false; }
+    if (rf0.exponent() != rf1.exponent()) {
+//      System.out.println("exponent: " + rf0.exponent() + " <> "
+//                        + rf1.exponent());
+      return false; }
+    if (! rf0.numerator().equals(rf1.numerator())) {
+//      System.out.println("numerator");
+      return false; }
+    if (! rf0.denominator().equals(rf1.denominator())) {
+//      System.out.println("denominator");
+      return false; }
+    return true;  }
 
   @Override
   public boolean equals (final Object o) {
@@ -1064,8 +1138,8 @@ public final class RationalFloat
   public final String toHexString () {
     if (isNaN()) { return "NaN"; }
     if (isInfinite()) {
-      if (nonNegative()) { return "POSITIVE_INFINITY"; }
-      return "NEGATIVE_INFINITY"; }
+      return
+        nonNegative() ? "POSITIVE_INFINITY" : "NEGATIVE_INFINITY"; }
     return
       (nonNegative() ? "" : "-")
         + "0x" + numerator().toHexString()
@@ -1124,11 +1198,9 @@ public final class RationalFloat
 
     if (n.isZero()) { return ZERO; }
     if (n.isOne()) {
-      return makeFinite(
-        p,BoundedNatural.ONE,BoundedNatural.ONE,e); }
+      return makeFinite(p,BoundedNatural.ONE,BoundedNatural.ONE,e); }
     final int en = n.loBit();
-    final BoundedNatural n0 =
-      (en != 0) ? n.shiftDown(en) : n;
+    final BoundedNatural n0 = (en != 0) ? n.shiftDown(en) : n;
     final int e0 = (e + en);
     return makeFinite(p,n0,BoundedNatural.ONE,e0); }
 
@@ -1140,41 +1212,45 @@ public final class RationalFloat
 
     if (n.isZero()) { return ZERO; }
     if (d.isOne()) { return reduce(p,n,e); }
-
     // TODO: is numerator 1 case worth optimizing?
     if (n.isOne()) {
       final int ed = d.loBit();
-      final BoundedNatural d0 =
-        (ed != 0) ? d.shiftDown(ed) : d;
+      final BoundedNatural d0 = (ed != 0) ? d.shiftDown(ed) : d;
       final int e0 = e - ed;
       return makeFinite(p,BoundedNatural.ONE,d0,e0); }
 
+    // general case
     final int en = n.loBit();
     final int ed = d.loBit();
-    final BoundedNatural n0 =
-      (en != 0) ? n.shiftDown(en) : n;
-    final BoundedNatural d0 =
-      (ed != 0) ? d.shiftDown(ed) : d;
+    final BoundedNatural n0 = (en != 0) ? n.shiftDown(en) : n;
+    final BoundedNatural d0 = (ed != 0) ? d.shiftDown(ed) : d;
     final int e0 = (e + en) - ed;
 
     // might have numerator or denominator 1 after shift
     if (d0.isOne()) {
       if (n0.isOne()) {
-        return makeFinite(
-          p,BoundedNatural.ONE,BoundedNatural.ONE,e0); }
+        return makeFinite(p,BoundedNatural.ONE,BoundedNatural.ONE,e0); }
       return makeFinite(p,n0,BoundedNatural.ONE,e0); }
-    if (n0.isOne()) {
-      return makeFinite(p,BoundedNatural.ONE,d0,e0); }
+    if (n0.isOne()) { return makeFinite(p,BoundedNatural.ONE,d0,e0); }
 
     final BoundedNatural gcd = n0.gcd(d0);
     final BoundedNatural n1 = n0.divide(gcd);
     final BoundedNatural d1 = d0.divide(gcd);
-    return makeFinite(p,n1,d1,e0); }
+    // possibly more shifting to do, if n1 or d1 contains a power of 2
+    final int en1 = n1.loBit();
+    final int ed1 = d1.loBit();
+    final BoundedNatural n2 = (en1 != 0) ? n1.shiftDown(en1) : n1;
+    final BoundedNatural d2 = (ed1 != 0) ? d1.shiftDown(ed1) : d1;
+    final int e2 = (e0 + en1) - ed1;
+    return makeFinite(p,n2,d2,e2); }
 
   public final RationalFloat reduce () {
-    return
-      reduce(
-        nonNegative(),numerator(),denominator(),exponent()); }
+    if (isNaN()) { return NaN; }
+    if (isInfinite()) {
+      return nonNegative() ? POSITIVE_INFINITY : NEGATIVE_INFINITY; }
+    if (isZero()) {
+      return nonNegative() ? POSITIVE_ZERO : NEGATIVE_ZERO; }
+    return reduce(nonNegative(),numerator(),denominator(),exponent()); }
 
   //--------------------------------------------------------------
 

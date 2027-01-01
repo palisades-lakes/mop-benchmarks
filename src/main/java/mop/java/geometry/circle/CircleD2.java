@@ -10,9 +10,11 @@ import mop.java.numbers.Doubles;
  * <code>R<sup>2</sup></code> that have <code>double</code> coordinates.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-26
+ * @version 2027-01-01
  */
 
+// TODO: make non-final class to ease experimenting
+//  with circumradius methods?
 public final record CircleD2 (VectorD2 centerD2, double radius2D)
   implements CircleR2<Double,VectorD2> {
 
@@ -90,6 +92,8 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
     final VectorD2 dc = new VectorD2(nx/d,ny/d);
     return dc.add(p0); }
 
+  //--------------------------------------------------------------------
+
   // TODO: replace by calls to class methods in TriangleD2?
   private static final TriangleD2 TRIANGLE =
     new TriangleD2(new VectorD2(0,0),
@@ -106,8 +110,9 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
    * in Jonathan Richard Shewchuk, 2026,
    * <b>Lecture Notes on Geometric Robustness</b></a>
    * <p>
-   *   TODO: that Shewchuk uses un-squared distances and area,
-   *    requiring sqrt, so this version might not be more accurate.
+   *   TODO: Shewchuk uses un-squared distances and area,
+   *    requiring sqrt and division,
+   *    so this version might not be more accurate.
    * </p>
    */
 
@@ -121,6 +126,8 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
     final double a2 = sa*sa;
     return (d012*d122*d202) / (4*a2); }
 
+  //--------------------------------------------------------------------
+
   public static final CircleD2 circumcircle (final VectorD2 p0,
                                              final VectorD2 p1,
                                              final VectorD2 p2) {
@@ -128,26 +135,6 @@ public final record CircleD2 (VectorD2 centerD2, double radius2D)
     final double r2 = circumradius2(p0,p1,p2);
     return new CircleD2(c,r2); }
 
-//  public static final double circumradius2 (final VectorD2 p0,
-//                                            final VectorD2 p1,
-//                                            final VectorD2 p2) {
-//    final VectorD2 c = circumcenter(p0,p1,p2);
-//    final double d20 = c.l2dist2(p0);
-//    final double d21 = c.l2dist2(p1);
-//    final double d22 = c.l2dist2(p2);
-//    final double r2 = (d20+d21+d22)/3.0;
-//    return r2; }
-
-//  public static final CircleD2 circumcircle (final VectorD2 p0,
-//                                             final VectorD2 p1,
-//                                             final VectorD2 p2) {
-//    final VectorD2 c = circumcenter(p0,p1,p2);
-//    final double d20 = c.l2dist2(p0);
-//    final double d21 = c.l2dist2(p1);
-//    final double d22 = c.l2dist2(p2);
-//    final double r2 = (d20+d21+d22)/3.0;
-//    return new CircleD2(c,r2); }
-
-  //-------------------------------------------------------------------
-  } // end class
+  //--------------------------------------------------------------------
+} // end class
 //-------------------------------------------------------------------

@@ -29,7 +29,7 @@ import org.apache.commons.rng.sampling.distribution.ZigguratNormalizedGaussianSa
 /** Utilities for <code>double</code>, <code>double[]</code>.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-08-29
+ * @version 2027-01-01
  */
 @SuppressWarnings("unused")
 public final class Doubles implements Set {
@@ -940,8 +940,7 @@ public final class Doubles implements Set {
         final int d = urp.nextInt(eRan);
         final int e = d + eMin; // unbiased exponent
         //assert (eMin <= e) && (e < eMax);
-        final long u = urp.nextLong()
-          & STORED_SIGNIFICAND_MASK;
+        final long u = urp.nextLong() & STORED_SIGNIFICAND_MASK;
         final long t;
         if ((e == SUBNORMAL_EXPONENT)
           || (e == INFINITE_OR_NAN_EXPONENT)) {

@@ -26,7 +26,7 @@ package mop.java.numbers;
  * Singular / near-zero cases:
  * <br>
  * divide returns POSITIVE_INFINITY for the
- * error bound when |other.d| - other.e <= 0 (the
+ * error bound when |that.d| - that.e <= 0 (the
  * denominator interval can contain zero).
  * <br>
  * sqrt returns POSITIVE_INFINITY when e >= d
@@ -48,46 +48,69 @@ package mop.java.numbers;
  *   without new instances.</li>
  * </ul>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-28
+ * @version 2027-01-01
  */
 
 @SuppressWarnings("unused")
 public final record DE (double d, double e) {
 
   //--------------------------------------------------------------------
-  // class methods
-  //--------------------------------------------------------------------
-
-  /** <code>2^-53 ~= 1.1102230246251565e-16</code> */
-
-  private static final double EPS = Math.ulp(1.0) * 0.5;
-
-  //--------------------------------------------------------------------
   // instance methods
   // TODO: interface?
+  //--------------------------------------------------------------------
+  // TODO: what's more useful, closed or open intervals?
+  // TODO: what's the right interpretation of NaN values vs error bounds
+  //  should a NaN x be inside a NaN DE?
+  // TODO: check other interval libraries for non-finite logic.
+
+  /** Is <code>d-e <= x <= d+e</code> (ie the closed interval)?
+   * <p>
+   * <code>NaN==x</code> is contained in <code>DE(NaN,NaN)</code>,
+   * and outside any other interval.
+   * <p>
+   * Any <code>NaN!=x</code> is contained in any interval with an
+   * infinite bound.
+   */
+
+  public final boolean contains (final double x) {
+    if (Double.isNaN(x)) {
+      return Double.isNaN(d) && Double.isNaN(e); }
+    if (Double.isNaN(d)|| Double.isNaN(e)) { return false; }
+    if (Double.POSITIVE_INFINITY==e) { return true; }
+    return Math.abs(x-d) <= e; }
+
+  //--------------------------------------------------------------------
+  /** Intrinsic rounding error of <code>x</code>. */
+
+  private static final double re (final double x) {
+    final double u = Math.ulp(x);
+    final double e = 0x1.0p-1 * u;
+    if (Double.isFinite(e) && (e > 0.0)) { return e; }
+    // TODO: is this the right way to handle underflow?
+    return u; }
+
   //--------------------------------------------------------------------
 
   public final DE add (final DE that) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d + that.d;
-    final double ee = e + that.e + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = e + that.e + re(dd);
+    return make(dd, ee); }
 
   public final DE add (final double that) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d + that;
-    // TODO:
-    final double ee = e + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = e + re(dd);
+    return make(dd, ee); }
 
   public static final DE add (final double d0,
                               final double d1) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d0 + d1;
-    return new DE(dd, EPS*Math.abs(dd)); }
+    return make(dd, re(dd)); }
 
   //--------------------------------------------------------------------
 
@@ -95,22 +118,22 @@ public final record DE (double d, double e) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d - that.d;
-    final double ee = e + that.e + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = e + that.e + re(dd);
+    return make(dd, ee); }
 
   public final DE subtract (final double that) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d - that;
-    final double ee = e + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = e + re(dd);
+    return make(dd, ee); }
 
   public static final DE subtract (final double d0,
                                    final double d1) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d0 - d1;
-    return new DE(dd, EPS*Math.abs(dd)); }
+    return make(dd, re(dd)); }
 
   //--------------------------------------------------------------------
 
@@ -121,8 +144,8 @@ public final record DE (double d, double e) {
     final double a0 = Math.abs(d);
     final double a1 = Math.abs(that.d);
     final double ee =
-      (a0*that.e) + (a1*e) + (e*that.e) + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+      (a0*that.e) + (a1*e) + (e*that.e) + re(dd);
+    return make(dd, ee); }
 
   public final DE multiply (final double that) {
     // Gemini checked for non-finite dd before computing ee
@@ -130,15 +153,15 @@ public final record DE (double d, double e) {
     final double dd = d*that;
     final double a0 = Math.abs(d);
     final double a1 = Math.abs(that);
-    final double ee = (a1*e) + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = (a1*e) + re(dd);
+    return make(dd, ee); }
 
   public static final DE multiply (final double d0,
                                    final double d1) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d0*d1;
-    return new DE(dd, EPS*Math.abs(dd)); }
+    return make(dd, re(dd)); }
 
   //--------------------------------------------------------------------
 
@@ -149,8 +172,8 @@ public final record DE (double d, double e) {
     final double a0 = Math.abs(d);
     final double a1 = Math.abs(that.d);
     final double r = a1*Math.max(0.0, a1-that.e);
-    final double ee = (((a0*that.e) + (a1*e))/r) + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = (((a0*that.e) + (a1*e))/r) + re(dd);
+    return make(dd, ee); }
 
   public final DE divide (final double that) {
     // Gemini checked for non-finite dd before computing ee
@@ -158,32 +181,77 @@ public final record DE (double d, double e) {
     final double dd = d / that;
     final double a1 = Math.abs(that);
     final double r = a1*a1;
-    final double ee = ((a1*e) / r) + (EPS*Math.abs(dd));
-    return new DE(dd, ee); }
+    final double ee = ((a1*e) / r) + re(dd);
+    return make(dd, ee); }
 
   public static final DE divide (final double d0,
                                  final double d1) {
     // Gemini checked for non-finite dd before computing ee
     // guessing not worth complexity
     final double dd = d0 / d1;
-    return new DE(dd, EPS*Math.abs(dd)); }
+
+    return make(dd, re(dd)); }
 
   //--------------------------------------------------------------------
 
-  private static final double NU = 2*EPS;
-  private static final double GAMMA = (NU >= 0.25)
-                                      ? Double.POSITIVE_INFINITY
-                                      : NU / (1.0 - NU);
+  public final DE fma (final DE x, final DE y) {
+    final double axy = Math.fma(d, x.d, y.d);
+    final double absA = Math.abs(d);
+    final double absB = Math.abs(x.d);
+    final double prodErr = (absA*x.e) + (absB*e) + (e*x.e);
+    final double propagated = prodErr + y.e;
+    final double rounding = re(axy);
+    return make(axy, propagated+rounding); }
+
+  // TODO: which versions with 1 or 2 double args are useful?
+
+  public static final DE fma (final double a,
+                              final double x,
+                              final double y) {
+    final double axy = Math.fma(a,x,y);
+    return make(axy, re(axy)); }
+
+  //--------------------------------------------------------------------
+
+  public final DE hypot (final DE y) {
+    final double norm = Math.hypot(d, y.d);
+    final double propagated = (norm == 0.0d)
+                              ? e + y.e
+                              : (((Math.abs(d) / norm) * e) +
+                                ((Math.abs(y.d) / norm) * y.e));
+    // TODO: should this be 1/2 ulp? like fma, etc.?
+    final double rounding = Math.ulp(norm);
+    return make(norm, (propagated+rounding)); }
+
+  // TODO: this is unlikely to be useful?
+  public final DE hypot (final double that) {
+    final double norm = Math.hypot(d, that);
+    final double propagated =
+      e * ((norm == 0.0d) ? 1.0 : (Math.abs(d)/norm));
+    // TODO: should this be 1/2 ulp? like fma, etc.?
+    final double rounding = Math.ulp(norm);
+    return make(norm, (propagated+rounding)); }
+
+  public static final DE hypot (final double x, final double y) {
+    final double norm = Math.hypot(x,y);
+    // TODO: should this be 1/2 ulp? like fma, etc.?
+    return make(norm, Math.ulp(norm)); }
+
+  //--------------------------------------------------------------------
+  // TODO: replace ulp(1) by ulp(d)?
+
+  private static final double NU = Math.ulp(1.0);
+  private static final double GAMMA = NU / (1.0 - NU);
 
   public final DE square () {
     final double dd = d*d;
     final double a = Math.abs(d);
     final double ee = 2.0*a*e + e*e + GAMMA*dd;
-    return new DE(dd,ee); }
+    return make(dd,ee); }
 
   public static final DE square (final double d) {
     final double dd = d*d;
-    return new DE(dd,GAMMA*dd); }
+    return make(dd,GAMMA*dd); }
 
   //--------------------------------------------------------------------
 
@@ -191,27 +259,49 @@ public final record DE (double d, double e) {
     final double dd = Math.sqrt(d);
     // First-order bound: |d(sqrt(v))| <= dv / (2*sqrt(v)),
     // plus rounding of sqrt.
-    final double ee = (e / (2.0*dd)) + EPS*dd;
-    return new DE(dd, ee); }
+    final double ee = (e / (2.0*dd)) + re(dd);
+    return make(dd, ee); }
 
   public static final DE sqrt (final double d) {
     final double dd = Math.sqrt(d);
-    return new DE(dd, EPS*dd); }
+    return make(dd, re(dd)); }
+
+  //--------------------------------------------------------------------
+
+  public final String toHexString () {
+    return getClass().getSimpleName()
+      + "[" + Double.toHexString(d)
+      + "," + Double.toHexString(e) + "]"; }
+
+  public final String toString () { return toHexString(); }
 
   //--------------------------------------------------------------------
   // construction
   //--------------------------------------------------------------------
+  // singletons: TODO: are these worthwhile?
 
-  public DE (final double d,
-             final double e) {
-    assert Double.isNaN(e) || (e>=0.0);
+  public static final DE NaN = new DE(Double.NaN,Double.NaN);
+  public static final DE POSITIVE_INFINITY =
+    new DE(Double.POSITIVE_INFINITY,Double.POSITIVE_INFINITY);
+  public static final DE NEGATIVE_INFINITY =
+    new DE(Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY);
+
+  // TODO: allow finite d and nonfinite e, in particular NaN e?
+  public DE (final double d, final double e) {
+    assert Double.isNaN(e) || (e>=0.0) : Double.toHexString(e);
     this.d = d;
-    if (Double.isNaN(d) || Double.isNaN(e)) {
-      this.e = Double.NaN; }
+    if (Double.isNaN(d)) { this.e = Double.NaN; }
     else {
       this.e = Double.isFinite(d) ? e : Double.POSITIVE_INFINITY; } }
 
-  public DE (final double d) { this(d,0.0); }
+  public static final DE make (final double d, final double e) {
+    if (Double.isNaN(d)) { return NaN; }
+    if (! Double.isFinite(d)) {
+      return (d>0.0) ? POSITIVE_INFINITY : NEGATIVE_INFINITY; }
+    return new DE(d,e); }
+
+  public static final DE make (final double d) {
+    return make(d,0.0); }
 
   //--------------------------------------------------------------------
 } // end class

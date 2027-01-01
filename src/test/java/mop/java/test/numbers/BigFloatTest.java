@@ -1,14 +1,18 @@
 package mop.java.test.numbers;
 
-import mop.java.numbers.*;
+import java.util.function.BinaryOperator;
+
+import mop.java.numbers.BigFloat;
+import mop.java.numbers.BigFloats;
+import mop.java.numbers.BoundedNatural;
+import mop.java.numbers.Doubles;
+import mop.java.numbers.Numbers;
 import mop.java.prng.Generator;
 import mop.java.prng.PRNG;
 import mop.java.test.accumulators.Common;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import java.util.function.BinaryOperator;
 
 //----------------------------------------------------------------
 /** Test desired properties of BigFloat.
@@ -230,11 +234,11 @@ public final class BigFloatTest {
       Assertions.assertEquals(
         expected, add10, sumFailureMsg("b0.add(b1) vs b1.add(z0)",
                                        z0, z1, b0, b1, expected, add10));
-      final BigFloat sum10 = BigFloat.sum(z0, z1);
+      final BigFloat sum10 = BigFloat.add(z0, z1);
       Assertions.assertEquals(
         expected, sum10, sumFailureMsg("b0.add(b1) vs sum(z1,z0)",
                                        z0, z1, b0, b1, expected, sum10));
-      final BigFloat sum01 = BigFloat.sum(z0, z1);
+      final BigFloat sum01 = BigFloat.add(z0, z1);
       Assertions.assertEquals(
         expected, sum01, sumFailureMsg("b0.add(b1) vs sum(z0,z1)",
                                        z0, z1, b0, b1, expected, sum01));

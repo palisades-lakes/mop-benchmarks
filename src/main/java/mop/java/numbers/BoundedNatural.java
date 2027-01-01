@@ -55,13 +55,13 @@ import org.apache.commons.rng.UniformRandomProvider;
  * <br>
  * The unbounded natural numbers are a commutative semi-ring,
  * but this implementation fails to be closed under '+' and '*',
- * when the operation result exceeds the bound.
+ * when the operation result exceeds the limit on the representable
+ * values.
  *  <br>
  * @author palisades dot lakes at gmail dot com
- * @version 2026-12-23
+ * @version 2027-01-01
  */
 
-//
 public final class BoundedNatural
   implements Ringlike<BoundedNatural> {
 
@@ -247,8 +247,8 @@ public final class BoundedNatural
 
   //--------------------------------------------------------------
 
-  public static final BoundedNatural product (final long t0,
-                                              final long t1) {
+  public static final BoundedNatural multiply (final long t0,
+                                               final long t1) {
     assert 0L<=t0;
     assert 0L<=t1;
     //if ((0L==t0||(0L==t1))) { return zero(); }
@@ -305,6 +305,7 @@ public final class BoundedNatural
   //--------------------------------------------------------------
 
   public final BoundedNatural add (final long u) {
+    if (0==u) { return this; }
     assert 0L<u;
     //if (0L==u) { return this; }
     final int nt = hiInt();
@@ -1128,13 +1129,13 @@ public final class BoundedNatural
     return new BoundedNatural(Arrays.copyOf(words,end)); }
 
   //--------------------------------------------------------------
-  /** If there are leading zeros, return a copy without them.
-   *  If none, return <code>this</code>.
-   */
-  public final BoundedNatural compress () {
-    final int hi = NaturalInts.hiInt(words());
-    if (words().length == hi) { return this; }
-    return new BoundedNatural(Arrays.copyOf(words(),hi)); }
+//  /** If there are leading zeros, return a copy without them.
+//   *  If none, return <code>this</code>.
+//   */
+//  public final BoundedNatural compress () {
+//    final int hi = NaturalInts.hiInt(words());
+//    if (words().length == hi) { return this; }
+//    return new BoundedNatural(Arrays.copyOf(words(),hi)); }
 
   //--------------------------------------------------------------
   /** From a big endian {@code byte[]}, as produced by

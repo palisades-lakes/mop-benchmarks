@@ -147,8 +147,8 @@ public final class ColinearTest extends TriangleTest {
   private static final VectorD2 bfAffine (final double a,
                                           final VectorD2 p0,
                                           final VectorD2 p1) {
-    final BigFloat dx = BigFloat.sum(p0.getX(), -p1.getX());
-    final BigFloat dy = BigFloat.sum(p0.getY(),-p1.getY());
+    final BigFloat dx = BigFloat.add(p0.getX(), -p1.getX());
+    final BigFloat dy = BigFloat.add(p0.getY(), -p1.getY());
     final BigFloat x2 = BigFloat.axpy(a,dx,p1.getX());
     final BigFloat y2 = BigFloat.axpy(a,dy,p1.getY());
     return new VectorD2(x2.doubleValue(),y2.doubleValue()); }

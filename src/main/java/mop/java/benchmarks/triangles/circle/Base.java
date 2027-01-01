@@ -6,13 +6,18 @@ import mop.java.geometry.triangle.TriangleR2;
 import mop.java.numbers.Doubles;
 import mop.java.prng.Generator;
 import mop.java.prng.PRNG;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Param;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.infra.Blackhole;
 
 /** Benchmark triangle operations.
  *
  * @author palisades dot lakes at gmail dot com
- * @version 2026-09-29
+ * @version 2026-12-29
  */
 
 @State(Scope.Thread)
@@ -26,12 +31,11 @@ public abstract class Base {
   Generator radiusGenerator;
 
   @Param({
-//    "TriangleBF2X",
-    "SegmentBF2",
-//    "SegmentD2BF2",
-//    "SegmentD2Eager",
-//    "SegmentD2Lazy",
-//    "TriangleRF2",
+    "TriangleBF2",
+    "TriangleD2BF2",
+    "TriangleD2Eager",
+    //"TriangleD2Lazy",
+    "TriangleRF2",
     })
   String className;
 

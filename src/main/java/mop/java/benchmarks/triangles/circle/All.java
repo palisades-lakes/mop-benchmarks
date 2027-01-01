@@ -5,10 +5,10 @@ import mop.java.geometry.euclidean.VectorD2;
 import mop.java.geometry.triangle.TriangleR2;
 
 /** <pre>
- * mvn clean install && jmh mop.java.benchmarks.triangles.circle.RandomInCircle
+ * mvn -q install && jmh mop.java.benchmarks.triangles.circle.All
  * </pre>
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-26
+ * @version 2026-12-29
  */
 
 public class All extends Base {

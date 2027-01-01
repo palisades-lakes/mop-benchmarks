@@ -32,7 +32,7 @@ import mop.java.Exceptions;
  * <code>(nonNegative()?1:-1) * significand() * 2^exponent()</code>
  *
  * @author palisades dot lakes at gmail dot com
- * @version 202-09-29
+ * @version 2027-01-01
  */
 
 public final class BigFloat implements Ringlike<BigFloat> {
@@ -107,7 +107,10 @@ public final class BigFloat implements Ringlike<BigFloat> {
 
   @Override
   public final boolean isOne () {
-    return isFinite() && (0==exponent()) && significand().isOne(); }
+    return isFinite()
+      && nonNegative()
+      && (0==exponent())
+      && significand().isOne(); }
 
   //--------------------------------------------------------------
 
@@ -115,13 +118,13 @@ public final class BigFloat implements Ringlike<BigFloat> {
   public final BigFloat negate () {
     switch (classification()) {
       case Classification.FINITE :
-      // positive and negative zeros!
+        // positive and negative zeros!
         return valueOf(! nonNegative(),significand(),exponent());
       case Classification.NAN :
         return this;
       case Classification.INFINITE :
-    // TODO: is saving a few new instances worth this?
-    if (isPositiveInfinity()) { return NEGATIVE_INFINITY; }
+        // TODO: is saving a few new instances worth this?
+        if (isPositiveInfinity()) { return NEGATIVE_INFINITY; }
         if (isNegativeInfinity()) { return POSITIVE_INFINITY; } }
     throw new UnsupportedOperationException(); }
 
@@ -322,14 +325,14 @@ public final class BigFloat implements Ringlike<BigFloat> {
    * without intermediate <code>BigFloat</code> instances.
    */
 
-  public static final BigFloat sum (final double z0,
+  public static final BigFloat add (final double z0,
                                     final double z1) {
     if (Double.isFinite(z0) && Double.isFinite(z1)) {
 //      if (0.0 == z0) { return BigFloat.valueOf(z1); }
 //      if (0.0 == z1) { return BigFloat.valueOf(z0); }
       final int e0 = Doubles.exponent(z0);
       final int e1 = Doubles.exponent(z1);
-      if (e0<e1) { return sum(z1,z0); }
+      if (e0<e1) { return add(z1, z0); }
       final boolean p0 = Doubles.nonNegative(z0);
       final long t0 = Doubles.significand(z0);
       final boolean p1 = Doubles.nonNegative(z1);
@@ -357,17 +360,20 @@ public final class BigFloat implements Ringlike<BigFloat> {
     if (z0 == Double.NEGATIVE_INFINITY) {
       if (Double.POSITIVE_INFINITY == z1) { return NaN; }
       return NEGATIVE_INFINITY; }
+    if (z1 == Double.POSITIVE_INFINITY) { return POSITIVE_INFINITY; }
+    if (z1 == Double.NEGATIVE_INFINITY) { return NEGATIVE_INFINITY; }
 
-    throw new UnsupportedOperationException("shouldn't get here"); }
+    throw new UnsupportedOperationException(
+      "\nshouldn't get here:\n" + z0 + " + " + z1); }
 
   /** Return the "exact" value of <code>z0-z1</code>,
    * without intermediate <code>BigFloat</code> instances.
    */
 
-  public static final BigFloat dif (final double z0,
-                                    final double z1) {
+  public static final BigFloat subtract (final double z0,
+                                         final double z1) {
     // TODO: expand this? probably not worth while
-    return sum(z0,-z1); }
+    return add(z0, -z1); }
 
   //--------------------------------------------------------------
   // used in Rational.addWithDenom()?
@@ -425,20 +431,21 @@ public final class BigFloat implements Ringlike<BigFloat> {
         Doubles.nonNegative(z),
         Doubles.significand(z),
         Doubles.exponent(z)); }
-
     if (isNaN() || Double.isNaN(z)) { return NaN; }
-    // escape on zero needed for add()?
-    //if (0.0==z) { return this; }
     final boolean sameSigns = (nonNegative() == Doubles.nonNegative(z));
-    if (isPositiveInfinity()) {
+    if (isFinite()) { // z must be +/- infinity, this non NaN
+      if (isZero()) { return NaN; }
       if (sameSigns) { return POSITIVE_INFINITY; }
       return NEGATIVE_INFINITY; }
-    if (isNegativeInfinity()) {
-      if (sameSigns) { return POSITIVE_INFINITY; }
-      return NEGATIVE_INFINITY; }
+    // this must be +/- infinity, z anything but NaN
+    if (0.0==z) { return NaN; }
+    if (sameSigns) { return POSITIVE_INFINITY; }
+    return NEGATIVE_INFINITY; }
 
-    throw new UnsupportedOperationException("shouldn't get here"); }
-
+  public static final BigFloat
+  multiply (final double z0, final double z1) {
+    // TODO: optimize
+    return valueOf(z0).multiply(z1); }
 
 //--------------------------------------------------------------
 
@@ -452,6 +459,10 @@ public final class BigFloat implements Ringlike<BigFloat> {
     if (isPositiveInfinity()) { return POSITIVE_INFINITY; }
     if (isNegativeInfinity()) { return POSITIVE_INFINITY; }
     throw new UnsupportedOperationException("shouldn't get here"); }
+
+  // TODO: optimize
+  public static final BigFloat
+  square (final double z) { return valueOf(z).square(); }
 
   //--------------------------------------------------------------
   // geometry
@@ -588,7 +599,7 @@ public final class BigFloat implements Ringlike<BigFloat> {
       return
         add6(
           sameSigns,
-          BoundedNatural.product(t0,t1),
+          BoundedNatural.multiply(t0, t1),
           e0+e1,
           nonNegative(),
           significand(),
@@ -650,7 +661,7 @@ public final class BigFloat implements Ringlike<BigFloat> {
     return
       valueOf(
         Doubles.nonNegative(a)==Doubles.nonNegative(x),
-        BoundedNatural.product(t0,t1),
+        BoundedNatural.multiply(t0, t1),
         e0+e1)
         .add(y); }
 
@@ -738,7 +749,7 @@ public final class BigFloat implements Ringlike<BigFloat> {
         significand(),
         exponent(),
         Doubles.nonNegative(z0)==Doubles.nonNegative(z1),
-        BoundedNatural.product(t0,t1),
+        BoundedNatural.multiply(t0, t1),
         e0+e1+1); }
 
   //--------------------------------------------------------------
@@ -978,7 +989,15 @@ public final class BigFloat implements Ringlike<BigFloat> {
 
   @Override
   public final double doubleValue () {
-    return doubleValue(nonNegative(),significand(),exponent()); }
+    if (isNaN()) { return Double.NaN; }
+    if (isInfinite()) {
+      return nonNegative()
+             ? Double.POSITIVE_INFINITY
+             : Double.NEGATIVE_INFINITY; }
+    if (isZero()) { return nonNegative() ? 0.0 : -0.0; }
+    try {
+      return doubleValue(nonNegative(),significand(),exponent()); }
+    catch (final Throwable t) { System.err.println(this); throw t; } }
 
   //--------------------------------------------------------------
   // methods equivalent to ==,<=,>=,>,< for double
